@@ -344,7 +344,7 @@ function confirmBox(msg,fn){openModal('<h2>ยืนยัน</h2><p>'+esc(msg)+
 /* ---------- login ---------- */
 /* ---------- ล็อกอินจริง (Cloudflare Worker /app/*) ---------- */
 var API='https://pushmedia-acc.itsupport2-3a4.workers.dev';
-var GCID={pm:'1019078253719-jhstnmeh8kfcoes88040k43hg7o1dhiq.apps.googleusercontent.com',pl:'998793961549-hmbagk0b4gs6e7gv0rsjua88ce2p7su1.apps.googleusercontent.com'};
+var GCID={pm:'1019078253719-jhstnmeh8kfcoes88040k43hg7o1dhiq.apps.googleusercontent.com'};
 var ME=null;
 function apiCall(p,o){o=o||{};var s=store('pmc_auth')||{},h={'Content-Type':'application/json'};if(s.token)h.Authorization='Bearer '+s.token;
   return fetch(API+p,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status});return j})})}
