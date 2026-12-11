@@ -90,6 +90,6 @@ document.addEventListener('change',function(e){var k=e.target.dataset&&e.target.
 document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!live())return;if(e.target.id==='plQ'){F.q=e.target.value.trim();F.pg=0;render()}else if(e.target.id==='plM'){M.q=e.target.value.trim();M.pg=0;render()}});
 /* แถบบนสุด: บอกให้ชัดว่าหน้านี้ข้อมูลจริงหรือตัวอย่าง */
 var bn=document.querySelector('.banner'),bnHtml=bn.innerHTML,r0=render,lo=logout;
-render=function(){r0();var real=live()&&VIEW==='peak';bn.innerHTML=real?'✅ ข้อมูลจริงจาก PEAK · อ่านอย่างเดียว':bnHtml;bn.style.background=real?'var(--ok-soft)':'';bn.style.color=real?'var(--ok)':''};
+render=function(){r0();var real=live()&&(VIEW==='peak'||VIEW==='perm');bn.innerHTML=real?(VIEW==='peak'?'✅ ข้อมูลจริงจาก PEAK · อ่านอย่างเดียว':'✅ ข้อมูลจริง · แก้แล้วมีผลทันที'):bnHtml;bn.style.background=real?'var(--ok-soft)':'';bn.style.color=real?'var(--ok)':''};
 logout=function(){seq++;openDoc.n++;reset();closeModal();var p=$('page');lo();if(p)p.innerHTML=''};
 })();
