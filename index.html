@@ -4054,6 +4054,8 @@ function decorate(){
   r2.innerHTML='<div class="rq-ty">'+its.map(function(i){return '<b class="'+(i[0]===VIEW?'on':'')+'" onclick="go(\''+i[0]+'\')">'+i[1]+' '+esc(i[2])+'</b>'}).join('')+'</div>';
   page.prepend(r2);
 }
+// ล็อกอินจริง: สิทธิ์มาจากระบบ (perm_admin เห็นทุกเมนู) แทนตารางสิทธิ์ตัวอย่างที่จับคู่ด้วยชื่อ
+var _can=can;can=function(p){if(ME&&ME.perms){return ME.perms.indexOf('perm_admin')>=0||ME.perms.indexOf(p)>=0}return _can(p)};
 var _render=render;render=function(){_render();try{decorate();if(VIEW==='home'&&window.fbHome)fbHome(ROLE==='exe'||ROLE==='fin')}catch(e){console.error(e)}};
 // ไม่ซ่อนเมนูซ้ายอัตโนมัติ (ดีไซน์ให้เมนูอยู่ตลอด) · ตารางกว้างใช้แบบย่อแทน
 incAutoSide=function(){if(isMobile())return;document.body.dataset.autoSide='1'};
