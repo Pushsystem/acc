@@ -1,0 +1,46 @@
+/* Push Media Center · หน้าตาตาม Figma "ต้นฉบับ + NFT Dashboard" (page 1292:73) */
+:root,:root[data-theme="light"]{--ink:#2B2B3A;--paper:#F7F7FC;--card:#FFFFFF;--line:#E8E8E8;--muted:#878787;--head:#F7F7FC;--blue:#7B5CF5;--blue-soft:#EFEAFE;--accent:#7B5CF5;--accent-ink:#5B3FD6;--c1:#7B5CF5;--c2:#2FBF8F;--c3:#F29D38}
+body{background:#F7F7FC}
+.top{background:#FFFFFF!important;border-bottom:1px solid #EEEEF6!important;display:flex;align-items:center}
+.menu-btn{background:#FFFFFF!important;border-color:#E8E8E8!important}
+.avatar{background:#7B5CF5!important}
+.card,.tbl-wrap,.login-box{border:0!important;border-radius:14px!important;box-shadow:0 20px 25px rgba(123,92,245,.08)!important}
+th{background:#FFFFFF!important;color:#2B2B3A!important}
+.btn{border-radius:8px!important}
+.btn.primary,.btn-primary,button.primary,.btn.pri{background:#7B5CF5!important;border-color:#7B5CF5!important;color:#fff!important}
+.tab{color:#525256!important}.tab.on{color:#6A4BEF!important;border-color:#6A4BEF!important}
+.modal .box{border:0!important;border-radius:14px!important}
+.field input,.field select,.field textarea{border-color:#E8E8E8!important;background:#FFFFFF!important}
+#login{background:#F7F7FC!important}.login-box .logo,.brand .logo{background:#7B5CF5!important}
+/* sidebar */
+.side{width:256px!important;background:#FFFFFF!important;border-right:1px solid #EEEEF6!important;padding:26px 18px 28px!important;color:#6E6E80!important}
+.side .brand{display:flex!important;color:#2B2B3A!important;font:600 17px Prompt,sans-serif!important;padding:0 8px 28px!important;gap:12px!important}
+.side .brand small{color:#9A9AB0!important;font:400 12px Sarabun,sans-serif!important}
+.side .logo{background:#7B5CF5!important;border-radius:10px!important;width:36px!important;height:36px!important}
+.nav-tools{display:none!important}
+.nav{color:#6E6E80!important;border-radius:10px!important;padding:10px 12px!important;font-weight:500!important;margin:2px 0!important;border-left:3px solid transparent!important}
+.nav.on{background:#F3EFFE!important;color:#6A4BEF!important;font-weight:600!important;border-left:3px solid #F0457C!important}
+.nav .cnt{background:#F0457C!important;color:#fff!important;border-radius:10px!important;padding:0 7px!important;font-weight:600!important;font-size:11px!important}
+.nav-sub{border-left:1px solid #EEEEF6!important;margin-left:22px!important}
+.sb-out{margin:28px 0 0;background:#F3EFFE;color:#6A4BEF;border:0;border-radius:10px;padding:11px 14px;display:flex;gap:10px;align-items:center;font:600 14px Prompt,sans-serif;cursor:pointer;width:100%}
+.sb-out:hover{background:#E9E2FD}
+@media (min-width:861px){body:not(.side-closed) .main{margin-left:256px!important}}
+body[data-auto-side] .main table{font-size:11px!important}body[data-auto-side] .main th,body[data-auto-side] .main td{padding:5px 5px!important;font-size:11px!important}body[data-auto-side] .page{padding-left:18px!important;padding-right:18px!important}
+/* tab rows / company switch */
+.rq-co{display:inline-flex;gap:4px;background:rgba(127,127,127,.12);border-radius:10px;padding:4px;margin-left:auto;margin-right:18px}
+.rq-co b{font:600 13px Prompt,sans-serif;padding:7px 14px;border-radius:7px;color:#5B6B7F;display:flex;gap:6px;align-items:center;cursor:pointer}
+.rq-co b.on{background:var(--accent);color:#fff!important;cursor:default}
+.rq-co.one b{background:transparent;color:#5B6B7F!important;border:1px solid rgba(127,127,127,.3);cursor:default}
+.rq-row{display:flex;align-items:center;gap:12px;margin:0 0 18px;flex-wrap:wrap}
+.rq-ty{display:flex;gap:8px;background:#fff;border-radius:12px;padding:6px;box-shadow:0 6px 18px rgba(30,40,60,.06);max-width:100%;overflow-x:auto}
+.rq-ty b{font:600 14px Prompt,sans-serif;padding:10px 16px;border-radius:9px;color:#5B6B7F;display:flex;gap:8px;align-items:center;cursor:pointer;white-space:nowrap}
+.rq-ty b:hover{background:#F3EFFE}
+.rq-ty b.on{background:var(--accent);color:#fff;cursor:default}
+.bdg{display:inline-block;min-width:20px;padding:1px 6px;border-radius:999px;font:700 11px Prompt,sans-serif;text-align:center;background:#E5484D;color:#fff!important;line-height:16px}
+.rq-ty b.on .bdg,.rq-co b.on .bdg{background:#fff;color:#E5484D!important}
+.rq-new{margin-left:auto;font:700 14px Prompt,sans-serif;padding:11px 18px;border-radius:10px;background:var(--accent);color:#fff!important;box-shadow:0 6px 18px rgba(30,40,60,.12);cursor:pointer;border:0}
+.rq-new.on{outline:3px solid rgba(127,127,127,.25)}
+.rq-back{font:600 13px Prompt,sans-serif;color:var(--accent);padding:6px 0;margin:-4px 0 12px;display:inline-block;cursor:pointer}
+.rq-ty{min-width:0}
+@media (max-width:860px){.rq-ty{flex:1 1 100%}.top .who .nm{display:none}.rq-co{margin-left:auto}}
+@media (max-width:860px){.rq-co{margin-right:6px}.rq-co b{padding:6px 9px;font-size:12px}.rq-new{margin-left:0}}

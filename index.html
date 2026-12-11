@@ -140,6 +140,54 @@ tbody tr:hover{background:var(--blue-soft)}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer onload="gisInit()"></script>
 <style>.gbtn{display:flex;justify-content:center;min-height:44px;margin:6px 0}</style>
+<style id="skinCss">
+/* Push Media Center · หน้าตาตาม Figma "ต้นฉบับ + NFT Dashboard" (page 1292:73) */
+:root,:root[data-theme="light"]{--ink:#2B2B3A;--paper:#F7F7FC;--card:#FFFFFF;--line:#E8E8E8;--muted:#878787;--head:#F7F7FC;--blue:#7B5CF5;--blue-soft:#EFEAFE;--accent:#7B5CF5;--accent-ink:#5B3FD6;--c1:#7B5CF5;--c2:#2FBF8F;--c3:#F29D38}
+body{background:#F7F7FC}
+.top{background:#FFFFFF!important;border-bottom:1px solid #EEEEF6!important;display:flex;align-items:center}
+.menu-btn{background:#FFFFFF!important;border-color:#E8E8E8!important}
+.avatar{background:#7B5CF5!important}
+.card,.tbl-wrap,.login-box{border:0!important;border-radius:14px!important;box-shadow:0 20px 25px rgba(123,92,245,.08)!important}
+th{background:#FFFFFF!important;color:#2B2B3A!important}
+.btn{border-radius:8px!important}
+.btn.primary,.btn-primary,button.primary,.btn.pri{background:#7B5CF5!important;border-color:#7B5CF5!important;color:#fff!important}
+.tab{color:#525256!important}.tab.on{color:#6A4BEF!important;border-color:#6A4BEF!important}
+.modal .box{border:0!important;border-radius:14px!important}
+.field input,.field select,.field textarea{border-color:#E8E8E8!important;background:#FFFFFF!important}
+#login{background:#F7F7FC!important}.login-box .logo,.brand .logo{background:#7B5CF5!important}
+/* sidebar */
+.side{width:256px!important;background:#FFFFFF!important;border-right:1px solid #EEEEF6!important;padding:26px 18px 28px!important;color:#6E6E80!important}
+.side .brand{display:flex!important;color:#2B2B3A!important;font:600 17px Prompt,sans-serif!important;padding:0 8px 28px!important;gap:12px!important}
+.side .brand small{color:#9A9AB0!important;font:400 12px Sarabun,sans-serif!important}
+.side .logo{background:#7B5CF5!important;border-radius:10px!important;width:36px!important;height:36px!important}
+.nav-tools{display:none!important}
+.nav{color:#6E6E80!important;border-radius:10px!important;padding:10px 12px!important;font-weight:500!important;margin:2px 0!important;border-left:3px solid transparent!important}
+.nav.on{background:#F3EFFE!important;color:#6A4BEF!important;font-weight:600!important;border-left:3px solid #F0457C!important}
+.nav .cnt{background:#F0457C!important;color:#fff!important;border-radius:10px!important;padding:0 7px!important;font-weight:600!important;font-size:11px!important}
+.nav-sub{border-left:1px solid #EEEEF6!important;margin-left:22px!important}
+.sb-out{margin:28px 0 0;background:#F3EFFE;color:#6A4BEF;border:0;border-radius:10px;padding:11px 14px;display:flex;gap:10px;align-items:center;font:600 14px Prompt,sans-serif;cursor:pointer;width:100%}
+.sb-out:hover{background:#E9E2FD}
+@media (min-width:861px){body:not(.side-closed) .main{margin-left:256px!important}}
+body[data-auto-side] .main table{font-size:11px!important}body[data-auto-side] .main th,body[data-auto-side] .main td{padding:5px 5px!important;font-size:11px!important}body[data-auto-side] .page{padding-left:18px!important;padding-right:18px!important}
+/* tab rows / company switch */
+.rq-co{display:inline-flex;gap:4px;background:rgba(127,127,127,.12);border-radius:10px;padding:4px;margin-left:auto;margin-right:18px}
+.rq-co b{font:600 13px Prompt,sans-serif;padding:7px 14px;border-radius:7px;color:#5B6B7F;display:flex;gap:6px;align-items:center;cursor:pointer}
+.rq-co b.on{background:var(--accent);color:#fff!important;cursor:default}
+.rq-co.one b{background:transparent;color:#5B6B7F!important;border:1px solid rgba(127,127,127,.3);cursor:default}
+.rq-row{display:flex;align-items:center;gap:12px;margin:0 0 18px;flex-wrap:wrap}
+.rq-ty{display:flex;gap:8px;background:#fff;border-radius:12px;padding:6px;box-shadow:0 6px 18px rgba(30,40,60,.06);max-width:100%;overflow-x:auto}
+.rq-ty b{font:600 14px Prompt,sans-serif;padding:10px 16px;border-radius:9px;color:#5B6B7F;display:flex;gap:8px;align-items:center;cursor:pointer;white-space:nowrap}
+.rq-ty b:hover{background:#F3EFFE}
+.rq-ty b.on{background:var(--accent);color:#fff;cursor:default}
+.bdg{display:inline-block;min-width:20px;padding:1px 6px;border-radius:999px;font:700 11px Prompt,sans-serif;text-align:center;background:#E5484D;color:#fff!important;line-height:16px}
+.rq-ty b.on .bdg,.rq-co b.on .bdg{background:#fff;color:#E5484D!important}
+.rq-new{margin-left:auto;font:700 14px Prompt,sans-serif;padding:11px 18px;border-radius:10px;background:var(--accent);color:#fff!important;box-shadow:0 6px 18px rgba(30,40,60,.12);cursor:pointer;border:0}
+.rq-new.on{outline:3px solid rgba(127,127,127,.25)}
+.rq-back{font:600 13px Prompt,sans-serif;color:var(--accent);padding:6px 0;margin:-4px 0 12px;display:inline-block;cursor:pointer}
+.rq-ty{min-width:0}
+@media (max-width:860px){.rq-ty{flex:1 1 100%}.top .who .nm{display:none}.rq-co{margin-left:auto}}
+@media (max-width:860px){.rq-co{margin-right:6px}.rq-co b{padding:6px 9px;font-size:12px}.rq-new{margin-left:0}}
+</style>
 </head>
 <body>
 
@@ -3890,6 +3938,128 @@ window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(
 (function(){var a=store('pmc_auth'),s=store('pmc_role');
   if(a&&a.token&&a.exp>new Date().toISOString()){apiCall('/app/me').then(applyMe).catch(function(){store('pmc_auth',{})});return}
   if(s&&s.role&&ROLES[s.role]&&s.via==='demo'){ROLE=s.role;start()}})();
+</script>
+<script id="skinJs">
+window.fbHome=function(exec){
+
+const page=document.querySelector('.page');if(!page||page.querySelector('.hgrid'))return;
+
+const CV=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();const C={a:CV('--c1')||'#299D91',b:CV('--c2')||'#2F6BFF',c:CV('--c3')||'#E8A33D',grid:'#EDEEF2',ax:'#9F9F9F',ink:'#191919',mut:'#878787',track:'#E8E8E8',ok:'#2E7D4F',wait:'#B7791F',bad:'#C0392B'};
+const F='font-family="Sarabun"';
+const fmt=n=>n.toLocaleString('en-US');
+function card(title,sub,svg,legend,span){return `<div class="card hc" style="grid-column:span ${span}"><div class="hc-h"><div><div class="hc-t">${title}</div>${sub?`<div class="hc-s">${sub}</div>`:''}</div>${legend||''}</div>${svg}</div>`;}
+function leg(items){return `<div class="hc-l">${items.map(([c,l])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`;}
+// stacked columns
+function stacked(W,H,cats,series,unit){const pl=44,pb=26,pt=30,iw=W-pl-10,ih=H-pb-pt;const tot=cats.map((_,i)=>series.reduce((s,x)=>s+x.v[i],0));const mx=Math.ceil(Math.max(...tot)/40)*40;
+ let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+ for(let k=0;k<=4;k++){const v=mx*k/4,y=pt+ih-ih*k/4;s+=`<rect x="${pl}" y="${y}" width="${iw}" height="1" fill="${C.grid}"/><text x="${pl-8}" y="${y+4}" text-anchor="end" ${F} font-size="11" fill="${C.ax}">${v}</text>`;}
+ const bw=Math.min(34,iw/cats.length*0.45);
+ cats.forEach((c,i)=>{const cx=pl+iw*(i+0.5)/cats.length;let y=pt+ih;series.forEach((x,j)=>{const h=ih*x.v[i]/mx;const top=j===series.length-1;s+=`<rect x="${cx-bw/2}" y="${y-h+(j?2:0)}" width="${bw}" height="${Math.max(0,h-(j?2:0))}" rx="${top?4:0}" fill="${x.c}"/>`;y-=h;});
+  s+=`<text x="${cx}" y="${y-6}" text-anchor="middle" ${F} font-size="11" font-weight="600" fill="${C.ink}">${tot[i]}</text><text x="${cx}" y="${H-8}" text-anchor="middle" ${F} font-size="12" fill="${C.mut}">${c}</text>`;});
+ return s+`<text x="4" y="12" ${F} font-size="11" fill="${C.ax}">${unit}</text></svg>`;}
+function donut(W,H,items,center,sub){const cx=H/2,cy=H/2,R=H/2-6,r=R-22;const tot=items.reduce((s,x)=>s+x.v,0);let a=-Math.PI/2,s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+ const arc=(a0,a1)=>{const g=0.03;a0+=g/2;a1-=g/2;const p=(ang,rr)=>[cx+rr*Math.cos(ang),cy+rr*Math.sin(ang)];const L=a1-a0>Math.PI?1:0;const[x0,y0]=p(a0,R),[x1,y1]=p(a1,R),[x2,y2]=p(a1,r),[x3,y3]=p(a0,r);return `M${x0} ${y0}A${R} ${R} 0 ${L} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 ${L} 0 ${x3} ${y3}Z`;};
+ items.forEach(x=>{const a1=a+2*Math.PI*x.v/tot;s+=`<path d="${arc(a,a1)}" fill="${x.c}"/>`;a=a1;});
+ s+=`<text x="${cx}" y="${cy+4}" text-anchor="middle" font-family="Prompt" font-size="24" font-weight="600" fill="${C.ink}">${center}</text><text x="${cx}" y="${cy+22}" text-anchor="middle" ${F} font-size="11" fill="${C.mut}">${sub}</text>`;
+ items.forEach((x,i)=>{const y=18+i*24;s+=`<rect x="${H+14}" y="${y-9}" width="10" height="10" rx="2" fill="${x.c}"/><text x="${H+30}" y="${y}" ${F} font-size="12.5" fill="${C.ink}">${x.l}</text><text x="${W-4}" y="${y}" text-anchor="end" ${F} font-size="12.5" font-weight="600" fill="${C.ink}">${x.v}</text>`;});
+ return s+'</svg>';}
+function lines(W,H,cats,series,unit){const pl=40,pb=26,pt=28,iw=W-pl-60,ih=H-pb-pt;const mx=Math.ceil(Math.max(...series.flatMap(x=>x.v))/4)*4;let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+ for(let k=0;k<=4;k++){const v=mx*k/4,y=pt+ih-ih*k/4;s+=`<rect x="${pl}" y="${y}" width="${iw}" height="1" fill="${C.grid}"/><text x="${pl-8}" y="${y+4}" text-anchor="end" ${F} font-size="11" fill="${C.ax}">${v}</text>`;}
+ const X=i=>pl+iw*i/(cats.length-1),Y=v=>pt+ih-ih*v/mx;
+ cats.forEach((c,i)=>{if(i%2===0||i===cats.length-1)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" ${F} font-size="11.5" fill="${C.mut}">${c}</text>`;});
+ series.forEach(x=>{s+=`<path d="${x.v.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('')}" fill="none" stroke="${x.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;const li=x.v.length-1;s+=`<circle cx="${X(li)}" cy="${Y(x.v[li])}" r="4.5" fill="${x.c}" stroke="#fff" stroke-width="2"/><text x="${X(li)+9}" y="${Y(x.v[li])+4}" ${F} font-size="12" font-weight="600" fill="${C.ink}">${x.v[li]}</text>`;});
+ return s+`<text x="4" y="10" ${F} font-size="11" fill="${C.ax}">${unit}</text></svg>`;}
+function gauge(W,H,val,target,label){const cx=W/2,cy=H-46,R=Math.min(W/2-20,H-70),sw=18;const p=Math.min(1,val/target);const pt=a=>[cx+R*Math.cos(Math.PI*(1-a)),cy-R*Math.sin(Math.PI*(1-a))];const[x0,y0]=pt(0),[x1,y1]=pt(1),[xp,yp]=pt(p);
+ let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}" fill="none" stroke="${C.track}" stroke-width="${sw}" stroke-linecap="round"/><path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${xp} ${yp}" fill="none" stroke="${C.a}" stroke-width="${sw}" stroke-linecap="round"/>`;
+ s+=`<text x="${cx}" y="${cy-14}" text-anchor="middle" font-family="Prompt" font-size="26" font-weight="600" fill="${C.ink}">${Math.round(p*100)}%</text><text x="${cx}" y="${cy+8}" text-anchor="middle" ${F} font-size="12" fill="${C.mut}">${label}</text>`;
+ s+=`<text x="${x0}" y="${cy+30}" text-anchor="middle" ${F} font-size="11" fill="${C.ax}">0</text><text x="${x1}" y="${cy+30}" text-anchor="middle" ${F} font-size="11" fill="${C.ax}">${target}</text></svg>`;return s;}
+function hbars(W,items,unit){const rh=30,H=items.length*rh+6,lw=150,iw=W-lw-70;const mx=Math.max(...items.map(x=>x.v));let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+ items.forEach((x,i)=>{const y=i*rh+4;const w=Math.max(4,iw*x.v/mx);s+=`<text x="0" y="${y+15}" ${F} font-size="12.5" fill="${C.ink}">${x.l}</text><rect x="${lw}" y="${y+3}" width="${iw}" height="16" rx="4" fill="#F4F5F7"/><rect x="${lw}" y="${y+3}" width="${w}" height="16" rx="4" fill="${x.c||C.a}"/><text x="${lw+iw+8}" y="${y+15}" ${F} font-size="12.5" font-weight="600" fill="${C.ink}">${fmt(x.v)}${unit||''}</text>`;});return s+'</svg>';}
+if(!document.getElementById('hcSt')){const st=document.createElement('style');st.id='hcSt';st.textContent=`.hgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin-bottom:22px}.hc{padding:18px 20px!important}.hc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}.hc-t{font:600 15px Prompt;color:#191919}.hc-s{font-size:12px;color:#878787}.hc-l{display:flex;gap:12px;font-size:12px;color:#525256;flex-wrap:wrap;justify-content:flex-end}.hc-l i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}`;document.head.appendChild(st);}
+const g=document.createElement('div');g.className='hgrid';
+const M6=['ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];const M12=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+if(exec){
+ const ser=[{l:'Petty Cash',c:C.a,v:[42,51,38,57,63,48]},{l:'เงินยืมหน้างาน',c:C.b,v:[35,28,44,39,52,41]},{l:'ใบเคลียร์เงิน',c:C.c,v:[22,30,25,34,29,37]}];
+ g.innerHTML=card('ยอดเบิกรายเดือน แยกประเภท','ก.ค.–ธ.ค. 2569 · พันบาท',stacked(700,230,M6,ser,'พันบาท'),leg(ser.map(x=>[x.c,x.l])),4)
+ +card('คำขอเดือนนี้ ตามสถานะ','ธ.ค. 2569 · 48 ใบ',donut(330,170,[{l:'รอหัวหน้า',c:'#E8A33D',v:6},{l:'รอการเงิน',c:'#2F6BFF',v:5},{l:'รอผู้บริหาร',c:'#D9468A',v:3},{l:'อนุมัติครบ',c:C.a,v:31},{l:'ไม่อนุมัติ / ส่งกลับ',c:'#C0392B',v:3}],'48','ใบ'),'',2)
+ +card('รายรับ – รายจ่าย รายเดือน','ปี 2569 · ล้านบาท · จาก PEAK',lines(700,230,M12,[{l:'รายรับ',c:C.a,v:[14.2,12.8,16.5,13.1,15.9,17.4,16.2,18.8,15.3,19.6,21.2,18.4]},{l:'รายจ่าย',c:C.b,v:[11.5,10.9,13.2,12.4,12.8,14.1,13.6,14.9,13.8,15.2,16.4,15.1]}],'ล้านบาท'),leg([[C.a,'รายรับ'],[C.b,'รายจ่าย']]),4)
+ +card('ยอดขายเทียบเป้าปี 2569','Ex VAT · ล้านบาท',gauge(330,200,190.1,220,'฿190.1M จากเป้า ฿220M'),'',2)
+ +card('งานค้างวันนี้ ตามระบบ','22 เรื่อง · กดแถบเพื่อเปิดรายการ',hbars(520,[{l:'Project Tracklist',v:6},{l:'Project Tracking',v:5},{l:'พนักงาน (HR)',v:3},{l:'การเงิน / Retention',v:3},{l:'ข้อมูล PEAK',v:2},{l:'คอมมิชชั่น',v:2},{l:'รออนุมัติ',v:1}],' เรื่อง'),'',3)
+ +card('เงินยืมค้างเคลียร์ ตามอายุ','12 ใบ · ฿186,450',hbars(520,[{l:'ยังไม่ถึงกำหนด',v:5,c:'#2E7D4F'},{l:'เกิน 1–7 วัน',v:3,c:'#E8A33D'},{l:'เกิน 8–14 วัน',v:3,c:'#D9822B'},{l:'เกิน 15 วันขึ้นไป',v:1,c:'#C0392B'}],' ใบ'),'',3);
+}else{
+ const ser=[{l:'Petty Cash',c:C.a,v:[5.2,3.8,6.1,4.4,7.3,5.0]},{l:'เงินยืมหน้างาน',c:C.b,v:[3.0,0,4.5,2.2,11.4,3.9]}];
+ g.innerHTML=card('ยอดที่ฉันเบิก รายเดือน','ก.ค.–ธ.ค. 2569 · พันบาท',stacked(700,230,M6,ser.map(x=>({...x,v:x.v.map(v=>Math.round(v))})),'พันบาท'),leg(ser.map(x=>[x.c,x.l])),4)
+ +card('คำขอของฉัน ตามสถานะ','ทั้งหมด 12 ใบ',donut(330,170,[{l:'รอหัวหน้า',c:'#E8A33D',v:4},{l:'รอการเงิน',c:'#2F6BFF',v:2},{l:'รอผู้บริหาร',c:'#D9468A',v:1},{l:'อนุมัติครบ',c:C.a,v:4},{l:'ส่งกลับให้แก้',c:'#C0392B',v:1}],'12','ใบ'),'',2)
+ +card('เงินยืมของฉัน: เคลียร์แล้ว','ปี 2569',gauge(330,200,9,10,'เคลียร์แล้ว 9 จาก 10 ใบ'),'',2)
+ +card('วงเงินเบิกเดือนนี้ ตามโปรเจกต์','ธ.ค. 2569 · บาท',hbars(700,[{l:'PM254006 Hilton',v:11623},{l:'PM254001 Central World',v:5010},{l:'PM254002 Big C',v:2752},{l:'PM254004 Siam Paragon',v:1250}].map(x=>({...x})),' ฿'),'',4);
+}
+const h2s=[...page.querySelectorAll(':scope > h2')];
+const kill=t=>{const h=h2s.find(x=>x.textContent.includes(t));if(h){const n=h.nextElementSibling;h.remove();if(n)n.remove();}};
+kill('งานของคุณวันนี้');kill('เริ่มงาน');
+const cards=page.querySelector(':scope > .cards');
+const hh=document.createElement('h2');hh.textContent='ภาพรวม';
+if(cards){cards.after(hh);hh.after(g);}else page.prepend(g);
+};
+
+/* Push Media Center · โครงเมนูตาม Figma (nav v2): 8 เมนูหลัก + แถบระบบด้านบน + คำขอเบิกรวมเมนูเดียว */
+(function(){
+var G={req:['💰','คำขอเบิกเงิน'],gen:['🗓️','จองห้องประชุม'],rep:['📊','รายงานการเงิน'],prj:['🚢','ติดตามโครงการ'],data:['🗄️','ข้อมูลกลาง'],sys:['⚙️','ตั้งค่าระบบ']};
+var RQ={pm:['pc','adv','clr'],pl:['pl','pladv','plclr']},RQT=['💼 Petty Cash','📋 เงินยืมหน้างาน','✅ ใบเคลียร์เงิน'];
+var LAST=store('pmc_navlast')||{};
+function isEmp(){return ROLE==='emp'||ROLE==='sale'}
+function myCo(){return ME&&/logix/i.test(ME.company||'')?'pl':'pm'}
+function grpItems(g){return g.items.filter(function(i){return i[0]!=='#'&&allowed(i[3])})}
+function grpOf(v){for(var g of NAV)for(var i of g.items)if(i[0]===v)return g;return null}
+function pend(k){return myInbox().filter(function(r){return r.kind===k}).length}
+function B(n){return n?' <span class="bdg">'+n+'</span>':''}
+function target(g){var its=grpItems(g);if(g.k==='req'&&isEmp())its=its.filter(function(i){return RQ[myCo()].indexOf(i[0])>=0});var l=LAST[g.k];return (its.some(function(i){return i[0]===l})?l:its[0][0])}
+window.fbGo=function(k){var g=NAV.find(function(x){return x.k===k});if(g)go(target(g))};
+renderNav=function(){
+  var inbox=myInbox().length+commPendingCount(),h='';
+  NAV.forEach(function(g){
+    var its=grpItems(g);if(!its.length)return;
+    if(!g.k){its.forEach(function(i){var c=i[0]==='inbox'&&inbox?'<span class="cnt">'+inbox+'</span>':'';h+='<button class="nav'+(VIEW===i[0]?' on':'')+'" onclick="go(\''+i[0]+'\')"><span>'+i[1]+'</span>'+esc(i[2])+c+'</button>'});return}
+    var act=its.find(function(i){return i[0]===VIEW}),gl=G[g.k]||['📁',g.g];
+    if(its.length===1)gl=[its[0][1],its[0][2]];
+    var c='';if(g.k==='req'){var n=0;its.forEach(function(i){if(!isEmp()||RQ[myCo()].indexOf(i[0])>=0)n+=pend(i[0])});if(n)c='<span class="cnt">'+n+'</span>'}
+    h+='<button class="nav'+(act?' on':'')+'" onclick="fbGo(\''+g.k+'\')"><span>'+gl[0]+'</span>'+esc(gl[1])+c+'</button>';
+    var sf=act&&NAV_SUB[act[0]];if(sf)h+=window[sf]();
+  });
+  $('navList').innerHTML=h;
+};
+function decorate(){
+  var page=$('page'),top=document.querySelector('.top');
+  [].forEach.call(document.querySelectorAll('.rq-co'),function(x){x.remove()});
+  var g=grpOf(VIEW);if(!g||!g.k)return;
+  LAST[g.k]=VIEW;store('pmc_navlast',LAST);
+  if(page.querySelector('.card.empty')&&/ไม่มีสิทธิ์/.test(page.textContent))return;
+  if(g.k==='req'){
+    var pl=RQ.pl.indexOf(VIEW)>=0,co=pl?'pl':'pm',ty=RQ[co].indexOf(VIEW);
+    $('pageTitle').textContent='คำขอเบิกเงิน';
+    var wh=top.querySelector('.who'),d=document.createElement('div');
+    if(isEmp()){d.className='rq-co one';d.innerHTML='<b>🏢 '+(co==='pl'?'Push Logix':'Push Media')+'</b>'}
+    else{var s=function(c){return RQ[c].reduce(function(a,k){return a+pend(k)},0)};
+      d.className='rq-co';d.innerHTML='<b class="'+(pl?'':'on')+'" onclick="go(\''+RQ.pm[ty]+'\')">Push Media'+B(s('pm'))+'</b><b class="'+(pl?'on':'')+'" onclick="go(\''+RQ.pl[ty]+'\')">Push Logix'+B(s('pl'))+'</b>'}
+    wh.before(d);
+    var tabs=page.querySelector('.tabs'),form=false;
+    if(tabs){var ft=tabs.querySelector('.tab');form=ft&&ft.classList.contains('on');if(ft)ft.remove();
+      if(form){var bk=document.createElement('div');bk.className='rq-back';bk.textContent='← กลับไปรายการ';bk.onclick=function(){SUB={tab:'list'};render()};tabs.replaceWith(bk)}}
+    var r=document.createElement('div');r.className='rq-row';
+    r.innerHTML='<div class="rq-ty">'+RQ[co].map(function(k,i){return '<b class="'+(i===ty?'on':'')+'" onclick="go(\''+k+'\')">'+RQT[i]+B(pend(k))+'</b>'}).join('')+'</div><button class="rq-new'+(form?' on':'')+'" onclick="SUB={tab:\'form\'};render()">+ ยื่นคำขอใหม่</button>';
+    page.prepend(r);return;
+  }
+  var its=grpItems(g);if(its.length<2)return;
+  $('pageTitle').textContent=G[g.k]?G[g.k][1]:g.g;
+  var r2=document.createElement('div');r2.className='rq-row';
+  r2.innerHTML='<div class="rq-ty">'+its.map(function(i){return '<b class="'+(i[0]===VIEW?'on':'')+'" onclick="go(\''+i[0]+'\')">'+i[1]+' '+esc(i[2])+'</b>'}).join('')+'</div>';
+  page.prepend(r2);
+}
+var _render=render;render=function(){_render();try{decorate();if(VIEW==='home'&&window.fbHome)fbHome(ROLE==='exe'||ROLE==='fin')}catch(e){console.error(e)}};
+// ไม่ซ่อนเมนูซ้ายอัตโนมัติ (ดีไซน์ให้เมนูอยู่ตลอด) · ตารางกว้างใช้แบบย่อแทน
+incAutoSide=function(){if(isMobile())return;document.body.dataset.autoSide='1'};
+var sd=document.querySelector('.side'),o=document.createElement('button');o.className='sb-out';o.innerHTML='<span>⇥</span><span>ออกจากระบบ</span>';o.onclick=function(){logout()};sd.appendChild(o);
+})();
+if(ROLE&&$('app').style.display==='block')render();
 </script>
 </body>
 </html>
