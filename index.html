@@ -279,6 +279,7 @@ var DEPTS = ['LED-Center','LED-A','LED-B','LED-C','Digital Signage','Retail Solu
 var BANKS = ['ธนาคารกรุงเทพ','ธนาคารกสิกรไทย','ธนาคารไทยพาณิชย์','ธนาคารกรุงไทย','ธนาคารกรุงศรีอยุธยา','ธนาคารทหารไทยธนชาต','ธนาคารทิสโก้','ยูโอบี','พร้อมเพย์'];
 var EMPS = [['ธนพล เจริญ','ผู้บริหาร'],['วิภา ศรีสุข','LED-Center'],['กนกพร มั่นคง','Account'],['สมชาย ใจดี','LED-Center'],['ปิยะ ทองดี','Service'],['อรุณ แสงทอง','Service'],['มาลี สวยงาม','Sale'],['ณัฐ วงศ์ใหญ่','LED-A']];
 var PROJECTS_L=(function(){var a=[['PL264001','คลังสินค้า Logix บางนา · ระบบจอ Monitoring'],['PL264002','ขนส่งจอ LED ภาคเหนือ'],['PL264003','ติดตั้ง Digital Signage ศูนย์กระจายสินค้า'],['PL264004','Warehouse Display วังน้อย'],['PL264005','ขนย้ายอุปกรณ์ Event BITEC'],['PL264006','ติดตั้งจอ Dock Status แหลมฉบัง']],pl=['ลาดกระบัง','บางพลี','ศรีราชา','อมตะนคร','โคราช','ขอนแก่น','เชียงใหม่','หาดใหญ่','สุราษฎร์','อยุธยา'],wk=['ขนส่งจอ LED','ติดตั้ง Signage คลังสินค้า','รื้อถอนจอ','Logistics Event','ซ่อมบำรุงจอคลังสินค้า'];for(var i=0;i<30;i++)a.push(['PL26'+(4007+i),wk[i%wk.length]+' '+pl[(i*3)%pl.length]]);a.push(['PL264037-1','ติดตั้ง Signage คลังสินค้า ลำพูน · งวด 1'],['PL264037-2','ติดตั้ง Signage คลังสินค้า ลำพูน · งวด 2']);return a})();
+var empRows=function(){return EMPS},mgrField=null,myPayee=null,reqLiveSend=null,docPrint=null;
 function projList(co){return co==='Push Logix'?PROJECTS_L:PROJECTS}
 function curCo(){return KINDS[VIEW]?KINDS[VIEW].co:(SUB&&SUB.edit&&S.reqs.find(function(r){return r.id===SUB.edit})?KINDS[S.reqs.find(function(r){return r.id===SUB.edit}).kind].co:'Push Media')}
 function pname(no){var p=PROJECTS.find(function(x){return x[0]===no})||PROJECTS_L.find(function(x){return x[0]===no});return p?p[1]:''}
@@ -504,8 +505,8 @@ VIEWS.inbox=function(){
   var h=tabs;
   if(rf.length)h+='<h2>💳 รอคุณโอนเงินคืน ('+rf.length+')</h2><p class="muted">การเงินตรวจเอกสารแล้ว · โอนคืนตามยอด แล้วแนบสลิปในใบนั้น</p><div class="section">'+reqTable(rf,true,false)+'</div>';
   if(back.length)h+='<h2>↩️ ถูกส่งกลับให้คุณแก้ไข ('+back.length+')</h2><div class="section">'+reqTable(back,true,false)+'</div>';
-  if(ROLE!=='emp'){
-    h+='<h2>รอคุณอนุมัติ ('+apr.length+')</h2><p class="muted">'+esc(INBOX_TABS.find(function(t){return t[0]===it})[1])+' ที่รอ <b>'+esc(ROLES[ROLE].label)+'</b> (Push Media และ Push Logix) · ติ๊กหลายใบแล้วอนุมัติพร้อมกันได้</p>';
+  if(ROLE!=='emp'||ME){
+    h+='<h2>รอคุณอนุมัติ ('+apr.length+')</h2><p class="muted">'+esc(INBOX_TABS.find(function(t){return t[0]===it})[1])+' ที่รอ <b>'+(ME?'คุณ':esc(ROLES[ROLE].label))+'</b> (Push Media และ Push Logix) · ติ๊กหลายใบแล้วอนุมัติพร้อมกันได้</p>';
     h+=apr.length?reqTable(apr,true,true):'<div class="card empty">ไม่มีเรื่องรออนุมัติ 🎉</div>';
   }else if(!back.length&&!rf.length)h+='<div class="card empty">ไม่มีใบที่ต้องแก้ไข 🎉<br><span class="small">ใบที่หัวหน้าหรือการเงินส่งกลับจะมาอยู่ที่นี่</span></div>';
   return h;
@@ -571,8 +572,8 @@ function showDoc(id,kind){
   var r=S.reqs.find(function(x){return x.id===id}),K=KINDS[r.kind],doc=docsOf(r).find(function(d){return d[0]===kind})||[0,'',''];
   var rvN=kind.indexOf('rv')===0?+kind.slice(2):-1,V=rvN>=0?r.vouchers[rvN]:null,co=K.co==='Push Logix'?'บริษัท พุช ลอจิกซ์ จำกัด':'บริษัท พุช มีเดีย จำกัด';
   var items=kind==='cert'?r.items.filter(function(i){return i.src==='cert'}):rvN>=0?r.items.filter(function(i){return i.src==='rv'&&i.rv===rvN}):r.items,tot=items.reduce(function(a,b){return a+Number(b.amount)},0);
-  var h='<div style="background:#fff;color:#111;border:1px solid #ccc;padding:22px;border-radius:6px;font-size:14px">';
-  h+='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><b style="font:600 17px Prompt">'+co+'</b><div style="font-size:12px;color:#555">ตัวอย่างเอกสาร · สร้างจาก Template อัตโนมัติ</div></div><div style="text-align:right"><b style="font:600 16px Prompt">'+esc(doc[1])+'</b><div>เลขที่ <b>'+esc(doc[2])+'</b></div>'+((kind==='cert'||kind.indexOf('rv')===0)?'<div style="font-size:12px">อ้างอิง '+esc(r.id)+'</div>':'')+'<div>วันที่ '+esc(r.created.slice(0,10))+'</div></div></div><hr style="border:0;border-top:1px solid #ddd">';
+  var h='<div class="rq-doc" style="background:#fff;color:#111;border:1px solid #ccc;padding:22px;border-radius:6px;font-size:14px">';
+  h+='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><b style="font:600 17px Prompt">'+co+'</b><div style="font-size:12px;color:#555">'+(ME?(/^TEST-/.test(r.id)?'ใบทดสอบ · ใช้เบิกเงินจริงไม่ได้':''):'ตัวอย่างเอกสาร · สร้างจาก Template อัตโนมัติ')+'</div></div><div style="text-align:right"><b style="font:600 16px Prompt">'+esc(doc[1])+'</b><div>เลขที่ <b>'+esc(doc[2])+'</b></div>'+((kind==='cert'||kind.indexOf('rv')===0)?'<div style="font-size:12px">อ้างอิง '+esc(r.id)+'</div>':'')+'<div>วันที่ '+esc(r.created.slice(0,10))+'</div></div></div><hr style="border:0;border-top:1px solid #ddd">';
   var dp=(kind==='adv'||kind==='clr')&&r.projects?r.projects.slice():[];items.forEach(function(i){allocOf(i).forEach(function(a){if(a[0]&&dp.indexOf(a[0])<0)dp.push(a[0])})});
   if(kind!=='clr')h+='<div style="background:#f7f7f7;border:1px solid #e3e3e3;border-radius:4px;padding:6px 10px;margin:4px 0 10px"><b>Project:</b> '+dp.map(function(p){return '<b>'+esc(p)+'</b> '+esc(pname(p))}).join(' · ')+'</div>';
   if(kind==='clr'&&r.ref)h+='<p style="margin:0 0 8px">อ้างอิงใบขอเบิกเงินยืม <b>'+esc(r.ref)+'</b> · รับเงินโอน '+esc(r.recvDate||'-')+' จำนวน ฿'+money(r.recvAmt||0)+'</p>';
@@ -590,8 +591,8 @@ function showDoc(id,kind){
   var sig=function(lbl,name,at){return '<div style="flex:1;text-align:center;min-width:110px"><div style="height:42px;font:italic 22px \'Brush Script MT\',\'Segoe Script\',cursive;color:#1a3d8f;display:flex;align-items:flex-end;justify-content:center">'+(name?esc(name.split(' ')[0]):'')+'</div><div style="border-top:1px dotted #555;font-size:12px;padding-top:3px">'+lbl+'<br>'+(name?esc(name):'&nbsp;')+'<br>'+(at?esc(at.slice(0,10)):'&nbsp;')+'</div></div>'};
   h+='<div style="display:flex;gap:10px;margin-top:26px;flex-wrap:wrap">'+sig(V?'ผู้รับเงิน':'ผู้ขอเบิก',V?V.name:r.by,r.created);
   for(var s=0;s<3;s++){var x=sigOf(r,s);h+=sig(STEP_NAME[s],x?x.by:'',x?x.at:'')}
-  h+='</div></div><p class="muted small">ลายเซ็นเป็นรูปภาพของผู้อนุมัติแต่ละคน ใส่ลงเอกสารอัตโนมัติเมื่ออนุมัติขั้นนั้น (ต้นแบบใช้ตัวอักษรแทนรูป)</p>';
-  h+='<div class="row"><button class="btn" onclick="showReq(\''+r.id+'\')">← กลับ</button><span class="sp"></span><button class="btn" onclick="toast(\'ดาวน์โหลด PDF (จำลอง)\')">ดาวน์โหลด PDF</button></div>';
+  h+='</div></div><p class="muted small">'+(ME?'ลายเซ็นแสดงเป็นชื่อผู้อนุมัติและวันที่อนุมัติในระบบ':'ลายเซ็นเป็นรูปภาพของผู้อนุมัติแต่ละคน ใส่ลงเอกสารอัตโนมัติเมื่ออนุมัติขั้นนั้น (ต้นแบบใช้ตัวอักษรแทนรูป)')+'</p>';
+  h+='<div class="row"><button class="btn" onclick="showReq(\''+r.id+'\')">← กลับ</button><span class="sp"></span>'+(ME?'<button class="btn" onclick="docPrint(this)">🖨️ พิมพ์ / บันทึก PDF</button>':'<button class="btn" onclick="toast(\'ดาวน์โหลด PDF (จำลอง)\')">ดาวน์โหลด PDF</button>')+'</div>';
   openModal(h);
 }
 
@@ -609,13 +610,13 @@ function showReq(id){
   else if(r.pnos&&r.pnos.length>1)h+='<p class="small"><b>แยกตามโปรเจกต์:</b> '+r.pnos.map(function(p){return esc(p)+' ฿'+money(projTotals(r.items)[p]||0)}).join(' · ')+'</p>';
   if(KINDS[r.kind].t==='clr')h+=clrSummaryHtml(r);
   var cs=advClrState(r);if(cs)h+='<div class="row" style="gap:8px;margin:8px 0"><span class="pill '+cs[0]+'">'+esc(cs[1])+'</span>'+(/ค้างเคลียร์/.test(cs[1])&&r.by===me()?'<button class="btn sm pri" onclick="startClr(\''+r.id+'\')">✅ ยื่นใบเคลียร์จากใบนี้</button>':'')+'</div>';
-  h+='<p class="small" style="margin:8px 0">โอนเข้า: '+esc(r.payee.bank)+' '+esc(r.payee.bankNo)+' ('+esc(r.payee.name)+')<br>🔔 แจ้งเตือนผู้เกี่ยวข้อง: '+esc(notifyList(r).join(', '))+((r.status==='approved'||r.status==='rejected')?' <span class="muted">(ไม่ส่งซ้ำถึงผู้บริหาร)</span> <button class="btn sm" onclick="showResultEmail(\''+r.id+'\')">📧 ดูอีเมลแจ้งผล</button>':'')+'</p>';
+  h+='<p class="small" style="margin:8px 0">โอนเข้า: '+esc(r.payee.bank)+' '+esc(r.payee.bankNo)+' ('+esc(r.payee.name)+')'+(ME?'':'<br>🔔 แจ้งเตือนผู้เกี่ยวข้อง: '+esc(notifyList(r).join(', ')))+(!ME&&(r.status==='approved'||r.status==='rejected')?' <span class="muted">(ไม่ส่งซ้ำถึงผู้บริหาร)</span> <button class="btn sm" onclick="showResultEmail(\''+r.id+'\')">📧 ดูอีเมลแจ้งผล</button>':'')+'</p>';
   if(r.files&&r.files.length)h+='<div class="small" style="margin:4px 0">📎 ไฟล์แนบ (กดเพื่อดู): <div class="row" style="gap:6px;margin-top:4px">'+r.files.map(function(f,i){return '<button class="btn sm" onclick="viewFile(\''+r.id+'\','+i+')">'+(f.kind==='scan'?'🧾 ':f.kind==='slip'?'💳 ':'📄 ')+esc(f.name)+(f.tag?' <span class="muted">· '+esc(f.tag)+'</span>':'')+'</button>'}).join('')+'</div></div>';
   if(r.finComment)h+='<div class="card" style="padding:10px 12px;background:var(--blue-soft);border:0;margin:8px 0"><b>💬 ความเห็นการเงิน:</b> '+esc(r.finComment)+'</div>';
   h+='<h3 style="margin-top:12px">เอกสาร</h3><div class="row">'+docsOf(r).map(function(d){return '<button class="btn sm" onclick="showDoc(\''+r.id+'\',\''+d[0]+'\')">📄 '+esc(d[1])+' <span class="muted">'+esc(d[2])+'</span></button>'}).join('')+'</div>';
   h+='<h3 style="margin-top:14px">ประวัติ</h3><ul class="timeline">';
   r.hist.forEach(function(x){h+='<li class="'+(/ไม่อนุมัติ|ส่งกลับ/.test(x.act)?'r':'d')+'"><b>'+esc(x.act)+'</b><div class="muted small">'+esc(x.by)+' · '+esc(x.at)+(x.via?' · ผ่าน'+esc(x.via):'')+'</div></li>'});
-  if(r.status==='pending')h+='<li><span class="muted">รอ'+STEP_NAME[r.step]+' ('+(esc(apsOf(r,r.step).join(' หรือ '))||'<b class="tl-red">ไม่มีผู้อนุมัติ — ตั้งสายอนุมัติในหน้า พนักงาน (HR)</b>')+') อนุมัติ (ขั้น '+(r.step+1)+'/3) · ส่งอีเมลแล้ว</span> <button class="btn sm" onclick="showEmail(\''+r.id+'\')">📧 ดูอีเมลอนุมัติ</button></li>';
+  if(r.status==='pending')h+='<li><span class="muted">รอ'+STEP_NAME[r.step]+' ('+(esc(apsOf(r,r.step).join(' หรือ '))||'<b class="tl-red">'+(ME?'ยังไม่มีผู้อนุมัติ — แจ้งผู้ดูแลระบบให้ตั้งในเมนูสิทธิ์การใช้งาน':'ไม่มีผู้อนุมัติ — ตั้งสายอนุมัติในหน้า พนักงาน (HR)')+'</b>')+') อนุมัติ (ขั้น '+(r.step+1)+'/3)'+(ME?'</span></li>':' · ส่งอีเมลแล้ว</span> <button class="btn sm" onclick="showEmail(\''+r.id+'\')">📧 ดูอีเมลอนุมัติ</button></li>');
   if(r.status==='returned')h+='<li><span class="muted">รอผู้ขอแก้ไขและส่งใหม่</span></li>';
   h+='</ul>';
   if(canApprove(r)){
@@ -688,10 +689,10 @@ KIND_IDS.forEach(function(k){
     var list=S.reqs.filter(function(r){return r.kind===k&&(tab==='list'?reqVis(r):r.by===m)});
     var f=SUB.f||'all';
     h+='<div class="row section"><select onchange="SUB.f=this.value;render()" style="padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--card)">'+
-      [['all','ทุกสถานะ'],['pending','รออนุมัติ'],['returned','ส่งกลับแก้ไข'],['approved','อนุมัติครบ'],['rejected','ไม่อนุมัติ']].map(function(o){return '<option value="'+o[0]+'"'+(f===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+
+      [['all','ทุกสถานะ'],['pending','รออนุมัติ'],['returned','ส่งกลับแก้ไข'],['approved','อนุมัติครบ'],['rejected','ไม่อนุมัติ']].concat(ME?[['cancelled','ยกเลิกแล้ว']]:[]).map(function(o){return '<option value="'+o[0]+'"'+(f===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+
       '</select><span class="muted small">'+list.length+' รายการ · ยอดรวม ฿'+money(list.reduce(function(a,r){return a+total(r)},0))+'</span></div>';
     if(f!=='all')list=list.filter(function(r){return r.status===f});
-    if(KINDS[k].t==='adv'){var ou=list.filter(function(r){var c=advClrState(r);return c&&/ค้างเคลียร์/.test(c[1])}),ov=ou.filter(function(r){return advClrState(r)[0]==='p-bad'});if(ou.length)h+='<div class="card section" style="background:'+(ov.length?'var(--bad-soft)':'var(--warn-soft)')+';border:0;padding:10px 14px">⏳ <b>ค้างเคลียร์ '+ou.length+' ใบ</b> · ฿'+money(ou.reduce(function(a,r){return a+total(r)},0))+(ov.length?' · <b style="color:var(--bad)">เกินกำหนด 7 วันหลังวันกลับ '+ov.length+' ใบ</b>':'')+'<div class="small muted">ระบบจะส่งอีเมลเตือนผู้ขอทุกวันจันทร์ ถ้าเกินกำหนด (จำลอง)</div></div>'}
+    if(KINDS[k].t==='adv'){var ou=list.filter(function(r){var c=advClrState(r);return c&&/ค้างเคลียร์/.test(c[1])}),ov=ou.filter(function(r){return advClrState(r)[0]==='p-bad'});if(ou.length)h+='<div class="card section" style="background:'+(ov.length?'var(--bad-soft)':'var(--warn-soft)')+';border:0;padding:10px 14px">⏳ <b>ค้างเคลียร์ '+ou.length+' ใบ</b> · ฿'+money(ou.reduce(function(a,r){return a+total(r)},0))+(ov.length?' · <b style="color:var(--bad)">เกินกำหนด 7 วันหลังวันกลับ '+ov.length+' ใบ</b>':'')+'<div class="small muted">'+(ME?'ครบกำหนดเคลียร์ 7 วันหลังวันกลับ':'ระบบจะส่งอีเมลเตือนผู้ขอทุกวันจันทร์ ถ้าเกินกำหนด (จำลอง)')+'</div></div>'}
     return h+reqTable(list.slice().reverse(),false,true);
   };
   VIEWS[k].after=function(){
@@ -710,10 +711,10 @@ KIND_IDS.forEach(function(k){
 });
 function reqForm(k){
   var u=ROLES[ROLE],K=KINDS[k],isAdv=K.t==='adv',isClr=K.t==='clr',isPc=K.t==='pc',ed=SUB.edit&&S.reqs.find(function(r){return r.id===SUB.edit});
-  var owner=ed?personOf(ed.by):u,byApprover=ed&&ed.by!==u.name;
-  var ownDept=ed?ed.dept:(EMPS.find(function(e){return e[0]===u.name})||[0,'LED-Center'])[1],mgr=ROLES.mgr.name;
+  var owner=ed?personOf(ed.by):u,byApprover=ed&&(ed.live?ed.byCode!==ME.code:ed.by!==u.name);
+  var ownDept=ed?ed.dept:ME?(ME.team||ME.dept_name||'-'):(EMPS.find(function(e){return e[0]===u.name})||[0,'LED-Center'])[1],mgr=ROLES.mgr.name;
   var sel=function(id,arr,v){return '<select id="'+id+'">'+arr.map(function(a){return '<option'+(a===v?' selected':'')+'>'+esc(a)+'</option>'}).join('')+'</select>'};
-  var h='<div class="card section"><div class="row"><h2 style="margin:0">'+K.icon+' '+esc(K.name)+'</h2><span class="sp"></span>'+(ed?'<span class="pill p-info">เลขที่ '+esc(ed.id)+'</span>':'<span class="muted small">เลขที่จะออกตอนส่ง เช่น '+esc(nextNo(K.prefix))+'</span>')+'</div>';
+  var h='<div class="card section"><div class="row"><h2 style="margin:0">'+K.icon+' '+esc(K.name)+'</h2><span class="sp"></span>'+(ed?'<span class="pill p-info">เลขที่ '+esc(ed.id)+'</span>':'<span class="muted small">เลขที่จะออกตอนส่ง'+(ME?'':' เช่น '+esc(nextNo(K.prefix)))+'</span>')+'</div>';
   if(ed){
     if(byApprover)h+='<div class="card" style="background:var(--blue-soft);border:0;padding:10px 12px;margin-top:10px"><b>✏️ '+esc(STEP_NAME[ed.step])+'กำลังแก้ไขแทนผู้ขอ ('+esc(ed.by)+')</b><br><span class="small">บันทึกแล้วกลับไปหน้าพิจารณา อนุมัติต่อได้ทันที · ผู้ขอจะได้รับแจ้งว่ามีการแก้ไข</span></div>';
     else if(ed.status==='returned')h+='<div class="card" style="background:var(--bad-soft);border:0;padding:10px 12px;margin-top:10px"><b>↩️ ถูกส่งกลับโดย'+esc(ed.back?ed.back.role+' ('+ed.back.by+')':'')+'</b> · '+esc(ed.back?ed.back.why:'')+'<br><span class="small">แก้ไขแล้วส่งใหม่ จะเริ่มที่หัวหน้าอีกครั้ง เลขที่เดิม</span></div>';
@@ -721,9 +722,9 @@ function reqForm(k){
   }
   h+='<h3 class="muted" style="margin-top:12px">ข้อมูลผู้ขอเบิก <span class="pill p-info">ดึงจากระบบ HR อัตโนมัติ</span></h3><div class="grid3">'+
     fld('ชื่อ-สกุล',owner.name,1)+fld('ชื่อเล่น',owner.nick,1)+fld('Email',owner.email,1)+fld('ตำแหน่ง',owner.pos,1)+
-    '<div class="field"><label>แผนก</label>'+sel('fDept',DEPTS,ownDept)+'</div>'+(isAdv||isClr?'<div class="field"><label>หัวหน้าแผนก (ผู้อนุมัติขั้น 1) *</label><select id="fMgr"><option value="">-- เลือกหัวหน้า --</option>'+MGRS.map(function(m){return '<option'+(ed&&ed.mgr===m?' selected':'')+'>'+esc(m)+'</option>'}).join('')+'</select></div>':fld('หัวหน้า (ผู้อนุมัติขั้น 1)',mgr,1))+'</div>';
-  h+='<div class="card" style="margin-top:16px;background:var(--blue-soft);border:0"><div class="row"><div><b>📎 ไฟล์แนบ</b> <span class="small muted">(สูงสุด 10 ไฟล์ · ไม่เกิน 5 MB/ไฟล์)</span>'+(isClr?'<div class="small muted">ใบเสร็จ บัตรประชาชน หลักฐานต่าง ๆ แนบที่นี่ที่เดียว แล้ว<b>เลือกว่าแต่ละไฟล์เป็นของรายการไหน</b></div>':'')+(isPc?'<div class="small muted">📷 <b>สแกนใบเสร็จ</b>: AI อ่านแล้วเพิ่มรายการให้ และเก็บรูปเป็นไฟล์แนบด้วย · 📎 <b>เอกสารอื่น</b>: สลิป ใบเสนอราคา ฯลฯ</div>':'')+'</div><span class="sp"></span>'+
-    (isPc?'<label class="btn pri" style="cursor:pointer">📷 สแกนใบเสร็จ<input type="file" accept="image/*,application/pdf" multiple style="display:none" onchange="scanReceipts(this,\''+k+'\')"></label>':'')+
+    '<div class="field"><label>แผนก</label>'+sel('fDept',ME?[ownDept]:DEPTS,ownDept)+'</div>'+(ME?mgrField(ed):isAdv||isClr?'<div class="field"><label>หัวหน้าแผนก (ผู้อนุมัติขั้น 1) *</label><select id="fMgr"><option value="">-- เลือกหัวหน้า --</option>'+MGRS.map(function(m){return '<option'+(ed&&ed.mgr===m?' selected':'')+'>'+esc(m)+'</option>'}).join('')+'</select></div>':fld('หัวหน้า (ผู้อนุมัติขั้น 1)',mgr,1))+'</div>';
+  h+='<div class="card" style="margin-top:16px;background:var(--blue-soft);border:0"><div class="row"><div><b>📎 ไฟล์แนบ</b> <span class="small muted">(สูงสุด 10 ไฟล์ · ไม่เกิน 5 MB/ไฟล์)</span>'+(isClr?'<div class="small muted">ใบเสร็จ บัตรประชาชน หลักฐานต่าง ๆ แนบที่นี่ที่เดียว แล้ว<b>เลือกว่าแต่ละไฟล์เป็นของรายการไหน</b></div>':'')+(isPc?'<div class="small muted">📷 <b>'+(ME?'แนบใบเสร็จ</b>: เก็บรูปเป็นหลักฐาน แล้วกรอกรายการเอง':'สแกนใบเสร็จ</b>: AI อ่านแล้วเพิ่มรายการให้ และเก็บรูปเป็นไฟล์แนบด้วย')+' · 📎 <b>เอกสารอื่น</b>: สลิป ใบเสนอราคา ฯลฯ</div>':'')+'</div><span class="sp"></span>'+
+    (isPc?'<label class="btn pri" style="cursor:pointer">'+(ME?'🧾 แนบใบเสร็จ':'📷 สแกนใบเสร็จ')+'<input type="file" accept="image/*,application/pdf" multiple style="display:none" onchange="scanReceipts(this,\''+k+'\')"></label>':'')+
     '<label class="btn" style="cursor:pointer">📎 แนบเอกสารอื่น<input type="file" multiple style="display:none" onchange="addFiles(this)"></label></div><div id="fileList" style="margin-top:8px"></div><div id="scanOut" class="small" style="margin-top:4px"></div></div>';
   if(isAdv)h+=advForm(ed);
   if(isClr)h+=clrForm(ed,K,k);
@@ -739,15 +740,15 @@ function reqForm(k){
     h+='<div class="card" style="margin-top:12px"><div class="row"><div><h3 style="margin:0">🧑‍🔧 3. ใบสำคัญรับเงิน</h3><div class="small muted">ใช้เมื่อจ่ายให้<b>บุคคลภายนอก</b>ที่ออกใบเสร็จไม่ได้ · 1 คน = 1 ใบ · ถ้าไม่มี ไม่ต้องกรอก</div></div><span class="sp"></span><button class="btn sm" onclick="addVoucher(\''+k+'\')">+ เพิ่มใบสำคัญรับเงิน</button></div><div id="rvList"></div></div>';
     h+='<div class="card" style="margin-top:12px;background:var(--head)"><h3 style="margin:0 0 8px">💰 สรุป Petty Cash <span class="small muted" style="font-weight:400">· รวมทุกรายการจาก 1–3</span></h3><div id="pcSummary" class="small muted">ยังไม่มีรายการ</div><div class="row" style="margin-top:8px"><div id="byProj" class="small muted"></div><span class="sp"></span><b>รวมทั้งสิ้น ฿<span id="fTot">0.00</span></b></div></div>';
   }
-  var pay=ed?ed.payee:{name:u.name,bankNo:'123-4-56789-0',bank:BANKS[1]};
+  var pay=ed?ed.payee:ME?myPayee():{name:u.name,bankNo:'123-4-56789-0',bank:BANKS[1]};
   h+='<h3 class="muted" style="margin-top:16px">บัญชีรับเงิน</h3><div class="grid3"><div class="field"><label>ชื่อบัญชี</label><input id="fPayee" value="'+esc(pay.name)+'"></div><div class="field"><label>เลขที่บัญชี</label><input id="fBankNo" placeholder="xxx-x-xxxxx-x" value="'+esc(pay.bankNo)+'"></div><div class="field"><label>ธนาคาร</label>'+sel('fBank',BANKS,pay.bank)+'</div></div>';
   h+='<div class="field" style="margin-top:12px"><label>หมายเหตุ</label><textarea rows="2" id="fNote"></textarea></div>';
-  h+='<div class="row" style="margin-top:14px"><span class="muted small">🔔 ระบบแจ้งเตือนเฉพาะผู้เกี่ยวข้องอัตโนมัติ: ผู้ขอ และผู้อนุมัติตามลำดับ (หัวหน้า → การเงิน → ผู้บริหาร)</span><span class="sp"></span>'+
+  h+='<div class="row" style="margin-top:14px"><span class="muted small">'+(ME?'ลำดับอนุมัติ: หัวหน้า → การเงิน → ผู้บริหาร · ผู้อนุมัติเห็นในเมนูกล่องรออนุมัติ':'🔔 ระบบแจ้งเตือนเฉพาะผู้เกี่ยวข้องอัตโนมัติ: ผู้ขอ และผู้อนุมัติตามลำดับ (หัวหน้า → การเงิน → ผู้บริหาร)')+'</span><span class="sp"></span>'+
     (ed?'<button class="btn" onclick="'+(byApprover?'showReq(\''+ed.id+'\')':'SUB={tab:\'mine\'};render()')+'">ยกเลิกการแก้ไข</button>':'')+
     '<button class="btn pri" onclick="submitReq(\''+k+'\')">'+(byApprover?'💾 บันทึกการแก้ไข':'🔎 ตรวจสอบก่อน Submit')+'</button></div></div>';
   return h;
 }
-function ensureEmpDL(){if(!$('empDL')){var d=document.createElement('datalist');d.id='empDL';d.innerHTML=EMPS.map(function(e){return '<option value="'+esc(e[0])+'">'+esc(e[1])+'</option>'}).join('');document.body.appendChild(d)}}
+function ensureEmpDL(){if(!$('empDL')){var d=document.createElement('datalist');d.id='empDL';d.innerHTML=empRows().map(function(e){return '<option value="'+esc(e[0])+'">'+esc(e[1])+'</option>'}).join('');document.body.appendChild(d)}}
 function advReqMap(id){var a=id&&S.reqs.find(function(x){return x.id===id}),m={};if(a)a.items.forEach(function(i){m[i.type]=(m[i.type]||0)+Number(i.amount)});return m}
 function balBox(recv,tot){var bal=Math.round((recv-tot)*100)/100,c=bal>0?['#E8F6EC','#1e8449']:bal<0?['#FDECEC','#c0392b']:['#F3F4F6','#374151'];
   var cell=function(l,v,col){return '<div style="flex:1;min-width:110px;text-align:center"><div style="font-size:11px;opacity:.75">'+l+'</div><div style="font-size:18px;font-weight:700'+(col?';color:'+col:'')+'">'+v+'</div></div>'};
@@ -769,7 +770,7 @@ function askRefund(id){var r=S.reqs.find(function(x){return x.id===id}),fc=$('fc
 function refundSlip(id,inp){var f=inp.files[0];inp.value='';if(!f)return;if(f.size>MAXSZ){toast('ไฟล์ใหญ่เกิน 5 MB');return}var r=S.reqs.find(function(x){return x.id===id});r.files=r.files||[];r.files.push({id:Date.now()%1e7,u:keepBlob(f),type:f.type||'',name:f.name,kind:'slip',size:f.size||0,tag:'สลิปโอนเงินคืน'});
   r.refund.state='paid';r.refund.slipAt=now16();r.hist.push({at:now16(),by:me(),act:'แนบสลิปโอนเงินคืน ฿'+money(r.refund.amt),via:'เว็บ'});save();closeModal();toast('ส่งสลิปแล้ว · แจ้งการเงินตรวจสอบ');render()}
 function refundCard(r){var b='',mine=r.by===me();if(!r.refund||KINDS[r.kind].t!=='clr'||r.status!=='pending')return '';
-  if(r.refund.state==='wait'){b='<div class="card" style="margin-top:12px;background:var(--blue-soft);border:0"><b>💳 การเงินตรวจเอกสารแล้ว · '+(mine?'กรุณาโอนเงินคืน':'รอผู้ขอโอนเงินคืน')+' ฿'+money(r.refund.amt)+'</b><div class="small" style="margin-top:4px">เข้าบัญชี '+esc(CO_BANK[KINDS[r.kind].co])+' · แจ้งเมื่อ '+esc(r.refund.at)+' โดย '+esc(r.refund.by)+'</div>'+
+  if(r.refund.state==='wait'){b='<div class="card" style="margin-top:12px;background:var(--blue-soft);border:0"><b>💳 การเงินตรวจเอกสารแล้ว · '+(mine?'กรุณาโอนเงินคืน':'รอผู้ขอโอนเงินคืน')+' ฿'+money(r.refund.amt)+'</b><div class="small" style="margin-top:4px">เข้าบัญชี '+esc(ME?'บริษัท (เลขบัญชีตามที่การเงินแจ้ง)':CO_BANK[KINDS[r.kind].co])+' · แจ้งเมื่อ '+esc(r.refund.at)+' โดย '+esc(r.refund.by)+'</div>'+
     (mine?'<label class="btn pri" style="cursor:pointer;margin-top:10px">📎 แนบสลิปโอนเงินคืน<input type="file" accept="image/*,application/pdf" style="display:none" onchange="refundSlip(\''+r.id+'\',this)"></label>':'')+'</div>'}
   else if(r.refund.state==='paid'){var i=(r.files||[]).map(function(f,n){return [f,n]}).filter(function(x){return x[0].kind==='slip'}).pop();b='<div class="card" style="margin-top:12px;background:var(--ok-soft);border:0"><b>📎 ผู้ขอแนบสลิปโอนเงินคืนแล้ว</b> · '+esc(r.refund.slipAt||'')+(i?' <button class="btn sm" onclick="viewFile(\''+r.id+'\','+i[1]+')">👁 ดูสลิป</button>':'')+'</div>'}
   return b}
@@ -797,7 +798,7 @@ function clrSummaryHtml(r,doc){
   return h+balBox(recv,tot)+(wh?'<div style="font-size:12px;margin-top:4px">หัก ณ ที่จ่ายรวม ฿'+money(wh)+'</div>':'')+(r.refundOk?'<div style="font-size:12px;margin-top:4px;color:#1e8449">✔ การเงินตรวจสลิปและยืนยันได้รับเงินคืน ฿'+money(r.refundOk.amt)+' แล้ว · '+esc(r.refundOk.by)+' · '+esc(r.refundOk.at)+'</div>':'')+dw+'</div>';
 }
 function clrForm(ed,K,k){
-  var advs=S.reqs.filter(function(r){return KINDS[r.kind].t==='adv'&&KINDS[r.kind].co===K.co&&((r.status==='approved'&&!clrOf(r.id,ed&&ed.id))||(ed&&ed.ref===r.id))});
+  var advs=S.reqs.filter(function(r){return KINDS[r.kind].t==='adv'&&KINDS[r.kind].co===K.co&&((r.status==='approved'&&!clrOf(r.id,ed&&ed.id)&&(!ME||r.byCode===(ed?ed.byCode:ME.code)))||(ed&&ed.ref===r.id))});
   var h='<div class="card" style="margin-top:16px"><h3 style="margin:0 0 8px">💳 ข้อมูลการรับเงิน</h3><div class="grid3"><div class="field"><label>อ้างอิงใบขอเบิกเงินยืม (อนุมัติแล้ว · ยังไม่เคลียร์)</label><div class="row" style="gap:6px;flex-wrap:nowrap"><select id="fRef" onchange="clrRefChange()" style="flex:1;min-width:0"><option value="">— ไม่มี —</option>'+advs.map(function(r){return '<option value="'+r.id+'"'+((ed&&ed.ref===r.id)||(!ed&&SUB.ref===r.id)?' selected':'')+'>'+esc(r.id)+' · ฿'+money0(total(r))+' · '+esc(r.by)+'</option>'}).join('')+'</select><button class="btn" onclick="clrFetch()">🔍 ดึงข้อมูล</button></div></div><div class="field"><label>รับเงินโอน ณ วันที่</label><input type="date" id="fRecvDate" value="'+esc(ed&&ed.recvDate||'')+'"></div><div class="field"><label>จำนวนเงินที่ได้รับ (บาท) <span id="clrRecvHint" class="muted" style="font-weight:400"></span></label><input type="number" min="0" step="0.01" id="fRecv" value="'+(ed&&ed.recvAmt!=null?ed.recvAmt:'')+'" oninput="sumItems()"></div></div><div id="clrRefInfo" class="small muted" style="margin-top:6px"></div></div>';
   h+='<div class="card" style="margin-top:12px"><div class="row"><h3 style="margin:0">🏗 โครงการ</h3><span class="small muted">สูงสุด 10 โครงการ</span><span class="sp"></span><span class="small muted" id="advProjN">0 / 10</span><button class="btn sm" onclick="advAddProj()">+ เพิ่มโครงการ</button></div><div id="advProj" style="margin-top:8px"></div><div id="advSplitHint" class="small muted" style="display:none;margin-top:8px">💡 ค่าใช้จ่ายร่วมแบ่งตาม<b>จำนวนวัน</b>ของแต่ละโครงการ (ดึงจากใบเงินยืมได้) · แถวที่เป็นของโครงการเดียว เลือกโครงการนั้นได้</div></div>';
   h+='<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">📅 ระยะเวลาเดินทาง</h3><div class="grid3"><div class="field"><label>วันที่ไป *</label><input type="date" id="fStart" value="'+esc(ed&&ed.startDate||'')+'" onchange="advDates()"></div><div class="field"><label>วันที่กลับ *</label><input type="date" id="fEnd" value="'+esc(ed&&ed.endDate||'')+'" onchange="advDates()"></div><div class="field"><label>รวม</label><input id="advDaysTxt" readonly style="background:var(--head)" value="-"></div></div><div id="clrDateWarn" class="small" style="color:var(--bad);margin-top:6px"></div></div>';
@@ -825,7 +826,7 @@ function readClrItems(){var a=[],st=$('fStart').value,ps=advProjs(),dm=advDaysMa
   document.querySelectorAll('.cgrp').forEach(function(g){var pp=[];g.querySelectorAll('.cp').forEach(function(r){var n=r.querySelector('.cpn').value.trim(),d=+r.querySelector('.cpd').value||0;if(n||d)pp.push([n,d])});fin({type:g.dataset.t,grp:g.dataset.g,people:pp,amount:pp.reduce(function(t,p){return t+p[1]},0)*(+g.dataset.rate),date:st,src:'rc',pno:apnoOf(g.querySelector('.apno'))})});
   document.querySelectorAll('#clrTbl tr.crow').forEach(function(tr){var sb=[];tr.nextElementSibling.querySelectorAll('.cs').forEach(function(r){var d=r.querySelector('.csd').value.trim(),v=+r.querySelector('.csa').value||0;if(d||v)sb.push([d||'-',v])});var it={type:tr.dataset.t,subs:sb,amount:Number(tr.querySelector('.amt').value||0),date:st,src:'rc',pno:apnoOf(tr.querySelector('.apno'))};var w=tr.querySelector('.cwht').value;if(w){it.wht=w;it.whtName=tr.querySelector('.cwn').value.trim();it.whtTax=tr.querySelector('.cwt').value.replace(/\D/g,'')}fin(it)});
   return a}
-function clrBalance(tot){var recv=+$('fRecv').value||0,bal=Math.round((recv-tot)*100)/100;$('clrBal').innerHTML=balBox(recv,tot)+'<div class="small" style="margin-top:6px">'+(bal>0?'💳 มียอดต้องโอนคืน ฿'+money(bal)+' · <b>ยังไม่ต้องโอนตอนนี้</b> · การเงินจะตรวจเอกสารก่อน แล้วแจ้งให้โอนคืนพร้อมเลขบัญชีบริษัท จากนั้นแนบสลิปในใบนี้':bal<0?'💰 ใช้เกินยอดที่ได้รับ ฿'+money(-bal)+' · การเงินจะโอนเพิ่มเข้าบัญชีผู้รับเงินด้านล่าง':'✅ ยอดพอดี ไม่ต้องโอนคืน')+'</div>'}
+function clrBalance(tot){var recv=+$('fRecv').value||0,bal=Math.round((recv-tot)*100)/100;$('clrBal').innerHTML=balBox(recv,tot)+'<div class="small" style="margin-top:6px">'+(bal>0?'💳 มียอดต้องโอนคืน ฿'+money(bal)+' · <b>ยังไม่ต้องโอนตอนนี้</b> · การเงินจะตรวจเอกสารก่อน แล้วแจ้งให้โอนคืน จากนั้นแนบสลิปในใบนี้':bal<0?'💰 ใช้เกินยอดที่ได้รับ ฿'+money(-bal)+' · การเงินจะโอนเพิ่มเข้าบัญชีผู้รับเงินด้านล่าง':'✅ ยอดพอดี ไม่ต้องโอนคืน')+'</div>'}
 function clrRefChange(){var id=$('fRef').value,m=advReqMap(id),a=S.reqs.find(function(x){return x.id===id});
   document.querySelectorAll('#clrTbl tr.crow').forEach(function(tr){var v=m[tr.dataset.t];tr.querySelector('.creq').textContent=v?money(v):'–'});
   document.querySelectorAll('.cgrp').forEach(function(g){var v=m[g.dataset.t];g.querySelector('.creq').textContent=v?money(v):'–'});
@@ -833,7 +834,7 @@ function clrRefChange(){var id=$('fRef').value,m=advReqMap(id),a=S.reqs.find(fun
   $('clrRefInfo').innerHTML=a?'📋 '+esc(a.id)+' · ขอเบิก ฿'+money(total(a))+' · เดินทาง '+esc(a.startDate||'-')+' ถึง '+esc(a.endDate||'-')+' · โครงการ '+esc((a.projects||a.pnos||[]).join(', '))+(a.workers?' · ผู้เข้าหน้างาน '+a.workers.length+' คน':''):''}
 function clrLockRecv(){var e=$('fRecv'),lk=!!$('fRef').value&&ROLE!=='fin';e.readOnly=lk;e.style.background=lk?'var(--head)':'';$('clrRecvHint').textContent=$('fRef').value?(lk?'🔒 ตามยอดใบเงินยืม · การเงินแก้ได้':'✏️ การเงินแก้ได้ ถ้าโอนจริงไม่เท่ายอดขอเบิก'):''}
 function clrFetch(){var a=S.reqs.find(function(x){return x.id===$('fRef').value});if(!a){toast('กรุณาเลือกใบขอเบิกเงินยืมก่อน');return}
-  $('fStart').value=a.startDate||'';$('fEnd').value=a.endDate||'';advDates();$('fRecv').value=total(a);clrLockRecv();if(!$('fRecvDate').value)$('fRecvDate').value=a.startDate||'';if(a.mgr)$('fMgr').value=a.mgr;
+  $('fStart').value=a.startDate||'';$('fEnd').value=a.endDate||'';advDates();$('fRecv').value=total(a);clrLockRecv();if(!$('fRecvDate').value)$('fRecvDate').value=a.startDate||'';if(a.mgr)$('fMgr').value=ME?a.mgrCode:a.mgr;
   $('advProj').innerHTML='';(a.projects||a.pnos||[]).forEach(function(p){advAddProj(p,a.pdays&&a.pdays[p])});if(!document.querySelector('.ahp'))advAddProj();
   var g=document.querySelector('.cgrp[data-g="wd"]');if(g&&!g.querySelector('.cp'))(a.workers||[]).forEach(function(w){clrAddPerson(g,w,advDays(a.startDate,a.endDate))});
   clrRefChange();sumItems();toast('ดึงข้อมูลจาก '+a.id+' แล้ว · วันที่ ยอดเงิน หัวหน้า โครงการ สัดส่วนวัน และรายชื่อ')}
@@ -873,7 +874,7 @@ function advProjs(){var a=[];document.querySelectorAll('.ahp').forEach(function(
 function advProjChange(el){if(el)fixProj(el);var ps=advProjs();document.querySelectorAll('#advProj .advNo').forEach(function(e,i){e.textContent=(i+1)+'.'});$('advProjN').textContent=document.querySelectorAll('.ahp').length+' / 10';var dm=advDaysMap(),dt=ps.reduce(function(a,p){return a+(dm[p]||0)},0);document.querySelectorAll('#advProj > .row').forEach(function(c){var w=c.querySelector('.ahdw'),p=projOf(c.querySelector('.ahp').value);w.style.display=ps.length>1?'':'none';c.querySelector('.ahpct').textContent=p&&dt?Math.round((+c.querySelector('.ahd').value||0)/dt*1000)/10+'%':'–'});if($('advSplitHint'))$('advSplitHint').style.display=ps.length>1?'':'none';
   document.querySelectorAll('.apno').forEach(function(s){var v=apnoOf(s);if(ps.length===1){v=ps[0];s.dataset.auto='1'}else if(ps.length>1&&(!v||s.dataset.auto==='1')){v='*';s.dataset.auto='1'}s.value=v?projLabel(v):'';s.style.borderColor='';s.placeholder=ps.length?'เลือกโครงการ':'เพิ่มโครงการด้านบนก่อน'});sumItems()}
 function advAddWorker(name){if(document.querySelectorAll('.awk').length>=10){toast('เพิ่มได้สูงสุด 10 คน');return}
-  if(!$('empDL')){var d=document.createElement('datalist');d.id='empDL';d.innerHTML=EMPS.map(function(e){return '<option value="'+esc(e[0])+'">'+esc(e[1])+'</option>'}).join('');document.body.appendChild(d)}
+  if(!$('empDL')){var d=document.createElement('datalist');d.id='empDL';d.innerHTML=empRows().map(function(e){return '<option value="'+esc(e[0])+'">'+esc(e[1])+'</option>'}).join('');document.body.appendChild(d)}
   var c=advChip('advWk','awk','empDL',name,'พิมพ์ชื่อพนักงาน','advWkChange()');advWkChange();if(!name)c.querySelector('input').focus()}
 function advWorkers(){var a=[];document.querySelectorAll('.awk').forEach(function(e){var v=e.value.trim();if(v&&a.indexOf(v)<0)a.push(v)});return a}
 function advAuto(cls,val){document.querySelectorAll('#advTbl tbody tr').forEach(function(tr){var R=ADV_ROWS[+tr.dataset.i],e=tr.querySelector('.'+cls);if(!e)return;if(cls==='qb'&&R.calc===700)return;var v=cls==='qb'&&R.calc==='hotel'?val-1:val;if(!e.value||e.dataset.auto==='1'){e.value=v>0?v:'';e.dataset.auto='1';advCalc(e)}})}
@@ -963,7 +964,7 @@ function addItem(k,v){
   else if(src==='rv'){var card=v.card!=null?v.card:[].map.call(document.querySelectorAll('.rvcard'),function(c){return +c.dataset.card})[v.rv||0];tb=document.querySelector('#itRv'+card+' tbody')}
   else tb=document.querySelector('#itRc tbody');
   projDL();if(v.pno==null)v.pno=lastProj();var tr=document.createElement('tr');if(v.scan)tr.dataset.scan=v.scan;
-  tr.innerHTML='<td><select>'+TYPES.map(function(t){return '<option'+(t===v.type?' selected':'')+'>'+t+'</option>'}).join('')+'</select></td><td><input placeholder="รายละเอียด" value="'+esc(v.detail||'')+'"></td><td><input type="date" value="'+(v.date||'2026-12-01')+'"></td>'+
+  tr.innerHTML='<td><select>'+TYPES.map(function(t){return '<option'+(t===v.type?' selected':'')+'>'+t+'</option>'}).join('')+'</select></td><td><input placeholder="รายละเอียด" value="'+esc(v.detail||'')+'"></td><td><input type="date" value="'+(v.date||(ME?todayStr():'2026-12-01'))+'"></td>'+
     '<td><input class="ipno pdin" autocomplete="off" placeholder="เลือกหรือพิมพ์ค้นหา Project" value="'+esc(projLabel(v.pno||''))+'" onfocus="this.select()" onchange="fixProj(this)" oninput="sumItems()" style="min-width:230px"></td>'+
     '<td><input type="number" min="0" step="0.01" class="num" value="'+(v.amount||'')+'" oninput="sumItems()"></td>'+'<td><button class="btn sm bad" onclick="this.closest(\'tr\').remove();sumItems();renderFiles()">✕</button></td>';
   tb.appendChild(tr);
@@ -1048,6 +1049,7 @@ function submitReq(k){
     if(!$('fStart').value||!$('fEnd').value){toast('กรุณาใส่วันที่เริ่มต้นและวันที่สิ้นสุด');return}
     if(advDays($('fStart').value,$('fEnd').value)<1){toast('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มต้น');return}
   }
+  if(ME&&K.t==='pc'&&!$('fMgr').value){toast('กรุณาเลือกหัวหน้า (ผู้อนุมัติขั้น 1)');return}
   if(!items.length){toast('กรุณาใส่จำนวนเงินอย่างน้อย 1 รายการ');return}
   if((K.t==='adv'||K.t==='clr')&&items.some(function(i){return i.pno==='*'})){var dm=advDaysMap();if(advProjs().some(function(p){return !(dm[p]>0)})){toast('กรุณาใส่จำนวนวันของทุกโครงการ (ใช้แบ่งค่าใช้จ่ายร่วม)');return}}
   if(items.some(function(i){return !i.pno})){document.querySelectorAll('.ipno').forEach(fixProj);toast(K.t!=='pc'?'มีรายการค่าใช้จ่ายที่ยังไม่ได้เลือกโครงการ':'มีรายการที่ยังไม่ได้เลือก Project หรือพิมพ์ไม่ตรงกับรายการ');return}
@@ -1069,11 +1071,12 @@ function submitReq(k){
       var dg=v.idcard.replace(/\D/g,'');vs.push({no:v.no,name:v.name,idcard:dg[0]+'-'+dg.slice(1,5)+'-'+dg.slice(5,10)+'-'+dg.slice(10,12)+'-'+dg[12],addr:v.addr});}
   }
   if(!$('fBankNo').value.trim()){toast('กรุณาใส่เลขที่บัญชีรับเงิน');return}
-  var ed=SUB.edit&&S.reqs.find(function(r){return r.id===SUB.edit}),byApprover=ed&&ed.by!==u.name;
+  var ed=SUB.edit&&S.reqs.find(function(r){return r.id===SUB.edit}),byApprover=ed&&(ed.live?ed.byCode!==ME.code:ed.by!==u.name);
   var draft={items:items,vouchers:vs,dept:$('fDept').value,payee:{name:$('fPayee').value,bankNo:$('fBankNo').value,bank:$('fBank').value},files:FILES.map(function(f){return {id:f.id,u:f.u,type:f.type,name:f.name,kind:f.kind,size:f.size,tag:f.tag||''}}),note:$('fNote').value,endDate:$('fEnd')?$('fEnd').value:'',ref:$('fRef')?$('fRef').value:''};
   if(K.t==='clr'){draft.startDate=$('fStart').value;draft.projects=advProjs();draft.pdays=advDaysMap();draft.mgr=$('fMgr').value;draft.recvAmt=+$('fRecv').value||0;draft.recvDate=$('fRecvDate').value}
   if(K.t==='adv'){draft.startDate=$('fStart').value;draft.projects=advProjs();draft.pdays=advDaysMap();draft.workers=advWorkers();draft.mgr=$('fMgr').value}
-  var tmp=Object.assign({},ed||{id:'(ออกเลขตอนส่ง)',kind:k,by:u.name,hist:[],created:now16()},draft);fixReq(tmp);
+  var mgL=$('fMgr')&&ME?$('fMgr').options[$('fMgr').selectedIndex].text:'';
+  var tmp=Object.assign({},ed||{id:'(ออกเลขตอนส่ง)',kind:k,by:u.name,hist:[],created:now16()},draft,mgL?{mgr:mgL}:{});fixReq(tmp);
   var h='<h2>🔎 ตรวจสอบก่อน'+(byApprover?'บันทึก':' Submit')+'</h2><p>'+esc(K.name)+' · '+items.length+' รายการ · ยอดรวม <b>฿'+money(total(tmp))+'</b><br><span class="muted small">'+bahtText(total(tmp))+'</span></p>';
   if(K.t==='clr'){var b2=tmp.recvAmt-total(tmp);h+='<p class="small">ยอดที่ได้รับ ฿'+money(tmp.recvAmt)+' · ใช้จริง ฿'+money(total(tmp))+' · '+(b2>0?'<b>ต้องโอนคืน ฿'+money(b2)+'</b> (โอนหลังการเงินตรวจเอกสาร)':b2<0?'<b>บริษัทโอนเพิ่ม ฿'+money(-b2)+'</b>':'ยอดพอดี')+'</p>'}
   if(K.t==='pc'||K.t==='clr')h+='<p class="small">'+srcSummary(tmp).map(function(x){return esc(x[0])+' ฿'+money(x[1])}).join('<br>')+'</p>';
@@ -1082,6 +1085,7 @@ function submitReq(k){
   h+='<div class="row"><span class="sp"></span><button class="btn" onclick="closeModal()">กลับไปแก้</button><button class="btn pri" id="cfOk">'+(byApprover?'บันทึก':'ยืนยันส่ง')+'</button></div>';
   openModal(h);
   $('cfOk').onclick=function(){
+    if(ME){reqLiveSend(k,ed,draft,this);return}
     var r=ed||{id:nextNo(K.prefix),kind:k,by:u.name,step:0,status:'pending',hist:[],created:now16()};
     Object.assign(r,draft);fixReq(r);
     if(K.t==='pc'||K.t==='clr'){var pool=allNos();if(r.items.some(function(i){return i.src==='cert'})){if(!r.certNo){r.certNo=nextNo(K.certP,pool);pool.push(r.certNo)}}else delete r.certNo;
@@ -4164,7 +4168,7 @@ logout=function(){seq++;openDoc.n++;reset();closeModal();var p=$('page');lo();if
 /* Push Media Center · เมนู "สิทธิ์การใช้งาน" ข้อมูลจริง (Worker /app/admin/perm*) · ใช้เมื่อล็อกอินจริง */
 (function(){
 var D=null,F={q:'',g:''},seq=0,old=VIEWS.perm,LB={};
-PERM_DEFS.forEach(function(p){LB[p[0]]=p[2]==='ดูเมนู'?'ดูเมนู '+p[1]:p[2]+': '+p[1]});LB.perm_admin='ผู้ดูแลระบบ (เห็นทุกเมนู + ตั้งค่า + จัดการสิทธิ์)';
+PERM_DEFS.forEach(function(p){LB[p[0]]=p[2]==='ดูเมนู'?'ดูเมนู '+p[1]:p[2]+': '+p[1]});LB.req_fin='คำขอเบิกเงิน: ผู้อนุมัติขั้นการเงิน (เห็นทุกใบ)';LB.req_exec='คำขอเบิกเงิน: ผู้อนุมัติขั้นผู้บริหาร';LB.perm_admin='ผู้ดูแลระบบ (เห็นทุกเมนู + ตั้งค่า + จัดการสิทธิ์)';
 function grp(e){return e.suspended?['ระงับ','p-bad']:e.own.indexOf('perm_admin')>=0?['ผู้ดูแลระบบ','p-ok']:[rule(e.rule).label,e.rule==='basic'?'p-wait':'p-info']}
 function rule(k){return D.rules.find(function(r){return r.key===k})||{label:k,perms:[]}}
 function gkey(e){return e.suspended?'susp':e.own.indexOf('perm_admin')>=0?'admin':e.rule}
@@ -4245,10 +4249,144 @@ VIEWS.income=function(){if(!ME)return o.view();
   if(!D)return '<div class="card empty">'+(msg?esc(msg)+'<br><br><button class="btn sm" data-in="reload">ลองใหม่</button>':'กำลังโหลดข้อมูลจาก PEAK…')+'</div>';
   return (S.incCo==='pl'?'':'<div class="row small muted" style="justify-content:flex-end;gap:8px;margin-bottom:4px">ข้อมูล ณ '+new Date(at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น. <button class="btn sm" data-in="reload">🔄 โหลดใหม่</button></div>')+o.view()};
 VIEWS.income.after=function(){if(ME&&can('inc_view')&&(D?Date.now()-at>3e5:!msg))load()};
-VIEWS.finrep=function(){if(!ME)return o.fin();return '<div class="card empty" style="padding:30px">🔌 Report การเงินสรุปจากคำขอเบิก (Petty Cash / Advance / Clearance)<br><span class="small muted">จะแสดงข้อมูลจริงเมื่อเมนู “คำขอเบิกเงิน” เปิดใช้ในระบบใหม่</span></div>'};
-VIEWS.finrep.after=function(){if(!ME&&o.fin.after)o.fin.after()};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-in]');if(b&&ME){load();toast('กำลังโหลดข้อมูลล่าสุด…')}});
 var lo=logout;logout=function(){seq++;D=null;fcC=null;msg='';lo()};
+})();
+
+/* Push Media Center · คำขอเบิกเงิน ข้อมูลจริง (Worker /app/req*, /app/requests*, /app/files) · ใช้เมื่อล็อกอินจริงเท่านั้น */
+(function(){
+var B=null,at=0,seq=0,msg='',demo=null,busy=false,PM={};
+var KOF={'Push Media|pc':'pc','Push Media|adv':'adv','Push Media|clr':'clr','Push Logix|pc':'pl','Push Logix|adv':'pladv','Push Logix|clr':'plclr'};
+var o={load:load,save:save,start:start,logout:logout,proj:projList,pn:pname,aps:apsOf,can:canApprove,all:reqSeeAll,vis:reqVis,pill:statusPill,clr:clrOf,view:viewFile,person:personOf,
+  act:act,ret:returnReq,rej:rejectFinal,ask:askRefund,slip:refundSlip,bulk:bulkApprove,scan:scanReceipts,id:scanIdCard,wht:scanWhtCard,show:showReq,fin:VIEWS.finrep,inbox:VIEWS.inbox,owner:canEditOwner,addFiles:addFiles};
+function on(){return !!ME}
+window.reqLive=on;
+/* ---- เก็บข้อมูลจริงในหน่วยความจำเท่านั้น ไม่ลงเครื่อง ---- */
+var seeding=false;
+load=function(){seeding=true;try{o.load()}finally{seeding=false}demo=S.reqs;if(on())S.reqs=B?B.rows:[]};
+save=function(){if(!on()){o.save();return}var q=S.reqs;S.reqs=demo||[];try{o.save()}finally{S.reqs=q}};
+start=function(){o.start();if(on())pull()};
+logout=function(){seq++;if(S&&demo)S.reqs=demo;B=null;at=0;msg='';PM={};busy=false;FILES=[];Object.keys(BLOBS).forEach(function(u){try{URL.revokeObjectURL(BLOBS[u].url)}catch(e){}});BLOBS={};closeViewer();o.logout()};
+function th(iso){if(!iso)return '';var d=new Date(new Date(iso).getTime()+7*36e5);return isNaN(d)?'':d.toISOString().slice(0,16).replace('T',' ')}
+function people(){return B?B.people:[]}
+function byCode(c){return people().find(function(p){return p.code===c})}
+/* ชื่อซ้ำกันคนละคน → ใส่รหัสต่อท้าย (หน้าเว็บจับคู่คนด้วยชื่อ) */
+function nm(name,code){if(code===ME.code)return ME.name;var n=people().filter(function(p){return p.name===name}).length;return n>1||(name===ME.name)?name+' ('+code+')':name}
+function conv(x){
+  var f=x.form||{},k=KOF[x.company+'|'+x.kind],st=x.steps||[],lastRet=-1,back=null;
+  st.forEach(function(s,i){if(s.action==='return'||s.action==='resubmit')lastRet=i});
+  var H=st.map(function(s,i){var a=s.action,c=s.comment?': '+s.comment:'',t;
+    if(a==='submit')t='ยื่นคำขอ';else if(a==='resubmit')t='แก้ไขและส่งใหม่';else if(a==='cancel')t='ยกเลิกคำขอ'+c;
+    else if(a==='approve')t=(i<lastRet?'(รอบก่อนส่งกลับ) ':'')+'อนุมัติขั้น '+(s.step+1)+' ('+STEP_NAME[s.step]+')'+(s.comment?' · ความเห็น: '+s.comment:'');
+    else if(a==='return')t='ส่งกลับให้แก้ไข'+c;else if(a==='reject')t='ไม่อนุมัติ'+c;
+    else if(a==='refund_ask')t='ตรวจเอกสารถูกต้อง · แจ้งให้ผู้ขอโอนเงินคืน ฿'+money(s.comment);else if(a==='refund_slip')t='แนบสลิปโอนเงินคืน ฿'+money(s.comment);else if(a==='refund_ok')t='ยืนยันได้รับเงินคืน ฿'+money(s.comment)+' (ตรวจสลิปแล้ว)';
+    else t=s.by_code===x.by_code?'แก้ไขโดยผู้ขอ':'แก้ไขโดย'+(STEP_NAME[s.step]||'ผู้อนุมัติ')+' (แทนผู้ขอ)';
+    return {at:th(s.at),by:nm(s.by,s.by_code),act:t}});
+  if(x.status==='returned'||x.returned_to==='manager'){var r=st.filter(function(s){return s.action==='return'}).pop();if(r)back={to:x.status==='returned'?'emp':'mgr',by:r.by,role:STEP_NAME[r.step]||'',why:r.comment}}
+  var last=st[st.length-1]||{},rf=x.refund,R={live:1,id:x.id,kind:k,by:nm(x.by,x.by_code),byCode:x.by_code,dept:x.dept,mgr:x.mgr,mgrCode:x.mgr_code,step:x.status==='approved'?3:x.step,status:x.status,ref:x.ref,payee:x.payee,finComment:x.fin_comment,note:x.note,
+    created:th(x.created),ver:x.version,hist:H,back:back,aps:x.aps||[],canAct:!!x.can,items:f.items||[],vouchers:f.vouchers||[],certNo:f.certNo,startDate:f.startDate||'',endDate:f.endDate||'',projects:f.projects,pdays:f.pdays,workers:f.workers,recvAmt:f.recvAmt,recvDate:f.recvDate,
+    files:(x.files||[]).map(function(a){return {u:'a'+a.id,type:a.mime,name:a.name||'ไฟล์',kind:a.kind,tag:a.tag||'',size:a.bytes}})};
+  if(!R.projects)delete R.projects;
+  if(rf){R.refund={state:rf.state,amt:rf.amt,by:rf.by,at:th(rf.at),slipAt:th(rf.slipAt)};if(rf.state==='ok')R.refundOk={by:rf.okBy,at:th(rf.okAt),amt:rf.amt}}
+  R.ownEdit=x.by_code===ME.code&&(x.status==='returned'||(x.status==='pending'&&x.step===0&&(last.action==='submit'||last.action==='resubmit'||(last.action==='edit'&&last.by_code===ME.code&&x.returned_to!=='manager'))));
+  R.ownCancel=x.by_code===ME.code&&(x.status==='returned'||(x.status==='pending'&&x.step===0));
+  fixReq(R);return R}
+/* ---- โหลด ---- */
+function formOpen(){return !!$('fTot')}
+function pull(done,fail){
+  var n=++seq,who=ME,first=!B;
+  apiCall('/app/req/boot'+(first?'?p=1':'')).then(function(j){if(n!==seq||ME!==who)return;
+    var pj=j.projects||(B&&B.projects);B={people:j.people,projects:pj,files:j.files,live:j.live,my:j.my_mgr};
+    PM={};Object.keys(pj).forEach(function(c){pj[c].forEach(function(p){if(!PM[p[0]])PM[p[0]]=p[1]})});
+    B.rows=j.reqs.map(conv).sort(function(a,b){return a.created<b.created?-1:1});S.reqs=B.rows;at=Date.now();msg='';
+    var dl=$('empDL');if(dl)dl.remove();
+    if(formOpen()&&!first)renderNav();else render();if(done)done()})
+  .catch(function(e){if(n!==seq||ME!==who)return;if(e.status===401){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';if(first)render();else toast(msg);if(fail)fail()})}
+window.reqReload=function(){pull(function(){toast('โหลดข้อมูลล่าสุดแล้ว')})};
+var go0=go;go=function(v){go0(v);if(on()&&B&&Date.now()-at>60000)pull()};
+setInterval(function(){if(on()&&B&&document.visibilityState==='visible'&&(VIEW==='inbox'||VIEW==='home')&&Date.now()-at>120000&&!$('modal').classList.contains('show'))pull()},30000);
+/* ---- คน / โปรเจกต์ ---- */
+projList=function(co){return on()&&!seeding?(B&&B.projects[co])||[]:o.proj(co)};
+pname=function(no){if(on()&&PM[no]!=null)return PM[no];return o.pn(no)};
+empRows=function(){return on()?people().map(function(p){return [p.name,p.dept]}):EMPS};
+function mgrs(){return people().filter(function(p){return p.mgr})}
+function mgrLabel(p){var dup=mgrs().filter(function(x){return x.name===p.name}).length>1;return (p.nick?p.nick+' · ':'')+p.name+(dup?' ('+p.code+')':'')}
+mgrField=function(ed){var cur=ed?ed.mgrCode:B.my;return '<div class="field"><label>หัวหน้า (ผู้อนุมัติขั้น 1) *</label><select id="fMgr"'+(ed&&ed.byCode!==ME.code?' disabled':'')+'><option value="">-- เลือกหัวหน้า --</option>'+mgrs().map(function(p){return '<option value="'+esc(p.code)+'"'+(p.code===cur?' selected':'')+'>'+esc(mgrLabel(p))+'</option>'}).join('')+'</select></div>'};
+personOf=function(n){if(!on())return o.person(n);if(n===ME.name)return ROLES[ROLE];var p=people().find(function(x){return x.name===n})||{};return {name:n,nick:p.nick||'',email:'-',pos:'-',dept:p.dept||''}};
+myPayee=function(){var r=S.reqs.filter(function(x){return x.byCode===ME.code&&x.payee.bankNo}).pop();return r?Object.assign({},r.payee):{name:ME.name,bankNo:'',bank:BANKS[0]}};
+/* ---- สิทธิ์ตามที่ Worker บอก ---- */
+apsOf=function(r,s){return on()?(s===r.step?r.aps||[]:[]):o.aps(r,s)};
+canApprove=function(r){return on()?r.status==='pending'&&!refundWait(r)&&r.canAct:o.can(r)};
+canEditOwner=function(r){return on()?!!r.ownEdit:o.owner(r)};
+reqSeeAll=function(){return on()?can('finrep_view')||can('req_fin'):o.all()};
+reqVis=function(r){return on()?true:o.vis(r)};
+statusPill=function(r){return r.status==='cancelled'?'<span class="pill">ยกเลิกแล้ว</span>':o.pill(r)};
+clrOf=function(a,ex){return on()?S.reqs.find(function(x){return KINDS[x.kind].t==='clr'&&x.ref===a&&x.status!=='rejected'&&x.status!=='cancelled'&&x.id!==ex}):o.clr(a,ex)};
+/* ---- หน้า ---- */
+function bar(){return (B&&!B.live?'<div class="card section" style="background:var(--warn-soft);border:0;padding:10px 14px">🧪 <b>ช่วงทดสอบ</b> · ใบที่ยื่นที่นี่ยังไม่มีผลเบิกเงินจริง · เบิกเงินจริงใช้เว็บเดิมตามปกติ</div>':'')+(B&&!B.files&&KINDS[VIEW]?'<div class="small muted" style="margin-bottom:8px">📎 ไฟล์แนบยังไม่เปิดใช้</div>':'')}
+function wait(){return '<div class="card empty" style="padding:30px">'+(msg?'⚠️ '+esc(msg)+'<br><button class="btn sm" style="margin-top:10px" onclick="reqReload()">ลองใหม่</button>':'กำลังโหลดข้อมูล…')+'</div>'}
+KIND_IDS.concat(['inbox','finrep']).forEach(function(k){var f=k==='inbox'?o.inbox:VIEWS[k],a=f.after||VIEWS[k].after;
+  VIEWS[k]=function(){if(!on())return f();if(!B)return wait();return bar()+f()};
+  VIEWS[k].after=function(){if(on()&&!B)return;if(a)a()}});
+/* แถบบนสุด + กราฟหน้าแรกที่เป็นตัวเลขสมมติ (ไม่แสดงปนกับข้อมูลจริง) */
+var fb=window.fbHome;window.fbHome=function(x){if(on())return;return fb(x)};
+var r1=render;render=function(){r1();if(on()&&(KINDS[VIEW]||VIEW==='inbox'||VIEW==='finrep')){var b=document.querySelector('.banner');b.textContent='✅ ข้อมูลจริง'+(B&&!B.live?' · ช่วงทดสอบ (เลขใบขึ้นต้น TEST-)':'');b.style.background='var(--ok-soft)';b.style.color='var(--ok)'}};
+/* ---- ดูใบ ---- */
+showReq=function(id){o.show(id);if(!on())return;var r=S.reqs.find(function(x){return x.id===id});if(!r||!r.ownCancel)return;
+  var b=document.createElement('button');b.className='btn bad';b.textContent='ยกเลิกคำขอ';b.onclick=function(){openModal('<h2>ยกเลิกคำขอ '+esc(id)+'</h2><div class="field"><label>เหตุผล *</label><input id="cxWhy"></div><div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn" onclick="closeModal()">ไม่ยกเลิก</button><button class="btn bad" id="cxGo">ยืนยันยกเลิก</button></div>');
+    $('cxGo').onclick=function(){var w=$('cxWhy').value.trim();if(!w){toast('กรุณาใส่เหตุผล');return}send(this,id,'cancel',{reason:w},'ยกเลิกแล้ว')}};
+  var rows=$('modalBox').querySelectorAll('.row');rows[rows.length-1].insertBefore(b,rows[rows.length-1].firstChild)};
+/* ---- ส่งคำสั่งไป Worker ---- */
+function key(){return (window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))}
+function post(p,body,k){var s=store('pmc_auth')||{};return fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+s.token,'Idempotency-Key':k||key()},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status});return j})})}
+function oops(e,btn){busy=false;if(btn)btn.disabled=false;if(e.status===401){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}toast(e.status?e.message:'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง');if(e.status===409||e.status===403)pull()}
+function send(btn,id,verb,body,ok){if(busy)return;busy=true;if(btn)btn.disabled=true;var who=ME,r=S.reqs.find(function(x){return x.id===id});
+  post('/app/requests/'+encodeURIComponent(id)+'/'+verb,Object.assign({version:r&&r.ver},body)).then(function(){if(ME!==who)return;busy=false;closeModal();pull(function(){toast(ok);})}).catch(function(e){if(ME===who)oops(e,btn)})}
+function btnOf(){var e=window.event;return e&&e.target&&e.target.closest?e.target.closest('button'):null}
+act=function(id){if(!on())return o.act(id);var r=S.reqs.find(function(x){return x.id===id}),b={action:'approve'},fc=$('fcTxt')?$('fcTxt').value.trim():'';
+  if(needsRefund(r)){if(!(r.refund&&r.refund.state==='paid')){toast('ยังไม่มีสลิปโอนคืน · กด “แจ้งให้โอนคืน” ก่อน');return}if(!$('rfOk')||!$('rfOk').checked){toast('กรุณาตรวจสลิปและติ๊กยืนยันได้รับเงินคืนก่อนอนุมัติ');return}b.refund_ok=true}
+  if(fc)b.fin_comment=fc;send(btnOf(),id,'action',b,r.step===2?'อนุมัติครบ 3 ขั้นแล้ว':'อนุมัติแล้ว · ส่งต่อให้'+STEP_NAME[r.step+1])};
+returnReq=function(id,to){if(!on())return o.ret(id,to);var w=($('rjWhy').value||'').trim();if(!w){toast('กรุณาใส่เหตุผลที่ส่งกลับ');return}send(btnOf(),id,'action',{action:'return',return_to:to==='mgr'?'manager':'requester',comment:w},'ส่งกลับให้'+(to==='mgr'?'หัวหน้า':'ผู้ขอ')+'แล้ว')};
+rejectFinal=function(id){if(!on())return o.rej(id);var w=($('rjWhy').value||'').trim();if(!w){toast('กรุณาใส่เหตุผลที่ไม่อนุมัติ');return}confirmBox('ไม่อนุมัติ '+id+' ? (ปิดเรื่อง ส่งใหม่ไม่ได้)',function(){send(null,id,'action',{action:'reject',comment:w},'ไม่อนุมัติแล้ว')})};
+askRefund=function(id){if(!on())return o.ask(id);send(btnOf(),id,'refund_ask',{fin_comment:$('fcTxt')?$('fcTxt').value.trim():''},'แจ้งผู้ขอโอนเงินคืนแล้ว')};
+refundSlip=function(id,inp){if(!on())return o.slip(id,inp);var f=inp.files[0];inp.value='';if(!f||busy)return;if(f.size>MAXSZ){toast('ไฟล์ใหญ่เกิน 5 MB');return}busy=true;toast('กำลังอัปโหลด…');var who=ME;
+  upload(f).then(function(x){busy=false;if(ME===who)send(null,id,'refund_slip',{file:{id:x,name:f.name}},'ส่งสลิปแล้ว · รอการเงินตรวจ')}).catch(function(e){if(ME===who)oops(e)})};
+bulkApprove=function(){if(!on())return o.bulk();var ids=[].map.call(document.querySelectorAll('.bk:checked'),function(c){return c.value});if(!ids.length)return;
+  var fin=ids.some(function(i){var r=S.reqs.find(function(x){return x.id===i});return r&&r.step===1});
+  openModal('<h2>อนุมัติ '+ids.length+' ใบพร้อมกัน</h2><p class="muted">'+esc(ids.join(', '))+'</p>'+(fin?'<div class="field"><label>ความเห็นการเงิน (ใส่ให้ทุกใบที่อยู่ขั้นการเงิน · ไม่บังคับ)</label><textarea id="bkFc" rows="2"></textarea></div>':'')+'<div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn ok" id="bkGo">อนุมัติทั้งหมด</button></div>');
+  $('bkGo').onclick=function(){if(busy)return;busy=true;this.disabled=true;var fc=$('bkFc')?$('bkFc').value.trim():'',who=ME,bad=[],n=0,q=ids.slice();
+    (function next(){if(ME!==who)return;var id=q.shift();if(!id){busy=false;closeModal();pull(function(){toast('อนุมัติแล้ว '+n+' ใบ'+(bad.length?' · ไม่สำเร็จ '+bad.join(', '):''))});return}
+      var r=S.reqs.find(function(x){return x.id===id}),b={action:'approve',version:r.ver};if(fc&&r.step===1)b.fin_comment=fc;
+      post('/app/requests/'+encodeURIComponent(id)+'/action',b).then(function(){n++}).catch(function(){bad.push(id)}).then(next)})()}};
+/* ---- ไฟล์แนบ ---- */
+function upload(f){var s=store('pmc_auth')||{};return fetch(API+'/app/files',{method:'POST',headers:{'Content-Type':'application/octet-stream','Authorization':'Bearer '+s.token},body:f}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw Object.assign(new Error(j.error||'อัปโหลดไม่สำเร็จ'),{status:r.status});return j.id})})}
+/* ย่อรูปจากมือถือก่อนแนบ (ด้านยาวไม่เกิน 2000px) */
+function shrink(f){return new Promise(function(ok){if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<1200000){ok(f);return}var u=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){var k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){ok(b&&b.size<f.size?new File([b],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f)},'image/jpeg',.85)};
+  im.onerror=function(){URL.revokeObjectURL(u);ok(f)};im.src=u})}
+function take(inp,each){var L=[].slice.call(inp.files);inp.value='';L.reduce(function(p,f){return p.then(function(){return shrink(f)}).then(function(g){if(fileOk(g))each(g)})},Promise.resolve()).then(function(){renderFiles();sumItems()})}
+function add(f,kind,tag){var id=++FSEQ;FILES.push({id:id,u:keepBlob(f),type:f.type||'',name:f.name,kind:kind||'doc',size:f.size||0,tag:tag||''});return id}
+addFiles=function(inp,kind){if(!on())return o.addFiles(inp,kind);take(inp,function(f){add(f,kind,kind==='slip'?'สลิปโอนเงินคืน':'')})};
+scanReceipts=function(inp,k){if(!on())return o.scan(inp,k);take(inp,function(f){add(f,'scan')});$('scanOut').innerHTML='<span class="muted">แนบใบเสร็จแล้ว · กรอกรายการและยอดเงินเองในข้อ 1 (ระบบอ่านใบเสร็จอัตโนมัติยังไม่เปิด)</span>'};
+scanIdCard=function(inp){if(!on())return o.id(inp);take(inp,function(f){add(f,'doc','ใบสำคัญรับเงิน');toast('แนบบัตรแล้ว · กรุณากรอกข้อมูลเอง')})};
+scanWhtCard=function(inp){if(!on())return o.wht(inp);var t=inp.closest('tr').dataset.t;take(inp,function(f){add(f,'doc',t);toast('แนบเอกสารแล้ว · กรุณากรอกข้อมูลเอง')})};
+viewFile=function(rid,k){if(!on())return o.view(rid,k);var r=rid?S.reqs.find(function(x){return x.id===rid}):null,f=r?r.files[k]:FILES.find(function(x){return x.id===k});if(!f)return;
+  if(BLOBS[f.u]||!/^a\d+$/.test(f.u||''))return o.view(rid,k);var s=store('pmc_auth')||{},who=ME;toast('กำลังเปิดไฟล์…');
+  fetch(API+'/app/files/'+f.u.slice(1),{headers:{'Authorization':'Bearer '+s.token}}).then(function(x){if(!x.ok)throw new Error();return x.blob()}).then(function(b){if(ME!==who)return;BLOBS[f.u]={url:URL.createObjectURL(b),type:b.type};
+    if(!/^image\/|pdf/.test(b.type)||b.type==='image/heic'){var a=document.createElement('a');a.href=BLOBS[f.u].url;a.download=f.name;a.click();return}o.view(rid,k)}).catch(function(){toast('เปิดไฟล์ไม่ได้')})};
+/* ---- ส่งคำขอ ---- */
+reqLiveSend=function(k,ed,d,btn){if(busy)return;busy=true;btn.disabled=true;btn.textContent='กำลังส่ง…';var who=ME,K=KINDS[k],other=ed&&ed.byCode!==ME.code,idem=btn.dataset.idem||(btn.dataset.idem=key());
+  var fs=d.files.slice();
+  fs.reduce(function(p,f){return p.then(function(){if(/^a\d+$/.test(f.u||''))return;var b=BLOBS[f.u];if(!b)throw Object.assign(new Error('ไฟล์ '+f.name+' หาย กรุณาแนบใหม่'),{status:400});return fetch(b.url).then(function(x){return x.blob()}).then(upload).then(function(id){var F=FILES.find(function(x){return x.u===f.u});BLOBS['a'+id]=b;f.u='a'+id;if(F)F.u=f.u})})},Promise.resolve()).then(function(){
+    var body={company:K.co,kind:K.t,manager_code:$('fMgr')?$('fMgr').value:'',advance_ref:d.ref||null,note:d.note,payee:{name:d.payee.name,bank:d.payee.bank,acct:d.payee.bankNo},files:fs.map(function(f){return {id:+f.u.slice(1),name:f.name,kind:f.kind,tag:f.tag}}),
+      form:{items:d.items,vouchers:d.vouchers,startDate:d.startDate,endDate:d.endDate,projects:d.projects,pdays:d.pdays,workers:d.workers,recvAmt:d.recvAmt,recvDate:d.recvDate}};
+    if(ed)body.version=ed.ver;return post(ed?'/app/requests/'+encodeURIComponent(ed.id)+'/edit':'/app/requests',body,idem)
+  }).then(function(j){if(ME!==who)return;busy=false;closeModal();FILES=[];SUB=other?{tab:'list'}:{tab:'mine'};$('page').innerHTML='';
+    pull(function(){toast(other?'บันทึกแล้ว · อนุมัติต่อได้เลย':ed?'บันทึกแล้ว '+j.id:'ส่งแล้ว '+j.id+' · รอหัวหน้าอนุมัติ');if(other)showReq(ed.id)},function(){render()})
+  }).catch(function(e){if(ME!==who)return;btn.textContent='ลองส่งอีกครั้ง';if(e.status&&e.status!==401)btn.dataset.idem=key();oops(e,btn)})};
+/* ---- พิมพ์ / บันทึกเอกสารเป็น PDF ---- */
+docPrint=function(btn){var el=btn.closest('#modalBox').querySelector('.rq-doc');if(!el)return;var w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาต');return}
+  w.document.write('<!doctype html><meta charset="utf-8"><title>เอกสาร</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&family=Sarabun:wght@400;700&display=swap"><style>@page{size:A4;margin:14mm}body{font-family:Sarabun,sans-serif;margin:0}table{border-collapse:collapse}</style>'+el.outerHTML);w.document.close();w.onload=function(){w.focus();w.print()};setTimeout(function(){try{w.focus();w.print()}catch(e){}},900)};
 })();
 
 if(ROLE&&$('app').style.display==='block')render();

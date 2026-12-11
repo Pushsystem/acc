@@ -1,0 +1,135 @@
+/* Push Media Center · คำขอเบิกเงิน ข้อมูลจริง (Worker /app/req*, /app/requests*, /app/files) · ใช้เมื่อล็อกอินจริงเท่านั้น */
+(function(){
+var B=null,at=0,seq=0,msg='',demo=null,busy=false,PM={};
+var KOF={'Push Media|pc':'pc','Push Media|adv':'adv','Push Media|clr':'clr','Push Logix|pc':'pl','Push Logix|adv':'pladv','Push Logix|clr':'plclr'};
+var o={load:load,save:save,start:start,logout:logout,proj:projList,pn:pname,aps:apsOf,can:canApprove,all:reqSeeAll,vis:reqVis,pill:statusPill,clr:clrOf,view:viewFile,person:personOf,
+  act:act,ret:returnReq,rej:rejectFinal,ask:askRefund,slip:refundSlip,bulk:bulkApprove,scan:scanReceipts,id:scanIdCard,wht:scanWhtCard,show:showReq,fin:VIEWS.finrep,inbox:VIEWS.inbox,owner:canEditOwner,addFiles:addFiles};
+function on(){return !!ME}
+window.reqLive=on;
+/* ---- เก็บข้อมูลจริงในหน่วยความจำเท่านั้น ไม่ลงเครื่อง ---- */
+var seeding=false;
+load=function(){seeding=true;try{o.load()}finally{seeding=false}demo=S.reqs;if(on())S.reqs=B?B.rows:[]};
+save=function(){if(!on()){o.save();return}var q=S.reqs;S.reqs=demo||[];try{o.save()}finally{S.reqs=q}};
+start=function(){o.start();if(on())pull()};
+logout=function(){seq++;if(S&&demo)S.reqs=demo;B=null;at=0;msg='';PM={};busy=false;FILES=[];Object.keys(BLOBS).forEach(function(u){try{URL.revokeObjectURL(BLOBS[u].url)}catch(e){}});BLOBS={};closeViewer();o.logout()};
+function th(iso){if(!iso)return '';var d=new Date(new Date(iso).getTime()+7*36e5);return isNaN(d)?'':d.toISOString().slice(0,16).replace('T',' ')}
+function people(){return B?B.people:[]}
+function byCode(c){return people().find(function(p){return p.code===c})}
+/* ชื่อซ้ำกันคนละคน → ใส่รหัสต่อท้าย (หน้าเว็บจับคู่คนด้วยชื่อ) */
+function nm(name,code){if(code===ME.code)return ME.name;var n=people().filter(function(p){return p.name===name}).length;return n>1||(name===ME.name)?name+' ('+code+')':name}
+function conv(x){
+  var f=x.form||{},k=KOF[x.company+'|'+x.kind],st=x.steps||[],lastRet=-1,back=null;
+  st.forEach(function(s,i){if(s.action==='return'||s.action==='resubmit')lastRet=i});
+  var H=st.map(function(s,i){var a=s.action,c=s.comment?': '+s.comment:'',t;
+    if(a==='submit')t='ยื่นคำขอ';else if(a==='resubmit')t='แก้ไขและส่งใหม่';else if(a==='cancel')t='ยกเลิกคำขอ'+c;
+    else if(a==='approve')t=(i<lastRet?'(รอบก่อนส่งกลับ) ':'')+'อนุมัติขั้น '+(s.step+1)+' ('+STEP_NAME[s.step]+')'+(s.comment?' · ความเห็น: '+s.comment:'');
+    else if(a==='return')t='ส่งกลับให้แก้ไข'+c;else if(a==='reject')t='ไม่อนุมัติ'+c;
+    else if(a==='refund_ask')t='ตรวจเอกสารถูกต้อง · แจ้งให้ผู้ขอโอนเงินคืน ฿'+money(s.comment);else if(a==='refund_slip')t='แนบสลิปโอนเงินคืน ฿'+money(s.comment);else if(a==='refund_ok')t='ยืนยันได้รับเงินคืน ฿'+money(s.comment)+' (ตรวจสลิปแล้ว)';
+    else t=s.by_code===x.by_code?'แก้ไขโดยผู้ขอ':'แก้ไขโดย'+(STEP_NAME[s.step]||'ผู้อนุมัติ')+' (แทนผู้ขอ)';
+    return {at:th(s.at),by:nm(s.by,s.by_code),act:t}});
+  if(x.status==='returned'||x.returned_to==='manager'){var r=st.filter(function(s){return s.action==='return'}).pop();if(r)back={to:x.status==='returned'?'emp':'mgr',by:r.by,role:STEP_NAME[r.step]||'',why:r.comment}}
+  var last=st[st.length-1]||{},rf=x.refund,R={live:1,id:x.id,kind:k,by:nm(x.by,x.by_code),byCode:x.by_code,dept:x.dept,mgr:x.mgr,mgrCode:x.mgr_code,step:x.status==='approved'?3:x.step,status:x.status,ref:x.ref,payee:x.payee,finComment:x.fin_comment,note:x.note,
+    created:th(x.created),ver:x.version,hist:H,back:back,aps:x.aps||[],canAct:!!x.can,items:f.items||[],vouchers:f.vouchers||[],certNo:f.certNo,startDate:f.startDate||'',endDate:f.endDate||'',projects:f.projects,pdays:f.pdays,workers:f.workers,recvAmt:f.recvAmt,recvDate:f.recvDate,
+    files:(x.files||[]).map(function(a){return {u:'a'+a.id,type:a.mime,name:a.name||'ไฟล์',kind:a.kind,tag:a.tag||'',size:a.bytes}})};
+  if(!R.projects)delete R.projects;
+  if(rf){R.refund={state:rf.state,amt:rf.amt,by:rf.by,at:th(rf.at),slipAt:th(rf.slipAt)};if(rf.state==='ok')R.refundOk={by:rf.okBy,at:th(rf.okAt),amt:rf.amt}}
+  R.ownEdit=x.by_code===ME.code&&(x.status==='returned'||(x.status==='pending'&&x.step===0&&(last.action==='submit'||last.action==='resubmit'||(last.action==='edit'&&last.by_code===ME.code&&x.returned_to!=='manager'))));
+  R.ownCancel=x.by_code===ME.code&&(x.status==='returned'||(x.status==='pending'&&x.step===0));
+  fixReq(R);return R}
+/* ---- โหลด ---- */
+function formOpen(){return !!$('fTot')}
+function pull(done,fail){
+  var n=++seq,who=ME,first=!B;
+  apiCall('/app/req/boot'+(first?'?p=1':'')).then(function(j){if(n!==seq||ME!==who)return;
+    var pj=j.projects||(B&&B.projects);B={people:j.people,projects:pj,files:j.files,live:j.live,my:j.my_mgr};
+    PM={};Object.keys(pj).forEach(function(c){pj[c].forEach(function(p){if(!PM[p[0]])PM[p[0]]=p[1]})});
+    B.rows=j.reqs.map(conv).sort(function(a,b){return a.created<b.created?-1:1});S.reqs=B.rows;at=Date.now();msg='';
+    var dl=$('empDL');if(dl)dl.remove();
+    if(formOpen()&&!first)renderNav();else render();if(done)done()})
+  .catch(function(e){if(n!==seq||ME!==who)return;if(e.status===401){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';if(first)render();else toast(msg);if(fail)fail()})}
+window.reqReload=function(){pull(function(){toast('โหลดข้อมูลล่าสุดแล้ว')})};
+var go0=go;go=function(v){go0(v);if(on()&&B&&Date.now()-at>60000)pull()};
+setInterval(function(){if(on()&&B&&document.visibilityState==='visible'&&(VIEW==='inbox'||VIEW==='home')&&Date.now()-at>120000&&!$('modal').classList.contains('show'))pull()},30000);
+/* ---- คน / โปรเจกต์ ---- */
+projList=function(co){return on()&&!seeding?(B&&B.projects[co])||[]:o.proj(co)};
+pname=function(no){if(on()&&PM[no]!=null)return PM[no];return o.pn(no)};
+empRows=function(){return on()?people().map(function(p){return [p.name,p.dept]}):EMPS};
+function mgrs(){return people().filter(function(p){return p.mgr})}
+function mgrLabel(p){var dup=mgrs().filter(function(x){return x.name===p.name}).length>1;return (p.nick?p.nick+' · ':'')+p.name+(dup?' ('+p.code+')':'')}
+mgrField=function(ed){var cur=ed?ed.mgrCode:B.my;return '<div class="field"><label>หัวหน้า (ผู้อนุมัติขั้น 1) *</label><select id="fMgr"'+(ed&&ed.byCode!==ME.code?' disabled':'')+'><option value="">-- เลือกหัวหน้า --</option>'+mgrs().map(function(p){return '<option value="'+esc(p.code)+'"'+(p.code===cur?' selected':'')+'>'+esc(mgrLabel(p))+'</option>'}).join('')+'</select></div>'};
+personOf=function(n){if(!on())return o.person(n);if(n===ME.name)return ROLES[ROLE];var p=people().find(function(x){return x.name===n})||{};return {name:n,nick:p.nick||'',email:'-',pos:'-',dept:p.dept||''}};
+myPayee=function(){var r=S.reqs.filter(function(x){return x.byCode===ME.code&&x.payee.bankNo}).pop();return r?Object.assign({},r.payee):{name:ME.name,bankNo:'',bank:BANKS[0]}};
+/* ---- สิทธิ์ตามที่ Worker บอก ---- */
+apsOf=function(r,s){return on()?(s===r.step?r.aps||[]:[]):o.aps(r,s)};
+canApprove=function(r){return on()?r.status==='pending'&&!refundWait(r)&&r.canAct:o.can(r)};
+canEditOwner=function(r){return on()?!!r.ownEdit:o.owner(r)};
+reqSeeAll=function(){return on()?can('finrep_view')||can('req_fin'):o.all()};
+reqVis=function(r){return on()?true:o.vis(r)};
+statusPill=function(r){return r.status==='cancelled'?'<span class="pill">ยกเลิกแล้ว</span>':o.pill(r)};
+clrOf=function(a,ex){return on()?S.reqs.find(function(x){return KINDS[x.kind].t==='clr'&&x.ref===a&&x.status!=='rejected'&&x.status!=='cancelled'&&x.id!==ex}):o.clr(a,ex)};
+/* ---- หน้า ---- */
+function bar(){return (B&&!B.live?'<div class="card section" style="background:var(--warn-soft);border:0;padding:10px 14px">🧪 <b>ช่วงทดสอบ</b> · ใบที่ยื่นที่นี่ยังไม่มีผลเบิกเงินจริง · เบิกเงินจริงใช้เว็บเดิมตามปกติ</div>':'')+(B&&!B.files&&KINDS[VIEW]?'<div class="small muted" style="margin-bottom:8px">📎 ไฟล์แนบยังไม่เปิดใช้</div>':'')}
+function wait(){return '<div class="card empty" style="padding:30px">'+(msg?'⚠️ '+esc(msg)+'<br><button class="btn sm" style="margin-top:10px" onclick="reqReload()">ลองใหม่</button>':'กำลังโหลดข้อมูล…')+'</div>'}
+KIND_IDS.concat(['inbox','finrep']).forEach(function(k){var f=k==='inbox'?o.inbox:VIEWS[k],a=f.after||VIEWS[k].after;
+  VIEWS[k]=function(){if(!on())return f();if(!B)return wait();return bar()+f()};
+  VIEWS[k].after=function(){if(on()&&!B)return;if(a)a()}});
+/* แถบบนสุด + กราฟหน้าแรกที่เป็นตัวเลขสมมติ (ไม่แสดงปนกับข้อมูลจริง) */
+var fb=window.fbHome;window.fbHome=function(x){if(on())return;return fb(x)};
+var r1=render;render=function(){r1();if(on()&&(KINDS[VIEW]||VIEW==='inbox'||VIEW==='finrep')){var b=document.querySelector('.banner');b.textContent='✅ ข้อมูลจริง'+(B&&!B.live?' · ช่วงทดสอบ (เลขใบขึ้นต้น TEST-)':'');b.style.background='var(--ok-soft)';b.style.color='var(--ok)'}};
+/* ---- ดูใบ ---- */
+showReq=function(id){o.show(id);if(!on())return;var r=S.reqs.find(function(x){return x.id===id});if(!r||!r.ownCancel)return;
+  var b=document.createElement('button');b.className='btn bad';b.textContent='ยกเลิกคำขอ';b.onclick=function(){openModal('<h2>ยกเลิกคำขอ '+esc(id)+'</h2><div class="field"><label>เหตุผล *</label><input id="cxWhy"></div><div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn" onclick="closeModal()">ไม่ยกเลิก</button><button class="btn bad" id="cxGo">ยืนยันยกเลิก</button></div>');
+    $('cxGo').onclick=function(){var w=$('cxWhy').value.trim();if(!w){toast('กรุณาใส่เหตุผล');return}send(this,id,'cancel',{reason:w},'ยกเลิกแล้ว')}};
+  var rows=$('modalBox').querySelectorAll('.row');rows[rows.length-1].insertBefore(b,rows[rows.length-1].firstChild)};
+/* ---- ส่งคำสั่งไป Worker ---- */
+function key(){return (window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))}
+function post(p,body,k){var s=store('pmc_auth')||{};return fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+s.token,'Idempotency-Key':k||key()},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status});return j})})}
+function oops(e,btn){busy=false;if(btn)btn.disabled=false;if(e.status===401){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}toast(e.status?e.message:'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง');if(e.status===409||e.status===403)pull()}
+function send(btn,id,verb,body,ok){if(busy)return;busy=true;if(btn)btn.disabled=true;var who=ME,r=S.reqs.find(function(x){return x.id===id});
+  post('/app/requests/'+encodeURIComponent(id)+'/'+verb,Object.assign({version:r&&r.ver},body)).then(function(){if(ME!==who)return;busy=false;closeModal();pull(function(){toast(ok);})}).catch(function(e){if(ME===who)oops(e,btn)})}
+function btnOf(){var e=window.event;return e&&e.target&&e.target.closest?e.target.closest('button'):null}
+act=function(id){if(!on())return o.act(id);var r=S.reqs.find(function(x){return x.id===id}),b={action:'approve'},fc=$('fcTxt')?$('fcTxt').value.trim():'';
+  if(needsRefund(r)){if(!(r.refund&&r.refund.state==='paid')){toast('ยังไม่มีสลิปโอนคืน · กด “แจ้งให้โอนคืน” ก่อน');return}if(!$('rfOk')||!$('rfOk').checked){toast('กรุณาตรวจสลิปและติ๊กยืนยันได้รับเงินคืนก่อนอนุมัติ');return}b.refund_ok=true}
+  if(fc)b.fin_comment=fc;send(btnOf(),id,'action',b,r.step===2?'อนุมัติครบ 3 ขั้นแล้ว':'อนุมัติแล้ว · ส่งต่อให้'+STEP_NAME[r.step+1])};
+returnReq=function(id,to){if(!on())return o.ret(id,to);var w=($('rjWhy').value||'').trim();if(!w){toast('กรุณาใส่เหตุผลที่ส่งกลับ');return}send(btnOf(),id,'action',{action:'return',return_to:to==='mgr'?'manager':'requester',comment:w},'ส่งกลับให้'+(to==='mgr'?'หัวหน้า':'ผู้ขอ')+'แล้ว')};
+rejectFinal=function(id){if(!on())return o.rej(id);var w=($('rjWhy').value||'').trim();if(!w){toast('กรุณาใส่เหตุผลที่ไม่อนุมัติ');return}confirmBox('ไม่อนุมัติ '+id+' ? (ปิดเรื่อง ส่งใหม่ไม่ได้)',function(){send(null,id,'action',{action:'reject',comment:w},'ไม่อนุมัติแล้ว')})};
+askRefund=function(id){if(!on())return o.ask(id);send(btnOf(),id,'refund_ask',{fin_comment:$('fcTxt')?$('fcTxt').value.trim():''},'แจ้งผู้ขอโอนเงินคืนแล้ว')};
+refundSlip=function(id,inp){if(!on())return o.slip(id,inp);var f=inp.files[0];inp.value='';if(!f||busy)return;if(f.size>MAXSZ){toast('ไฟล์ใหญ่เกิน 5 MB');return}busy=true;toast('กำลังอัปโหลด…');var who=ME;
+  upload(f).then(function(x){busy=false;if(ME===who)send(null,id,'refund_slip',{file:{id:x,name:f.name}},'ส่งสลิปแล้ว · รอการเงินตรวจ')}).catch(function(e){if(ME===who)oops(e)})};
+bulkApprove=function(){if(!on())return o.bulk();var ids=[].map.call(document.querySelectorAll('.bk:checked'),function(c){return c.value});if(!ids.length)return;
+  var fin=ids.some(function(i){var r=S.reqs.find(function(x){return x.id===i});return r&&r.step===1});
+  openModal('<h2>อนุมัติ '+ids.length+' ใบพร้อมกัน</h2><p class="muted">'+esc(ids.join(', '))+'</p>'+(fin?'<div class="field"><label>ความเห็นการเงิน (ใส่ให้ทุกใบที่อยู่ขั้นการเงิน · ไม่บังคับ)</label><textarea id="bkFc" rows="2"></textarea></div>':'')+'<div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn ok" id="bkGo">อนุมัติทั้งหมด</button></div>');
+  $('bkGo').onclick=function(){if(busy)return;busy=true;this.disabled=true;var fc=$('bkFc')?$('bkFc').value.trim():'',who=ME,bad=[],n=0,q=ids.slice();
+    (function next(){if(ME!==who)return;var id=q.shift();if(!id){busy=false;closeModal();pull(function(){toast('อนุมัติแล้ว '+n+' ใบ'+(bad.length?' · ไม่สำเร็จ '+bad.join(', '):''))});return}
+      var r=S.reqs.find(function(x){return x.id===id}),b={action:'approve',version:r.ver};if(fc&&r.step===1)b.fin_comment=fc;
+      post('/app/requests/'+encodeURIComponent(id)+'/action',b).then(function(){n++}).catch(function(){bad.push(id)}).then(next)})()}};
+/* ---- ไฟล์แนบ ---- */
+function upload(f){var s=store('pmc_auth')||{};return fetch(API+'/app/files',{method:'POST',headers:{'Content-Type':'application/octet-stream','Authorization':'Bearer '+s.token},body:f}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw Object.assign(new Error(j.error||'อัปโหลดไม่สำเร็จ'),{status:r.status});return j.id})})}
+/* ย่อรูปจากมือถือก่อนแนบ (ด้านยาวไม่เกิน 2000px) */
+function shrink(f){return new Promise(function(ok){if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<1200000){ok(f);return}var u=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){var k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){ok(b&&b.size<f.size?new File([b],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f)},'image/jpeg',.85)};
+  im.onerror=function(){URL.revokeObjectURL(u);ok(f)};im.src=u})}
+function take(inp,each){var L=[].slice.call(inp.files);inp.value='';L.reduce(function(p,f){return p.then(function(){return shrink(f)}).then(function(g){if(fileOk(g))each(g)})},Promise.resolve()).then(function(){renderFiles();sumItems()})}
+function add(f,kind,tag){var id=++FSEQ;FILES.push({id:id,u:keepBlob(f),type:f.type||'',name:f.name,kind:kind||'doc',size:f.size||0,tag:tag||''});return id}
+addFiles=function(inp,kind){if(!on())return o.addFiles(inp,kind);take(inp,function(f){add(f,kind,kind==='slip'?'สลิปโอนเงินคืน':'')})};
+scanReceipts=function(inp,k){if(!on())return o.scan(inp,k);take(inp,function(f){add(f,'scan')});$('scanOut').innerHTML='<span class="muted">แนบใบเสร็จแล้ว · กรอกรายการและยอดเงินเองในข้อ 1 (ระบบอ่านใบเสร็จอัตโนมัติยังไม่เปิด)</span>'};
+scanIdCard=function(inp){if(!on())return o.id(inp);take(inp,function(f){add(f,'doc','ใบสำคัญรับเงิน');toast('แนบบัตรแล้ว · กรุณากรอกข้อมูลเอง')})};
+scanWhtCard=function(inp){if(!on())return o.wht(inp);var t=inp.closest('tr').dataset.t;take(inp,function(f){add(f,'doc',t);toast('แนบเอกสารแล้ว · กรุณากรอกข้อมูลเอง')})};
+viewFile=function(rid,k){if(!on())return o.view(rid,k);var r=rid?S.reqs.find(function(x){return x.id===rid}):null,f=r?r.files[k]:FILES.find(function(x){return x.id===k});if(!f)return;
+  if(BLOBS[f.u]||!/^a\d+$/.test(f.u||''))return o.view(rid,k);var s=store('pmc_auth')||{},who=ME;toast('กำลังเปิดไฟล์…');
+  fetch(API+'/app/files/'+f.u.slice(1),{headers:{'Authorization':'Bearer '+s.token}}).then(function(x){if(!x.ok)throw new Error();return x.blob()}).then(function(b){if(ME!==who)return;BLOBS[f.u]={url:URL.createObjectURL(b),type:b.type};
+    if(!/^image\/|pdf/.test(b.type)||b.type==='image/heic'){var a=document.createElement('a');a.href=BLOBS[f.u].url;a.download=f.name;a.click();return}o.view(rid,k)}).catch(function(){toast('เปิดไฟล์ไม่ได้')})};
+/* ---- ส่งคำขอ ---- */
+reqLiveSend=function(k,ed,d,btn){if(busy)return;busy=true;btn.disabled=true;btn.textContent='กำลังส่ง…';var who=ME,K=KINDS[k],other=ed&&ed.byCode!==ME.code,idem=btn.dataset.idem||(btn.dataset.idem=key());
+  var fs=d.files.slice();
+  fs.reduce(function(p,f){return p.then(function(){if(/^a\d+$/.test(f.u||''))return;var b=BLOBS[f.u];if(!b)throw Object.assign(new Error('ไฟล์ '+f.name+' หาย กรุณาแนบใหม่'),{status:400});return fetch(b.url).then(function(x){return x.blob()}).then(upload).then(function(id){var F=FILES.find(function(x){return x.u===f.u});BLOBS['a'+id]=b;f.u='a'+id;if(F)F.u=f.u})})},Promise.resolve()).then(function(){
+    var body={company:K.co,kind:K.t,manager_code:$('fMgr')?$('fMgr').value:'',advance_ref:d.ref||null,note:d.note,payee:{name:d.payee.name,bank:d.payee.bank,acct:d.payee.bankNo},files:fs.map(function(f){return {id:+f.u.slice(1),name:f.name,kind:f.kind,tag:f.tag}}),
+      form:{items:d.items,vouchers:d.vouchers,startDate:d.startDate,endDate:d.endDate,projects:d.projects,pdays:d.pdays,workers:d.workers,recvAmt:d.recvAmt,recvDate:d.recvDate}};
+    if(ed)body.version=ed.ver;return post(ed?'/app/requests/'+encodeURIComponent(ed.id)+'/edit':'/app/requests',body,idem)
+  }).then(function(j){if(ME!==who)return;busy=false;closeModal();FILES=[];SUB=other?{tab:'list'}:{tab:'mine'};$('page').innerHTML='';
+    pull(function(){toast(other?'บันทึกแล้ว · อนุมัติต่อได้เลย':ed?'บันทึกแล้ว '+j.id:'ส่งแล้ว '+j.id+' · รอหัวหน้าอนุมัติ');if(other)showReq(ed.id)},function(){render()})
+  }).catch(function(e){if(ME!==who)return;btn.textContent='ลองส่งอีกครั้ง';if(e.status&&e.status!==401)btn.dataset.idem=key();oops(e,btn)})};
+/* ---- พิมพ์ / บันทึกเอกสารเป็น PDF ---- */
+docPrint=function(btn){var el=btn.closest('#modalBox').querySelector('.rq-doc');if(!el)return;var w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาต');return}
+  w.document.write('<!doctype html><meta charset="utf-8"><title>เอกสาร</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&family=Sarabun:wght@400;700&display=swap"><style>@page{size:A4;margin:14mm}body{font-family:Sarabun,sans-serif;margin:0}table{border-collapse:collapse}</style>'+el.outerHTML);w.document.close();w.onload=function(){w.focus();w.print()};setTimeout(function(){try{w.focus();w.print()}catch(e){}},900)};
+})();

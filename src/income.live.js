@@ -53,8 +53,6 @@ VIEWS.income=function(){if(!ME)return o.view();
   if(!D)return '<div class="card empty">'+(msg?esc(msg)+'<br><br><button class="btn sm" data-in="reload">ลองใหม่</button>':'กำลังโหลดข้อมูลจาก PEAK…')+'</div>';
   return (S.incCo==='pl'?'':'<div class="row small muted" style="justify-content:flex-end;gap:8px;margin-bottom:4px">ข้อมูล ณ '+new Date(at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น. <button class="btn sm" data-in="reload">🔄 โหลดใหม่</button></div>')+o.view()};
 VIEWS.income.after=function(){if(ME&&can('inc_view')&&(D?Date.now()-at>3e5:!msg))load()};
-VIEWS.finrep=function(){if(!ME)return o.fin();return '<div class="card empty" style="padding:30px">🔌 Report การเงินสรุปจากคำขอเบิก (Petty Cash / Advance / Clearance)<br><span class="small muted">จะแสดงข้อมูลจริงเมื่อเมนู “คำขอเบิกเงิน” เปิดใช้ในระบบใหม่</span></div>'};
-VIEWS.finrep.after=function(){if(!ME&&o.fin.after)o.fin.after()};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-in]');if(b&&ME){load();toast('กำลังโหลดข้อมูลล่าสุด…')}});
 var lo=logout;logout=function(){seq++;D=null;fcC=null;msg='';lo()};
 })();
