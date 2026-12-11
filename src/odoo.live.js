@@ -1,0 +1,45 @@
+/* Push Media Center · เมนู "Odoo → PEAK" (Worker /app/odoo/*) · ใช้เมื่อล็อกอินจริงเท่านั้น */
+(function(){
+var D=null,seq=0,msg='',tab='alert',busy=false;
+var KIND={contact:'ผู้ติดต่อ',product:'สินค้า',po:'ใบสั่งซื้อ'};
+var ST={sent:['ส่งแล้ว','p-ok'],warn:['ส่งแล้ว มีข้อสังเกต','p-wait'],held:['รอตรวจ','p-bad'],failed:['ส่งไม่สำเร็จ','p-bad'],edited:['แก้ใน Odoo รออนุมัติ','p-wait'],cancelled:['ยกเลิกใน Odoo','p-bad'],locked:['PEAK อนุมัติแล้ว แก้เอง','p-bad'],sending:['กำลังส่ง','p-info']};
+function th(s){if(!s)return '-';var d=new Date(s.indexOf('T')>0?s:s.replace(' ','T')+'Z');return isNaN(d)?s:d.toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function pill(s){var x=ST[s]||[s,'p-info'];return '<span class="pill '+x[1]+'" style="font-size:11px">'+esc(x[0])+'</span>'}
+function load(){var n=++seq,who=ME;apiCall('/app/odoo/status').then(function(j){if(n!==seq||ME!==who)return;D=j;msg='';if(VIEW==='odoo'&&!$('modal').classList.contains('show'))render()})
+  .catch(function(e){if(n!==seq||ME!==who)return;if(e.status===401){logout();return}msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';if(VIEW==='odoo')render()})}
+function post(p,b,ok){if(busy)return;busy=true;var who=ME;apiCall('/app/odoo/'+p,{method:'POST',body:b||{}}).then(function(){if(ME!==who)return;busy=false;toast(ok);load()}).catch(function(e){busy=false;toast(e.status?e.message:'เชื่อมต่อไม่ได้')})}
+function row(r,act){var w=(r.warns||[]).concat(r.err?['ผิดพลาด: '+r.err]:[]);
+  return '<tr><td>'+esc(KIND[r.kind]||r.kind)+'</td><td><b>'+esc(r.key.split('#')[0])+'</b>'+(r.key.indexOf('#')>0?' <span class="small muted">(ซ้ำ)</span>':'')+'<div class="small muted">'+esc(r.title||'')+'</div></td><td>'+pill(r.status)+(r.action?'<div class="small muted">'+esc(r.action)+'</div>':'')+'</td>'+
+  '<td class="small" style="white-space:normal;min-width:260px">'+(w.length?w.map(function(x){return '• '+esc(x)}).join('<br>'):'<span class="muted">-</span>')+'</td><td class="small">'+th(r.updated_at)+'</td>'+
+  (act?'<td style="white-space:nowrap">'+(D.admin&&/held|failed|warn/.test(r.status)&&r.key.indexOf('#')<0&&!(r.kind==='po'&&/มีใน PEAK อยู่แล้ว/.test((r.warns||[]).join(' ')))?'<button class="btn sm" data-od="retry" data-k="'+esc(r.kind)+'" data-v="'+esc(r.key)+'">ส่งใหม่</button> ':'')+'<button class="btn sm" data-od="ack" data-k="'+esc(r.kind)+'" data-v="'+esc(r.key)+'">รับทราบ</button></td>':'')+'</tr>'}
+function table(L,act){if(!L.length)return '<div class="card empty">ไม่มีรายการ</div>';
+  return '<div class="card" style="padding:0"><div class="tbl-wrap"><table style="width:100%"><thead><tr><th>ประเภท</th><th>รหัส / เลขที่</th><th>สถานะ</th><th>รายละเอียด</th><th>อัปเดต</th>'+(act?'<th></th>':'')+'</tr></thead><tbody>'+L.map(function(r){return row(r,act)}).join('')+'</tbody></table></div></div>'}
+VIEWS.odoo=function(){
+  if(!ME)return '<div class="card empty">เมนูนี้ใช้ได้เมื่อล็อกอินด้วยบัญชีบริษัท</div>';
+  if(!can('odoo_view')&&!can('perm_admin'))return '<div class="card empty">ไม่มีสิทธิ์ใช้งานส่วนนี้</div>';
+  if(!D)return '<div class="card empty">'+(msg?esc(msg)+'<br><br><button class="btn sm" data-od="reload">ลองใหม่</button>':'กำลังโหลดข้อมูล…')+'</div>';
+  if(!D.target)return '<div class="card empty">ระบบส่ง Odoo → PEAK ยังไม่เปิดใช้</div>';
+  var l=D.last||{},age=D.lastOk?(Date.now()-new Date(D.lastOk))/6e4:1e9,bad=D.enabled&&(age>20||l.ok===false),cnt={};(D.counts||[]).forEach(function(c){cnt[c.kind]=c});
+  var h='<div class="card section" style="padding:10px 14px;'+(D.target==='uat'?'background:var(--warn-soft)':'')+'">'+(D.target==='uat'?'🧪 <b>โหมดทดสอบ</b> · Odoo ทดสอบ → PEAK ทดสอบ (UAT) · ไม่มีผลกับ PEAK จริง':'✅ <b>ใช้งานจริง</b> · Odoo → PEAK จริง')+'</div>';
+  if(bad)h+='<div class="card section" style="border-left:4px solid var(--bad)!important;padding:8px 12px">🔴 <b>รอบส่งล่าสุดมีปัญหา</b> — '+esc(l.err||('ไม่ได้ทำงานมา '+Math.round(age)+' นาที'))+'</div>';
+  h+='<div class="kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px">'+
+    [['สถานะ',D.enabled?'<span style="color:var(--ok)">● ทำงาน (ทุก 5 นาที)</span>':'<span style="color:var(--bad)">● พักอยู่</span>'],['รอบล่าสุด',th(l.at)+(l.at?'<div class="small muted">ตรวจ '+(l.checked||0)+' · ส่ง '+(l.sent||0)+' · ไม่สำเร็จ '+(l.failed||0)+'</div>':'')],
+     ['ส่งเฉพาะรายการหลัง',th(D.cutoff)]].concat(['po','contact','product'].map(function(k){var c=cnt[k]||{};return [KIND[k],(c.sent||0)+' รายการที่ส่ง']})).map(function(x){return '<div class="card" style="margin:0;padding:12px 14px"><span class="small muted">'+x[0]+'</span><div style="font-weight:600;margin-top:4px">'+x[1]+'</div></div>'}).join('')+'</div>';
+  if(D.admin)h+='<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn sm '+(D.enabled?'bad':'ok')+'" data-od="enable">'+(D.enabled?'⏸ พักการส่ง':'▶ เปิดการส่ง')+'</button>'+(D.enabled?'<button class="btn sm" data-od="run">ส่งรอบนี้เลย</button>':'')+'<button class="btn sm" data-od="reload">โหลดใหม่</button></div>';
+  var tabs=[['alert','⚠️ ต้องดู ('+D.alerts.length+')'],['rows','รายการล่าสุด'],['log','ประวัติ']];
+  h+='<div class="tabs">'+tabs.map(function(t){return '<button class="tab'+(tab===t[0]?' on':'')+'" data-od="tab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
+  if(tab==='alert')h+=(D.alerts.length?'<p class="small muted">กด “รับทราบ” เพื่อซ่อนจนกว่าจะมีการเปลี่ยนแปลงอีก'+(D.admin?' · “ส่งใหม่” = ลองอีกรอบ (ผู้ติดต่อที่ถูกกันไว้ = ยืนยันว่าเป็นรายเดียวกันและให้แก้ทับใน PEAK)':'')+'</p>':'')+table(D.alerts,true);
+  else if(tab==='rows')h+=table(D.rows,false);
+  else h+=D.log.length?'<div class="card" style="padding:0"><div class="tbl-wrap"><table style="width:100%"><thead><tr><th>เวลา</th><th>ประเภท</th><th>รหัส</th><th>ผล</th><th>หมายเหตุ</th></tr></thead><tbody>'+D.log.map(function(x){return '<tr><td class="small">'+th(x.at)+'</td><td>'+esc(KIND[x.kind]||x.kind)+'</td><td>'+esc(x.key)+'</td><td>'+(ST[x.result]?pill(x.result):esc(x.result))+'</td><td class="small" style="white-space:normal">'+esc(x.note||'')+'</td></tr>'}).join('')+'</tbody></table></div></div>':'<div class="card empty">ยังไม่มีประวัติ</div>';
+  return h};
+VIEWS.odoo.after=function(){if(ME&&(!D||Date.now()-(VIEWS.odoo.at||0)>30000)){VIEWS.odoo.at=Date.now();load()}};
+setInterval(function(){if(ME&&VIEW==='odoo'&&document.visibilityState==='visible'&&!$('modal').classList.contains('show'))load()},60000);
+document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-od]');if(!el||!ME)return;var a=el.dataset.od,k=el.dataset.k,v=el.dataset.v;
+  if(a==='tab'){tab=v;render()}else if(a==='reload'){D=null;render();load()}
+  else if(a==='ack')post('ack',{kind:k,key:v},'รับทราบแล้ว');
+  else if(a==='retry')confirmBox('ส่ง '+v+' ใหม่ในรอบถัดไป?'+(k==='contact'?' (ถ้าถูกกันไว้เพราะชื่อไม่ตรง ระบบจะแก้ข้อมูลใน PEAK ให้ตรงกับ Odoo)':''),function(){post('retry',{kind:k,key:v},'จะส่งใหม่ในรอบถัดไป (ไม่เกิน 5 นาที)')});
+  else if(a==='enable'){var on=!D.enabled;confirmBox(on?'เปิดการส่ง Odoo → PEAK อัตโนมัติ?':'พักการส่ง Odoo → PEAK? (รายการใหม่จะรอจนกว่าจะเปิดอีกครั้ง)',function(){post('enable',{on:on},on?'เปิดแล้ว':'พักแล้ว')})}
+  else if(a==='run')post('run',{},'เริ่มรอบส่งแล้ว ผลจะขึ้นภายใน 1–2 นาที')});
+var r0=render;render=function(){r0();if(ME&&VIEW==='odoo'){var bn=document.querySelector('.banner');bn.textContent=D&&D.target==='prod'?'✅ ข้อมูลจริง':'🧪 Odoo ทดสอบ → PEAK ทดสอบ';bn.style.background=D&&D.target==='prod'?'var(--ok-soft)':'';bn.style.color=D&&D.target==='prod'?'var(--ok)':''}};
+var lo=logout;logout=function(){seq++;D=null;msg='';tab='alert';busy=false;lo()};
+})();

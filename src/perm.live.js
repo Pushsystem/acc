@@ -1,7 +1,7 @@
 /* Push Media Center · เมนู "สิทธิ์การใช้งาน" ข้อมูลจริง (Worker /app/admin/perm*) · ใช้เมื่อล็อกอินจริง */
 (function(){
 var D=null,F={q:'',g:''},seq=0,old=VIEWS.perm,LB={};
-PERM_DEFS.forEach(function(p){LB[p[0]]=p[2]==='ดูเมนู'?'ดูเมนู '+p[1]:p[2]+': '+p[1]});LB.req_fin='คำขอเบิกเงิน: ผู้อนุมัติขั้นการเงิน (เห็นทุกใบ)';LB.req_exec='คำขอเบิกเงิน: ผู้อนุมัติขั้นผู้บริหาร';LB.perm_admin='ผู้ดูแลระบบ (เห็นทุกเมนู + ตั้งค่า + จัดการสิทธิ์)';
+PERM_DEFS.forEach(function(p){LB[p[0]]=p[2]==='ดูเมนู'?'ดูเมนู '+p[1]:p[2]+': '+p[1]});LB.req_fin='คำขอเบิกเงิน: ผู้อนุมัติขั้นการเงิน (เห็นทุกใบ)';LB.req_exec='คำขอเบิกเงิน: ผู้อนุมัติขั้นผู้บริหาร';LB.odoo_view='ดูเมนู Odoo → PEAK';LB.perm_admin='ผู้ดูแลระบบ (เห็นทุกเมนู + ตั้งค่า + จัดการสิทธิ์)';
 function grp(e){return e.suspended?['ระงับ','p-bad']:e.own.indexOf('perm_admin')>=0?['ผู้ดูแลระบบ','p-ok']:[rule(e.rule).label,e.rule==='basic'?'p-wait':'p-info']}
 function rule(k){return D.rules.find(function(r){return r.key===k})||{label:k,perms:[]}}
 function gkey(e){return e.suspended?'susp':e.own.indexOf('perm_admin')>=0?'admin':e.rule}
