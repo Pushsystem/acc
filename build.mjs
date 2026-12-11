@@ -1,0 +1,9 @@
+// รวม src/*.css, src/*.js เข้า index.html (แทนที่บล็อก skinCss / skinJs)
+import fs from 'node:fs';
+const rd = (f) => fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+let h = rd('index.html');
+const put = (open, close, body) => { const i = h.indexOf(open), j = h.indexOf(close, i); if (i < 0 || j < 0) throw new Error('ไม่พบ ' + open); h = h.slice(0, i + open.length) + '\n' + body + h.slice(j); };
+put('<style id="skinCss">', '</style>', rd('src/skin.css'));
+put('<script id="skinJs">', '</script>', ['src/home.charts.js', 'src/skin.js', 'src/peak.live.js'].map(rd).join('\n') + "\nif(ROLE&&$('app').style.display==='block')render();\n");
+fs.writeFileSync(new URL('./index.html', import.meta.url), h);
+console.log('built', h.length);
