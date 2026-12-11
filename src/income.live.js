@@ -1,7 +1,7 @@
 /* Push Media Center · เมนู "รายรับ-รายจ่าย" ข้อมูลจริง (Worker /app/income/*) · ใช้เมื่อล็อกอินจริง (ME) · โหมดทดลองยังใช้ข้อมูลตัวอย่าง
  * หน้าตา / ตารางใช้ของเดิมทั้งหมด เปลี่ยนเฉพาะที่มาข้อมูล (incData / expData) · ไม่เก็บข้อมูลจริงลงเครื่อง */
 (function(){
-var D=null,at=0,seq=0,msg='',fcC=null,o={inc:incData,exp:expData,pn:pname,acc:expAcc,accs:expAccs,rw:rtWithheld,ri:rtOnInv,due:dueSave,fc:incFc,pd:expProjData,ep:expProj,yrs:incYears,view:VIEWS.income,fin:VIEWS.finrep,ret:incRet};
+var D=null,at=0,seq=0,msg='',fcC=null,o={inc:incData,exp:expData,pn:pname,acc:expAcc,accs:expAccs,rd:retData,rw:rtWithheld,ri:rtOnInv,due:dueSave,fc:incFc,pd:expProjData,ep:expProj,yrs:incYears,view:VIEWS.income,fin:VIEWS.finrep,ret:incRet};
 incLive=function(){return !!ME&&VIEW==='income'};
 function cl(v){return String(v==null?'':v).replace(/[<>"'&\\`]/g,'')}
 function prep(j){
@@ -19,6 +19,7 @@ expAccs=function(){return L()?D.acc:o.accs()};
 expAcc=function(c){return L()?D.am[c]||[c,'',null]:o.acc(c)};
 pname=function(p){return L()?D.proj[p]||'':o.pn(p)};
 incYears=function(){return L()?D.yrs:o.yrs()};
+retData=function(){return incLive()?{rows:[],peakRc:{}}:o.rd()}; // กันข้อมูลตัวอย่างปน + กันชื่อจริงถูกเก็บลงเครื่อง
 rtWithheld=function(y){return incLive()?Array(12).fill(0):o.rw(y)};
 rtOnInv=function(c){return incLive()?0:o.ri(c)};
 incRet=function(){return incLive()?'<div class="card empty" style="padding:30px">🔌 Retention ยังไม่ได้เชื่อมกับข้อมูลจริง<br><span class="small muted">ตอนนี้ดูและแก้ที่เว็บรายรับเดิมไปก่อน</span></div>':o.ret()};
