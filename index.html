@@ -148,7 +148,12 @@ tbody tr:hover{background:var(--blue-soft)}
   <div class="login-box">
     <div class="brand"><div class="logo">P</div><div><h1 style="margin:0">Push Media Center</h1><div class="muted small">ระบบกลาง · ต้นแบบทดลอง</div></div></div>
     <p class="muted">เข้าสู่ระบบด้วยบัญชีเดิมของบริษัท</p>
-    <div class="field"><label>มุมมอง (ระหว่างทดลองระบบ)</label>
+    
+    <div id="gBtn" class="gbtn"></div>
+    <div id="authMsg" class="small" style="color:#c0392b;min-height:1.2em;margin:6px 0"></div>
+    <button class="lbtn line" style="opacity:.45;cursor:not-allowed" disabled title="เปิดใช้หลังผูกบัญชี LINE">เข้าด้วย LINE (เร็วๆ นี้)</button>
+    <details style="margin-top:8px"><summary class="small muted" style="cursor:pointer">เข้าแบบทดลอง (ข้อมูลตัวอย่าง)</summary>
+    <div class="field"><label>ทดลองในบทบาท</label>
       <select id="demoRole">
         <option value="emp">พนักงาน (ยื่นคำขอ)</option>
         <option value="mgr">หัวหน้า (อนุมัติขั้น 1)</option>
@@ -156,10 +161,6 @@ tbody tr:hover{background:var(--blue-soft)}
         <option value="exe">ผู้บริหาร (อนุมัติขั้น 3 · เห็นทุกอย่าง)</option>
         <option value="sale">พนักงานขาย (ดูค่าคอมของตัวเอง)</option>
       </select></div>
-    <div class="small" style="display:flex;gap:14px;justify-content:center;margin:4px 0"><label><input type="radio" name="gco" value="pm" checked onchange="gisInit(this.value)"> Push Media</label><label><input type="radio" name="gco" value="pl" onchange="gisInit(this.value)"> Push Logix</label></div><div id="gBtn" class="gbtn"></div>
-    <div id="authMsg" class="small" style="color:#c0392b;min-height:1.2em;margin:6px 0"></div>
-    <button class="lbtn line" style="opacity:.45;cursor:not-allowed" disabled title="เปิดใช้หลังผูกบัญชี LINE">เข้าด้วย LINE (เร็วๆ นี้)</button>
-    <details style="margin-top:8px"><summary class="small muted" style="cursor:pointer">เข้าแบบทดลอง (ข้อมูลตัวอย่าง)</summary>
     <button class="lbtn" style="margin-top:6px" onclick="login('demo')">เข้าแบบทดลอง</button></details>
     <div class="demo-note">ล็อกอิน Google ตรวจกับรายชื่อพนักงานจริง · เมนูต่างๆ ยังใช้<b>ข้อมูลตัวอย่าง</b> กำลังเชื่อมทีละเมนู ข้อมูลที่กรอกเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น</div>
   </div>
@@ -347,14 +348,14 @@ var GCID={pm:'1019078253719-jhstnmeh8kfcoes88040k43hg7o1dhiq.apps.googleusercont
 var ME=null;
 function apiCall(p,o){o=o||{};var s=store('pmc_auth')||{},h={'Content-Type':'application/json'};if(s.token)h.Authorization='Bearer '+s.token;
   return fetch(API+p,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status});return j})})}
-function roleFromPerms(p){p=p||[];return p.indexOf('role_exe')>=0?'exe':p.indexOf('req_fin')>=0||p.indexOf('finrep_view')>=0?'fin':p.indexOf('role_mgr')>=0?'mgr':p.indexOf('role_sale')>=0?'sale':'emp'}
-function applyMe(me){ME=me;var r=$('demoRole').value||roleFromPerms(me.perms);ROLE=ROLES[r]?r:'emp';
+function roleFromPerms(p){p=p||[];return p.indexOf('perm_admin')>=0||p.indexOf('role_exe')>=0?'exe':p.indexOf('req_fin')>=0||p.indexOf('finrep_view')>=0?'fin':p.indexOf('role_mgr')>=0?'mgr':p.indexOf('role_sale')>=0?'sale':'emp'}
+function applyMe(me){ME=me;var r=roleFromPerms(me.perms);ROLE=ROLES[r]?r:'emp';
   var u=ROLES[ROLE];u.name=me.name;u.nick=me.nick||me.name;u.email=me.email;u.dept=me.dept_name||u.dept;u.pos=me.position||u.pos;start()}
-function gisInit(co){if(!window.google||!google.accounts)return;co=co||(document.querySelector('input[name=gco]:checked')||{}).value||'pm';
+function gisInit(co){if(!window.google||!google.accounts)return;co=co||'pm';
   google.accounts.id.initialize({client_id:GCID[co],callback:onGoogle,ux_mode:'popup',auto_select:false});
   $('gBtn').innerHTML='';google.accounts.id.renderButton($('gBtn'),{theme:'outline',size:'large',width:300,text:'signin_with',locale:'th'})}
 function onGoogle(resp){$('authMsg').textContent='กำลังตรวจสอบ…';
-  apiCall('/app/auth/google',{method:'POST',body:{credential:resp.credential}}).then(function(j){store('pmc_auth',{token:j.token,exp:j.expires_at});$('authMsg').textContent='';store('pmc_role',{role:$('demoRole').value,via:'google'});applyMe(j.me)})
+  apiCall('/app/auth/google',{method:'POST',body:{credential:resp.credential}}).then(function(j){store('pmc_auth',{token:j.token,exp:j.expires_at});$('authMsg').textContent='';store('pmc_role',{via:'google'});applyMe(j.me)})
   .catch(function(e){$('authMsg').textContent=e.message||'ล็อกอินไม่สำเร็จ'})}
 function login(via){ROLE=$('demoRole').value;store('pmc_role',{role:ROLE,via:via});start()}
 function logout(){var s=store('pmc_auth');if(s&&s.token)apiCall('/app/auth/logout',{method:'POST'}).catch(function(){});
@@ -3887,7 +3888,7 @@ function tlToday(){var R=tlRows(),o=[],nn=R.reduce(function(a,x){return a+tlNoNe
 /* ---------- boot ---------- */
 window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(ROLE&&VIEWS[h]&&h!==VIEW){VIEW=h;SUB={};render()}});
 (function(){var a=store('pmc_auth'),s=store('pmc_role');
-  if(a&&a.token&&a.exp>new Date().toISOString()){if(s&&s.role&&ROLES[s.role])$('demoRole').value=s.role;apiCall('/app/me').then(applyMe).catch(function(){store('pmc_auth',{})});return}
+  if(a&&a.token&&a.exp>new Date().toISOString()){apiCall('/app/me').then(applyMe).catch(function(){store('pmc_auth',{})});return}
   if(s&&s.role&&ROLES[s.role]&&s.via==='demo'){ROLE=s.role;start()}})();
 </script>
 </body>
