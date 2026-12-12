@@ -4534,6 +4534,7 @@ function conv(x){
   if(rf){R.refund={state:rf.state,amt:rf.amt,by:rf.by,at:th(rf.at),slipAt:th(rf.slipAt)};if(rf.state==='ok')R.refundOk={by:rf.okBy,at:th(rf.okAt),amt:rf.amt}}
   R.ownEdit=x.by_code===ME.code&&(x.status==='returned'||(x.status==='pending'&&x.step===0&&(last.action==='submit'||last.action==='resubmit'||(last.action==='edit'&&last.by_code===ME.code&&x.returned_to!=='manager'))));
   R.ownCancel=x.by_code===ME.code&&(x.status==='returned'||(x.status==='pending'&&x.step===0));
+  if(x.legacy){R.legacy=f.legacy||{};R.ownEdit=R.ownCancel=false;R.canAct=false}
   fixReq(R);return R}
 /* ---- โหลด ---- */
 function formOpen(){return !!$('fTot')}
@@ -4576,7 +4577,14 @@ KIND_IDS.concat(['inbox','finrep']).forEach(function(k){var f=k==='inbox'?o.inbo
 var fb=window.fbHome;window.fbHome=function(x){if(on())return;return fb(x)};
 var r1=render;render=function(){r1();if(on()&&(KINDS[VIEW]||VIEW==='inbox'||VIEW==='finrep')){var b=document.querySelector('.banner');b.textContent='✅ ข้อมูลจริง'+(B&&!B.live?' · ช่วงทดสอบ (เลขใบขึ้นต้น TEST-)':'');b.style.background='var(--ok-soft)';b.style.color='var(--ok)'}};
 /* ---- ดูใบ ---- */
-showReq=function(id){o.show(id);if(!on())return;var r=S.reqs.find(function(x){return x.id===id});if(!r||!r.ownCancel)return;
+/* ใบจากเว็บเดิม: แถบบอกที่มา + ลิงก์เอกสาร/ไฟล์เดิม (ลิงก์ Google Drive เท่านั้น) */
+function gurl(u){return /^https:\/\/(drive|docs)\.google\.com\//.test(u||'')?u:''}
+function legacyBar(r){var L=r.legacy,d=gurl(L.doc),fs=(L.files||[]).filter(function(f){return gurl(f.url)});
+  return '<div class="card section lg-bar" style="background:var(--warn-soft);border:0;padding:10px 14px;margin:8px 0">📜 <b>จากระบบเก่า</b> · ดูอย่างเดียว · อนุมัติ/แก้ไข/ยกเลิกในเว็บเดิม'+(r.status==='pending'?' (รออนุมัติในเว็บเดิม)':'')+(L.raw?'<br><span class="muted">สถานะในเว็บเดิม: '+esc(L.raw)+'</span>':'')+
+    (d?'<br><a href="'+esc(d)+'" target="_blank" rel="noopener">เปิดเอกสารเดิม</a>':'')+(fs.length?'<br>ไฟล์แนบเดิม: '+fs.map(function(f,i){return '<a href="'+esc(f.url)+'" target="_blank" rel="noopener">'+esc(f.name||('ไฟล์ '+(i+1)))+'</a>'}).join(' · '):'')+'</div>'}
+showReq=function(id){o.show(id);if(!on())return;var r=S.reqs.find(function(x){return x.id===id});
+  if(r&&r.legacy){var bx=$('modalBox'),h=bx&&bx.querySelector('h2');if(h)h.insertAdjacentHTML('afterend',legacyBar(r));bx.querySelectorAll('.row button').forEach(function(b){if(/อนุมัติ|ส่งกลับ|แก้ไข|ยกเลิก|โอนคืน/.test(b.textContent)&&!/ปิด/.test(b.textContent))b.remove()});return}
+  if(!r||!r.ownCancel)return;
   var b=document.createElement('button');b.className='btn bad';b.textContent='ยกเลิกคำขอ';b.onclick=function(){openModal('<h2>ยกเลิกคำขอ '+esc(id)+'</h2><div class="field"><label>เหตุผล *</label><input id="cxWhy"></div><div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn" onclick="closeModal()">ไม่ยกเลิก</button><button class="btn bad" id="cxGo">ยืนยันยกเลิก</button></div>');
     $('cxGo').onclick=function(){var w=$('cxWhy').value.trim();if(!w){toast('กรุณาใส่เหตุผล');return}send(this,id,'cancel',{reason:w},'ยกเลิกแล้ว')}};
   var rows=$('modalBox').querySelectorAll('.row');rows[rows.length-1].insertBefore(b,rows[rows.length-1].firstChild)};
