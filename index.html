@@ -187,6 +187,31 @@ body[data-auto-side] .main table{font-size:11px!important}body[data-auto-side] .
 .rq-ty{min-width:0}
 @media (max-width:860px){.rq-ty{flex:1 1 100%}.top .who .nm{display:none}.rq-co{margin-left:auto}}
 @media (max-width:860px){.rq-co{margin-right:6px}.rq-co b{padding:6px 9px;font-size:12px}.rq-new{margin-left:0}}
+/* แถบซ้ายสีม่วง + หุบอัตโนมัติ (จอคอม): ปกติเหลือไอคอน · ชี้เมาส์แล้วกางทับเนื้อหา · ปุ่ม ☰ = ปักให้กางค้าง (pmc_side=pin) */
+.side{background:linear-gradient(180deg,#7B5CF5 0%,#5B3FD6 100%)!important;border-right:0!important;color:rgba(255,255,255,.85)!important}
+.side .brand,.side .brand>div:not(.logo){color:#fff!important}.side .brand small{color:rgba(255,255,255,.65)!important}
+.side .logo{background:#fff!important;color:#6A4BEF!important;flex:none!important}
+.side .grp,.side .nav-sg{color:rgba(255,255,255,.6)!important}
+.side .nav{color:rgba(255,255,255,.85)!important}
+.side .nav:hover{background:rgba(255,255,255,.14)!important;color:#fff!important}
+.side .nav.on{background:#fff!important;color:#6A4BEF!important;border-left-color:#F0457C!important;box-shadow:0 6px 16px rgba(40,20,120,.25)}
+.side .nav-sub{border-left-color:rgba(255,255,255,.25)!important}
+.side .sb-out{background:rgba(255,255,255,.15)!important;color:#fff!important}.side .sb-out:hover{background:rgba(255,255,255,.25)!important}
+.side::-webkit-scrollbar{width:6px}.side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:3px}
+@media (min-width:861px){
+  .side{width:76px!important;padding:26px 14px 28px!important;overflow-x:hidden!important;white-space:nowrap;transform:none!important;transition:width .2s ease .12s,box-shadow .2s ease .12s}
+  .side:hover,body.pin .side{width:256px!important}
+  .side:hover{box-shadow:12px 0 32px rgba(40,20,120,.28)}
+  body .main,body.side-closed .main,body:not(.side-closed) .main{margin-left:76px!important;transition:margin-left .2s ease}
+  body.pin .main,body.pin.side-closed .main{margin-left:256px!important}
+  .side .brand{padding-left:6px!important}
+  .side .nav{position:relative}
+  body:not(.pin) .side:not(:hover) .nav .cnt{position:absolute;left:30px;top:3px;min-width:8px;height:8px;padding:0!important;font-size:0!important;border:2px solid #6A4BEF}
+  body:not(.pin) .side:not(:hover) .nav-sub,body:not(.pin) .side:not(:hover) .grp,body:not(.pin) .side:not(:hover) .nav-sg{display:none!important}
+  body:not(.pin) .side:not(:hover) .nav,body:not(.pin) .side:not(:hover) .sb-out{font-size:0!important;justify-content:flex-start}
+  body:not(.pin) .side:not(:hover) .nav>span:first-child,body:not(.pin) .side:not(:hover) .sb-out>span:first-child{font-size:16px!important}
+  body:not(.pin) .side:not(:hover) .brand>div:not(.logo){visibility:hidden}
+}
 </style>
 </head>
 <body>
@@ -4068,6 +4093,11 @@ var _render=render;render=function(){_render();try{decorate();if(VIEW==='home'&&
 incAutoSide=function(){if(isMobile())return;document.body.dataset.autoSide='1'};
 var sd=document.querySelector('.side'),o=document.createElement('button');o.className='sb-out';o.innerHTML='<span>⇥</span><span>ออกจากระบบ</span>';o.onclick=function(){logout()};sd.appendChild(o);
 })();
+/* แถบซ้ายหุบอัตโนมัติ (จอคอม): ☰ = ปัก/เลิกปักให้กางค้าง · มือถือใช้แบบเดิม (เลื่อนเข้า-ออก) */
+(function(){var ts=toggleSide;document.body.classList.remove('side-closed');if(store('pmc_side')==='pin')document.body.classList.add('pin');
+toggleSide=function(){if(isMobile())return ts();var p=document.body.classList.toggle('pin');store('pmc_side',p?'pin':'rail');document.body.classList.remove('side-closed');delete document.body.dataset.autoSide};
+if(typeof incAutoSide==='function')incAutoSide=function(){};
+var b=document.querySelector('.menu-btn');if(b)b.title='ปัก/เลิกปักแถบเมนู';})();
 
 /* Push Media Center · เมนู "ข้อมูล PEAK" ข้อมูลจริง (Worker /app/peak/*) · ใช้เมื่อล็อกอินจริง (ME) · โหมดทดลองยังใช้หน้าตัวอย่างเดิม */
 (function(){

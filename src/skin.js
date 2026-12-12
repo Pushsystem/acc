@@ -58,3 +58,8 @@ var _render=render;render=function(){_render();try{decorate();if(VIEW==='home'&&
 incAutoSide=function(){if(isMobile())return;document.body.dataset.autoSide='1'};
 var sd=document.querySelector('.side'),o=document.createElement('button');o.className='sb-out';o.innerHTML='<span>⇥</span><span>ออกจากระบบ</span>';o.onclick=function(){logout()};sd.appendChild(o);
 })();
+/* แถบซ้ายหุบอัตโนมัติ (จอคอม): ☰ = ปัก/เลิกปักให้กางค้าง · มือถือใช้แบบเดิม (เลื่อนเข้า-ออก) */
+(function(){var ts=toggleSide;document.body.classList.remove('side-closed');if(store('pmc_side')==='pin')document.body.classList.add('pin');
+toggleSide=function(){if(isMobile())return ts();var p=document.body.classList.toggle('pin');store('pmc_side',p?'pin':'rail');document.body.classList.remove('side-closed');delete document.body.dataset.autoSide};
+if(typeof incAutoSide==='function')incAutoSide=function(){};
+var b=document.querySelector('.menu-btn');if(b)b.title='ปัก/เลิกปักแถบเมนู';})();
