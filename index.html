@@ -427,6 +427,36 @@ html.pm-dark,html.pm-dark[data-theme]{--ty1:rgba(242,190,60,.13);--ty2:rgba(242,
 .page .card:has(.card[style*="position:absolute"]),.page .card:has(.card[style*="position: absolute"]){position:relative;z-index:60;overflow:visible!important}
 .page .card .card[style*="position:absolute"],.page .card .card[style*="position: absolute"]{background:var(--card,#fff)!important;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 14px 36px rgba(30,20,90,.22)!important;border:1px solid var(--line,#e6e3f3)!important}
 html.pm-dark .page .card .card[style*="position:absolute"],html.pm-dark .page .card .card[style*="position: absolute"]{background:#1E1B38!important}
+
+/* แถบซ้าย: เมนูเลื่อนในตัว · ปุ่มบริษัท + ออกจากระบบ ชิดล่างสุดเสมอ */
+.side{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+.side .brand{flex:none}
+#navList{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;margin:0 -6px;padding:0 6px}
+#navList::-webkit-scrollbar{width:6px}#navList::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:3px}
+.side .sb-out{margin:8px 0 0!important;flex:none}
+#sbCo{position:relative;flex:none;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2)}
+.sb-co{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:12px;padding:8px 10px 8px 8px;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font:inherit;text-align:left}
+.sb-co:hover,.sb-co.open{background:rgba(255,255,255,.25)}.sb-co.lock{cursor:default}.sb-co.lock:hover{background:rgba(255,255,255,.15)}
+.sb-co-lg{flex:none;width:44px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 1px 3px rgba(20,10,60,.25)}
+.sb-co-lg.pm{background:#000}.sb-co-lg.pl{background:#fff}
+.sb-co-lg img{max-width:88%;max-height:84%;object-fit:contain;display:block}
+.sb-co-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.sb-co-t b{font:600 14px Prompt,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-co-t small{font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-co .cnt,.sb-co-m .cnt{background:#F0457C;color:#fff;border-radius:10px;padding:0 7px;font-size:11px;font-weight:600}
+.sb-co-ar{opacity:.8;font-size:14px}
+.sb-co-m{position:absolute;left:0;right:0;bottom:calc(100% + 6px);background:#fff;border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(40,20,120,.35);z-index:5;animation:sbCoIn .14s ease}
+@keyframes sbCoIn{from{transform:translateY(6px)}to{transform:none}}
+.sb-co-h{font-size:11px;color:#9A9AB0;padding:4px 8px 6px}
+.sb-co-m button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:9px;padding:7px 8px;cursor:pointer;font:inherit;color:#2B2B3A;text-align:left}
+.sb-co-m button b{flex:1;font:600 14px Prompt,sans-serif}
+.sb-co-m button:hover{background:#F3EFFE}.sb-co-m button.on{background:#F3EFFE;color:#6A4BEF}
+.sb-co-m .ok{width:14px;color:#6A4BEF;font-weight:700}
+@media (min-width:861px){
+  body:not(.pin) .side:not(:hover) .sb-co{padding:8px 0;justify-content:center;background:none}
+  body:not(.pin) .side:not(:hover) .sb-co-t,body:not(.pin) .side:not(:hover) .sb-co-ar,body:not(.pin) .side:not(:hover) .sb-co-m{display:none}
+  body:not(.pin) .side:not(:hover) .sb-co .cnt{position:absolute;right:2px;top:14px;min-width:8px;height:8px;padding:0;font-size:0;border:2px solid #6A4BEF}
+}
 </style>
 </head>
 <body>
@@ -469,7 +499,7 @@ html.pm-dark .page .card .card[style*="position:absolute"],html.pm-dark .page .c
     <header class="top">
       <button class="menu-btn" onclick="toggleSide()" title="แสดง/ซ่อนเมนู">☰</button>
       <h1 id="pageTitle" style="margin:0;font-size:18px"></h1>
-      <div class="who"><div class="nm small" id="whoName"></div><div class="avatar" id="whoAv"></div><button class="btn sm" onclick="logout()">ออก</button></div>
+      <div class="who"><div class="nm small" id="whoName"></div><div class="avatar" id="whoAv"></div></div>
     </header>
     <main class="page" id="page"></main>
   </div>
@@ -4841,8 +4871,8 @@ VIEWS.home=function(){
   if(!ME)return oldHome();
   loadFin();
   var u=ROLES[ROLE],c=C(),td=todayStr(),y=+td.slice(0,4),mo=+td.slice(5,7),all=reqSeeAll(),n=me();
-  var R=(S.reqs||[]).filter(function(r){return r.live&&(all?true:r.by===n)}),mine=(S.reqs||[]).filter(function(r){return r.by===n});
-  var inbox=myInbox(),pend=(S.reqs||[]).filter(function(r){return r.status==='pending'}),myP=mine.filter(function(r){return r.status==='pending'||r.status==='returned'});
+  var R=coReqs().filter(function(r){return r.live&&(all?true:r.by===n)}),mine=coReqs().filter(function(r){return r.by===n});
+  var inbox=myInbox(),pend=coReqs().filter(function(r){return r.status==='pending'}),myP=mine.filter(function(r){return r.status==='pending'||r.status==='returned'});
   var advL=R.filter(function(r){var s=advClrState(r);return s&&/ค้างเคลียร์/.test(s[1])}),advAmt=advL.reduce(function(a,r){return a+total(r)},0);
   var h='<h1 class="hl-hi">'+greet()+' คุณ'+esc(u.nick)+'</h1><p class="muted">'+esc(u.pos)+(u.dept?' · '+esc(u.dept):'')+' · '+esc(thDate())+'</p>';
   var cm=td.slice(0,7),pm=addM(y,mo,-1),inM=function(m){return R.filter(function(r){return ym(r.created)===m&&r.status!=='cancelled'})},sumOf=function(a){return a.reduce(function(p,r){return p+total(r)},0)};
@@ -4887,7 +4917,7 @@ VIEWS.home=function(){
   g+=card(all?'เงินยืมค้างเคลียร์ ตามอายุ':'เงินยืมของฉันที่ค้างเคลียร์',advL.length+' ใบ · ฿'+money0(advAmt)+' · กำหนดเคลียร์ = 7 วันหลังจบงาน',advL.length?hbars(ad,' ใบ'):empty('ไม่มีเงินยืมค้างเคลียร์'),'','w3');
   g+=card('ยอดเบิกเดือนนี้ ตามโปรเจกต์',TH_M[mo-1]+' '+(y+543)+' · บาท · 6 อันดับแรก',pjL.length?hbars(pjL,''):empty('ยังไม่มีคำขอเดือนนี้'),'','w3');
   h+='<h2>ภาพรวม</h2>'+g+'</div>';
-  h+='<h2>รายการล่าสุด'+(all?'':' <span class="small muted" style="font-weight:400">ของฉัน / ที่ฉันอนุมัติ / ลูกทีม</span>')+'</h2>'+reqTable((S.reqs||[]).filter(reqVis).sort(function(a,b){return b.created<a.created?-1:1}).slice(0,6),true);
+  h+='<h2>รายการล่าสุด'+(all?'':' <span class="small muted" style="font-weight:400">ของฉัน / ที่ฉันอนุมัติ / ลูกทีม</span>')+'</h2>'+reqTable(coReqs().filter(reqVis).sort(function(a,b){return b.created<a.created?-1:1}).slice(0,6),true);
   return h;
 };
 var bn=document.querySelector('.banner'),r0=render;render=function(){r0();if(ME&&bn&&VIEW==='home')bn.textContent='✅ ข้อมูลจริง'+((S.reqs||[]).some(function(r){return r.live&&/^TEST-/.test(r.id)})?' · คำขอเบิกยังเป็นช่วงทดสอบ':'')};
@@ -4995,6 +5025,59 @@ var dn=document.querySelector('#login .demo-note');if(dn){dn.className='demo-not
 iconize(document.getElementById('login'));
 var r0=render;render=function(){r0();try{head();iconize(document.getElementById('app'));skel();tables()}catch(e){console.error(e)}};
 var rn=renderNav;renderNav=function(){rn.apply(this,arguments);try{iconize(document.querySelector('.side'))}catch(e){}};
+})();
+
+/* เลือกบริษัทที่แถบซ้าย (เหนือปุ่มออกจากระบบ): Push Media / Push Logix แยกข้อมูลกันทั้งระบบ
+ * - ทุกหน้าแสดงเฉพาะบริษัทที่เลือก ไม่มีตัวกรองบริษัทในหน้าต่างๆ อีก
+ * - เมนูคำขอเบิกแสดงเฉพาะของบริษัทที่เลือก · คอมมิชชั่น / ข้อมูล PEAK / Odoo → PEAK มีเฉพาะ Push Media
+ * - พนักงานทั่วไป (emp/sale) ล็อกที่บริษัทของตัวเอง · ผู้อนุมัติเห็นตัวเลขรออนุมัติของอีกบริษัทที่ปุ่มสลับ
+ * - เปิดลิงก์ตรง (เช่น #pladv) จะสลับไปบริษัทของหน้านั้นให้เอง */
+(function(){
+var CN={pm:'Push Media',pl:'Push Logix'},LG={pm:'assets/co-pm.png',pl:'assets/co-pl.png'};
+var RQC={pm:['pc','adv','clr'],pl:['pl','pladv','plclr']},PMO={comm:1,peak:1,odoo:1};
+var NAV0=NAV,_mi=myInbox,_cp=commPendingCount,OPEN=false;
+function lock(){return ME&&(ROLE==='emp'||ROLE==='sale')?(/logix/i.test(ME.company||'')?'pl':'pm'):''}
+function isCo(r,c){return KINDS[r.kind]&&KINDS[r.kind].co===CN[c]}
+window.coCur=function(){return lock()||(store('pmc_co')==='pl'?'pl':'pm')};
+window.coName=function(c){return CN[c||coCur()]};
+window.coReqs=function(){var c=coCur();return (S.reqs||[]).filter(function(r){return isCo(r,c)})};
+myInbox=function(){var c=coCur();return _mi().filter(function(r){return !KINDS[r.kind]||isCo(r,c)})};
+commPendingCount=function(){return coCur()==='pl'?0:_cp()};
+function inboxOf(c){return _mi().filter(function(r){return isCo(r,c)}).length}
+function navFor(c){return NAV0.map(function(g){return Object.assign({},g,{items:g.items.filter(function(i){
+  if(g.k==='req')return RQC[c].indexOf(i[0])>=0;return !(c==='pl'&&PMO[i[0]])})})}).filter(function(g){return g.items.length})}
+function sync(){
+  var c=coCur();
+  if(!lock()){var w=RQC.pl.indexOf(VIEW)>=0?'pl':(RQC.pm.indexOf(VIEW)>=0||PMO[VIEW])?'pm':'';if(w&&w!==c){store('pmc_co',w);c=w}}
+  NAV=navFor(c);S.incCo=c;
+  if(SUB&&(VIEW==='finrep'||VIEW==='tracklist'))SUB.co=CN[c];
+}
+// ซ่อนตัวกรอง / ปุ่มสลับบริษัทเดิมในหน้าต่างๆ
+function clean(){
+  var rm=function(q,up){[].forEach.call(document.querySelectorAll(q),function(e){var t=up?e.closest(up):e;if(t)t.remove()})};
+  rm('.rq-co');rm('select[onchange*="frSet({co:"]');rm('button[onclick*="S.incCo="]','.row');rm('button[onclick*="tlSet({co:"]','.tabs');
+}
+function logo(c){return '<span class="sb-co-lg '+c+'"><img src="'+LG[c]+'" alt="'+CN[c]+'"></span>'}
+function draw(){
+  var sd=document.querySelector('.side');if(!sd)return;
+  var b=$('sbCo');if(!b){b=document.createElement('div');b.id='sbCo';sd.insertBefore(b,sd.querySelector('.sb-out'))}
+  var c=coCur(),l=lock(),o=c==='pm'?'pl':'pm',n=l?0:inboxOf(o);
+  b.innerHTML=(OPEN&&!l?'<div class="sb-co-m"><div class="sb-co-h">เลือกบริษัท</div>'+['pm','pl'].map(function(k){var m=inboxOf(k);
+      return '<button class="'+(k===c?'on':'')+'" onclick="coSet(\''+k+'\')">'+logo(k)+'<b>'+CN[k]+'</b>'+(m?'<span class="cnt" title="รออนุมัติ">'+m+'</span>':'')+'<span class="ok">'+(k===c?'✓':'')+'</span></button>'}).join('')+'</div>':'')+
+    '<button class="sb-co'+(l?' lock':'')+(OPEN?' open':'')+'"'+(l?' title="บริษัทของคุณ"':' onclick="coMenu(event)" title="เปลี่ยนบริษัท"')+'>'+logo(c)+
+    '<span class="sb-co-t"><b>'+CN[c]+'</b><small>'+(l?'บริษัทของคุณ':'เปลี่ยนเป็น '+CN[o])+'</small></span>'+
+    (n?'<span class="cnt" title="รออนุมัติที่ '+CN[o]+'">'+n+'</span>':'')+(l?'':'<span class="sb-co-ar">⇅</span>')+'</button>';
+}
+window.coMenu=function(e){e.stopPropagation();OPEN=!OPEN;draw()};
+document.addEventListener('click',function(e){if(OPEN&&!(e.target.closest&&e.target.closest('#sbCo'))){OPEN=false;draw()}});
+window.coSet=function(k){
+  OPEN=false;if(lock()||!CN[k])return;var o=coCur();if(o===k){draw();return}
+  store('pmc_co',k);var i=RQC[o].indexOf(VIEW);
+  if(i>=0)go(RQC[k][i]);else if(k==='pl'&&PMO[VIEW])go('home');else{SUB={};render();window.scrollTo(0,0)}
+  toast('🏢 '+CN[k]);
+};
+var _r=render;render=function(){if(ROLE)sync();_r();clean();draw()};
+var _lo=logout;logout=function(){OPEN=false;var b=$('sbCo');if(b)b.remove();_lo()};
 })();
 
 if(ROLE&&$('app').style.display==='block')render();

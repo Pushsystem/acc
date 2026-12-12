@@ -57,8 +57,8 @@ VIEWS.home=function(){
   if(!ME)return oldHome();
   loadFin();
   var u=ROLES[ROLE],c=C(),td=todayStr(),y=+td.slice(0,4),mo=+td.slice(5,7),all=reqSeeAll(),n=me();
-  var R=(S.reqs||[]).filter(function(r){return r.live&&(all?true:r.by===n)}),mine=(S.reqs||[]).filter(function(r){return r.by===n});
-  var inbox=myInbox(),pend=(S.reqs||[]).filter(function(r){return r.status==='pending'}),myP=mine.filter(function(r){return r.status==='pending'||r.status==='returned'});
+  var R=coReqs().filter(function(r){return r.live&&(all?true:r.by===n)}),mine=coReqs().filter(function(r){return r.by===n});
+  var inbox=myInbox(),pend=coReqs().filter(function(r){return r.status==='pending'}),myP=mine.filter(function(r){return r.status==='pending'||r.status==='returned'});
   var advL=R.filter(function(r){var s=advClrState(r);return s&&/ค้างเคลียร์/.test(s[1])}),advAmt=advL.reduce(function(a,r){return a+total(r)},0);
   var h='<h1 class="hl-hi">'+greet()+' คุณ'+esc(u.nick)+'</h1><p class="muted">'+esc(u.pos)+(u.dept?' · '+esc(u.dept):'')+' · '+esc(thDate())+'</p>';
   var cm=td.slice(0,7),pm=addM(y,mo,-1),inM=function(m){return R.filter(function(r){return ym(r.created)===m&&r.status!=='cancelled'})},sumOf=function(a){return a.reduce(function(p,r){return p+total(r)},0)};
@@ -103,7 +103,7 @@ VIEWS.home=function(){
   g+=card(all?'เงินยืมค้างเคลียร์ ตามอายุ':'เงินยืมของฉันที่ค้างเคลียร์',advL.length+' ใบ · ฿'+money0(advAmt)+' · กำหนดเคลียร์ = 7 วันหลังจบงาน',advL.length?hbars(ad,' ใบ'):empty('ไม่มีเงินยืมค้างเคลียร์'),'','w3');
   g+=card('ยอดเบิกเดือนนี้ ตามโปรเจกต์',TH_M[mo-1]+' '+(y+543)+' · บาท · 6 อันดับแรก',pjL.length?hbars(pjL,''):empty('ยังไม่มีคำขอเดือนนี้'),'','w3');
   h+='<h2>ภาพรวม</h2>'+g+'</div>';
-  h+='<h2>รายการล่าสุด'+(all?'':' <span class="small muted" style="font-weight:400">ของฉัน / ที่ฉันอนุมัติ / ลูกทีม</span>')+'</h2>'+reqTable((S.reqs||[]).filter(reqVis).sort(function(a,b){return b.created<a.created?-1:1}).slice(0,6),true);
+  h+='<h2>รายการล่าสุด'+(all?'':' <span class="small muted" style="font-weight:400">ของฉัน / ที่ฉันอนุมัติ / ลูกทีม</span>')+'</h2>'+reqTable(coReqs().filter(reqVis).sort(function(a,b){return b.created<a.created?-1:1}).slice(0,6),true);
   return h;
 };
 var bn=document.querySelector('.banner'),r0=render;render=function(){r0();if(ME&&bn&&VIEW==='home')bn.textContent='✅ ข้อมูลจริง'+((S.reqs||[]).some(function(r){return r.live&&/^TEST-/.test(r.id)})?' · คำขอเบิกยังเป็นช่วงทดสอบ':'')};
