@@ -330,6 +330,98 @@ body{background:#EEF0FB!important}
 /* เครื่องที่ไม่รองรับการเบลอ: ใช้พื้นทึบขึ้นแทน */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.page .card:not([style*="background"]),.page .tbl-wrap:not([style*="background"]){background:rgba(255,255,255,.92)!important}.top{background:rgba(255,255,255,.95)!important}}
 @media (prefers-reduced-motion:reduce){#app::before{animation:none}}
+
+/* Push Media Center · เก็บงานหน้าตา: ไอคอนเส้น · การ์ดตัวเลขหน้าแรก · โครงหน้าเทา · สีสถานะ · หัวเพจ · ตารางยาว · โหมดมืด */
+/* 1 ไอคอนเส้น */
+.pi{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;display:inline-block}
+.side .pi{width:19px;height:19px;vertical-align:middle}
+.side .nav>span:first-child,.sb-out>span:first-child{display:inline-flex;align-items:center;justify-content:center;width:22px}
+.tile .ic .pi{width:26px;height:26px;color:#7B5CF5}
+.hl-tk .ic{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:#EFEAFE;color:#6A4BEF;flex:none}
+.hl-tk .ic .pi{width:19px;height:19px}
+.hl-tk>div:has(.small.bad) .ic{background:#FDE8EE;color:#D9365E}
+.hl-tk>div:has(.small.warn) .ic{background:#FFF1DE;color:#D97A12}
+.tabs .pi,.rq-ty .pi,.rq-co .pi{width:17px;height:17px;margin-right:2px}
+/* 2 การ์ดตัวเลขหน้าแรก */
+.card.kx{display:flex;gap:14px;align-items:flex-start}
+.kx-ic{width:44px;height:44px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.kx-ic .pi{width:22px;height:22px}
+.kx-b{min-width:0}
+.t-v .kx-ic{background:linear-gradient(135deg,#EFEAFE,#E1D8FD);color:#6A4BEF}
+.t-b .kx-ic{background:linear-gradient(135deg,#E6EEFF,#D5E2FF);color:#2F6BFF}
+.t-g .kx-ic{background:linear-gradient(135deg,#E3F7EF,#CDEFE1);color:#1E9E70}
+.t-o .kx-ic{background:linear-gradient(135deg,#FFF1DE,#FFE4C2);color:#D97A12}
+.kx-f{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+.tr-up{color:#1E9E70;font-weight:600}.tr-dn{color:#D9365E;font-weight:600}.tr-0{color:var(--muted);font-weight:600}
+/* 3 โครงหน้าเทา */
+@keyframes pm-sk{0%{background-position:150% 0}100%{background-position:-50% 0}}
+.sk-box{display:flex!important;flex-direction:column;gap:12px;align-items:stretch!important;text-align:left!important;padding:22px!important}
+.sk{display:block;height:13px;border-radius:7px;background:linear-gradient(90deg,rgba(123,92,245,.08) 25%,rgba(123,92,245,.18) 50%,rgba(123,92,245,.08) 75%);background-size:200% 100%;animation:pm-sk 1.3s linear infinite}
+.sk:first-of-type{height:18px}
+.sk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* 4 สีสถานะชุดเดียว */
+.pill.st-mgr{background:#FFF1DE!important;color:#C26A0A!important}
+.pill.st-fin{background:#E6EEFF!important;color:#2559D9!important}
+.pill.st-exe{background:#FCE6F1!important;color:#B8306F!important}
+.pill.st-ok{background:#E3F7EF!important;color:#17845D!important}
+.pill.st-bad{background:#FDE8E8!important;color:#B83232!important}
+.pill.st-off{background:#EEEEF3!important;color:#777!important}
+/* 5 หัวเพจ */
+.pg-tw{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.pg-sub{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-sub:empty{display:none}
+.pg-act{display:flex;gap:8px;align-items:center;margin-right:4px}
+.pg-theme{width:36px;height:36px;border-radius:10px;border:1px solid rgba(123,92,245,.18);background:rgba(255,255,255,.7);color:#6A4BEF;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:transform .2s,background .2s}
+.pg-theme:hover{transform:rotate(-12deg) scale(1.06);background:#EFEAFE}
+.pg-theme .pi{width:18px;height:18px}
+@media (max-width:760px){.pg-sub{display:none}}
+/* 6 ตารางยาว */
+.page tbody tr:nth-child(even){background:rgba(123,92,245,.03)}
+.page .tbl-wrap.tall{max-height:calc(100vh - 210px);overflow:auto;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(255,255,255,.9)!important}
+.page .tbl-wrap.tall th{position:sticky;top:0;z-index:2;background:#F6F4FE!important;backdrop-filter:none;box-shadow:0 1px 0 rgba(120,110,180,.15)}
+/* 9 หน้า login */
+.lg-welcome{background:rgba(123,92,245,.07)!important;color:#5B4A9E!important;border:0!important}
+/* 7 โหมดมืด */
+html.pm-dark,html.pm-dark[data-theme]{color-scheme:dark;--ink:#E9E7F5;--paper:#14122A;--card:#1E1B38;--line:rgba(255,255,255,.1);--muted:#A19DC0;--head:#221F40;--blue-soft:rgba(123,92,245,.2)}
+html.pm-dark body{background:#110F24!important;color:var(--ink)}
+html.pm-dark #app::before{background:radial-gradient(38% 42% at 12% 18%,rgba(123,92,245,.35),transparent 70%),radial-gradient(34% 40% at 88% 12%,rgba(47,107,255,.25),transparent 70%),radial-gradient(40% 46% at 78% 88%,rgba(240,69,124,.18),transparent 70%),radial-gradient(36% 40% at 24% 92%,rgba(47,191,143,.14),transparent 70%),linear-gradient(160deg,#16132E 0%,#121A33 50%,#1B1230 100%)}
+html.pm-dark .top{background:rgba(22,19,44,.6)!important;border-bottom-color:rgba(255,255,255,.08)!important}
+html.pm-dark .page .card:not([style*="background"]),html.pm-dark .page .tbl-wrap:not([style*="background"]){background:linear-gradient(120deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,0) 40%),linear-gradient(145deg,rgba(40,36,76,.72) 0%,rgba(28,25,56,.55) 100%)!important;border-color:rgba(255,255,255,.1)!important;box-shadow:0 12px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)!important}
+html.pm-dark .page .card .card,html.pm-dark .page .card .tbl-wrap{background:rgba(255,255,255,.04)!important}
+html.pm-dark .page .card[style*="background"]{filter:brightness(.82) saturate(.9);color:#1d1b2e}
+html.pm-dark .page th,html.pm-dark .page .tbl-wrap.tall th{background:rgba(34,31,64,.95)!important;color:var(--muted)!important}
+html.pm-dark .page .tbl-wrap.tall{background:rgba(26,23,52,.95)!important}
+html.pm-dark .page td{border-color:rgba(255,255,255,.07)!important}
+html.pm-dark .page tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
+html.pm-dark .page tbody tr:hover{background:rgba(123,92,245,.14)}
+html.pm-dark .banner{background:rgba(60,50,20,.55)!important;color:#F1D98A}
+html.pm-dark .modal .box{background:rgba(30,27,58,.95)!important;border-color:rgba(255,255,255,.1)!important;color:var(--ink)}
+html.pm-dark input,html.pm-dark select,html.pm-dark textarea{background:rgba(255,255,255,.06)!important;color:var(--ink)!important;border-color:rgba(255,255,255,.14)!important}
+html.pm-dark .btn:not(.primary):not(.pri):not(.ok):not(.bad){background:rgba(255,255,255,.07)!important;color:var(--ink)!important;border-color:rgba(255,255,255,.14)!important}
+html.pm-dark .rq-ty,html.pm-dark .rq-co{background:rgba(40,36,76,.6)!important;border-color:rgba(255,255,255,.1)}
+html.pm-dark .pg-theme{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:#FFD36B}
+html.pm-dark .tab{color:var(--muted)}html.pm-dark .tab.on{color:#B9A7FF}
+html.pm-dark .hl-tk .ic,html.pm-dark .t-v .kx-ic{background:rgba(123,92,245,.22);color:#C3B4FF}
+html.pm-dark .t-b .kx-ic{background:rgba(47,107,255,.2);color:#8FB2FF}
+html.pm-dark .t-g .kx-ic{background:rgba(47,191,143,.18);color:#6FD9B0}
+html.pm-dark .t-o .kx-ic,html.pm-dark .hl-tk>div:has(.small.warn) .ic{background:rgba(242,157,56,.18);color:#F7BC72}
+html.pm-dark .hl-tk>div:has(.small.bad) .ic{background:rgba(217,54,94,.2);color:#F58BA6}
+html.pm-dark .pill.st-mgr{background:rgba(242,157,56,.18)!important;color:#F7BC72!important}
+html.pm-dark .pill.st-fin{background:rgba(47,107,255,.2)!important;color:#8FB2FF!important}
+html.pm-dark .pill.st-exe{background:rgba(217,70,138,.2)!important;color:#F28CC0!important}
+html.pm-dark .pill.st-ok{background:rgba(47,191,143,.18)!important;color:#6FD9B0!important}
+html.pm-dark .pill.st-bad{background:rgba(220,60,60,.2)!important;color:#F39191!important}
+html.pm-dark .hl svg text{fill:#BEB9DA}
+html.pm-dark .hl svg line{stroke:rgba(255,255,255,.08)}
+html.pm-dark .sk{background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.05) 75%);background-size:200% 100%}
+html.pm-dark .toast{background:rgba(60,55,100,.92)!important}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}.pg-theme:hover{transform:none}}
+html.pm-dark .menu-btn,html.pm-dark .who .btn{background:rgba(255,255,255,.07)!important;color:var(--ink)!important;border-color:rgba(255,255,255,.14)!important}
+html.pm-dark .hl-tk>div{border-color:rgba(255,255,255,.07)!important}
+html.pm-dark .hl-tk>div:hover{background:rgba(123,92,245,.12)!important}
+html.pm-dark .hl-l,html.pm-dark .hl-dl{color:#C9C5E3!important}
+html.pm-dark .banner,html.pm-dark .banner *{color:#E8D9A0!important}
+html.pm-dark,html.pm-dark[data-theme]{--ty1:rgba(242,190,60,.13);--ty2:rgba(242,190,60,.26);--tg1:rgba(47,191,143,.13);--tg2:rgba(47,191,143,.26);--tr1:rgba(230,80,80,.13);--tr2:rgba(230,80,80,.26);--tred:#F58F8F}
 </style>
 </head>
 <body>
@@ -4632,7 +4724,8 @@ function loadFin(){if(!finOk()||Date.now()-fAt<600000)return;var n=++fSeq,who=ME
   .catch(function(e){if(n!==fSeq||ME!==who)return;fErr=(e&&e.message)||'โหลดไม่สำเร็จ';fAt=0;if(VIEW==='home')render()})}
 var lo=logout;logout=function(){F=null;fAt=0;fSeq++;return lo.apply(this,arguments)};
 function cv(k,d){return getComputedStyle(document.documentElement).getPropertyValue(k).trim()||d}
-function C(){return {a:cv('--c1','#7B5CF5'),b:cv('--c2','#2FBF8F'),c:cv('--c3','#F29D38'),grid:'#EDEEF2',ax:'#9F9F9F',ink:'#2B2B3A',mut:'#878787',track:'#ECECF2'}}
+function C(){return {a:cv('--c1','#7B5CF5'),b:cv('--c2','#2FBF8F'),c:cv('--c3','#F29D38'),grid:DK()?'rgba(255,255,255,.08)':'#EDEEF2',ax:DK()?'#9D98BE':'#9F9F9F',ink:DK()?'#EDEBF8':'#2B2B3A',mut:DK()?'#A19DC0':'#878787',track:DK()?'rgba(255,255,255,.1)':'#ECECF2'}}
+function DK(){return document.documentElement.classList.contains('pm-dark')}
 var TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 function n0(v){return Math.round(v).toLocaleString('en-US')}
 function short(v){var a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(a>=1e7?0:1)+'M':a>=1e3?(v/1e3).toFixed(a>=1e4?0:1)+'K':n0(v)}
@@ -4664,6 +4757,12 @@ function gauge(p,big,sub){var c=C(),cx=170,cy=150,R=118,sw=20,P=Math.max(0,Math.
   return '<svg viewBox="0 0 340 200" class="hl-g"><path d="M'+pt(0)+'A'+R+' '+R+' 0 0 1 '+pt(1)+'" fill="none" stroke="'+c.track+'" stroke-width="'+sw+'" stroke-linecap="round"/>'+(P>0?'<path class="ga" pathLength="1" d="M'+pt(0)+'A'+R+' '+R+' 0 0 1 '+pt(P)+'" fill="none" stroke="'+c.a+'" stroke-width="'+sw+'" stroke-linecap="round"/>':'')+
     '<text x="'+cx+'" y="'+(cy-12)+'" text-anchor="middle" font-family="Prompt" font-size="30" font-weight="600" fill="'+c.ink+'">'+big+'</text><text x="'+cx+'" y="'+(cy+12)+'" text-anchor="middle" '+T+' font-size="12.5" fill="'+c.mut+'">'+esc(sub)+'</text></svg>'}
 function hbars(it,unit){var mx=Math.max.apply(null,it.map(function(x){return x.v}).concat([1]));return '<div class="hl-hb">'+it.map(function(x){return '<div'+(x.go?' class="go" onclick="'+x.go+'"':'')+'><span>'+esc(x.l)+'</span><em><i class="hb" style="width:'+(x.v?Math.max(3,100*x.v/mx):0)+'%;background:'+(x.c||C().a)+'"></i></em><b>'+n0(x.v)+unit+'</b></div>'}).join('')+'</div>'}
+// การ์ดตัวเลข: ไอคอน + บรรทัดแนวโน้ม
+function kpiX(l,v,link,ic,tone,foot){return '<div class="card kpi kx t-'+tone+'"'+(link?' style="cursor:pointer" onclick="go(\''+link+'\')"':'')+'><span class="kx-ic">'+(window.pmIcon?pmIcon(ic):'')+'</span><div class="kx-b"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(foot?'<div class="kx-f">'+foot+'</div>':'')+'</div></div>'}
+function trend(now,prev,good){if(!prev&&!now)return '<span class="tr-0">เท่ากับเดือนก่อน</span>';if(!prev)return '<span class="tr-0">เดือนก่อนไม่มี</span>';
+  var p=Math.round(100*(now-prev)/prev),d=p>0?1:p<0?-1:0,ok=d===0||!good?'0':d===good?'up':'dn';return '<span class="tr-'+ok+'">'+(d>0?'▲ ':d<0?'▼ ':'')+Math.abs(p)+'%</span> จากเดือนก่อน'}
+function greet(){var h=new Date().getHours();return h>=5&&h<12?'สวัสดีตอนเช้า':h>=12&&h<17?'สวัสดีตอนบ่าย':h>=17&&h<21?'สวัสดีตอนเย็น':'สวัสดี'}
+function thDate(){try{return new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'short',year:'numeric'})}catch(e){return todayStr()}}
 function ym(d){return String(d||'').slice(0,7)}
 function addM(y,m,k){var t=new Date(Date.UTC(y,m-1+k,1));return t.toISOString().slice(0,7)}
 function advAge(r,td){var e=r.endDate||String(r.created||'').slice(0,10);if(!e)return 0;var due=new Date(Date.parse(e)+7*864e5);return Math.floor((Date.parse(td)-due)/864e5)}
@@ -4675,10 +4774,16 @@ VIEWS.home=function(){
   var R=(S.reqs||[]).filter(function(r){return r.live&&(all?true:r.by===n)}),mine=(S.reqs||[]).filter(function(r){return r.by===n});
   var inbox=myInbox(),pend=(S.reqs||[]).filter(function(r){return r.status==='pending'}),myP=mine.filter(function(r){return r.status==='pending'||r.status==='returned'});
   var advL=R.filter(function(r){var s=advClrState(r);return s&&/ค้างเคลียร์/.test(s[1])}),advAmt=advL.reduce(function(a,r){return a+total(r)},0);
-  var h='<h1>สวัสดี คุณ'+esc(u.nick)+'</h1><p class="muted">'+esc(u.pos)+(u.dept?' · '+esc(u.dept):'')+'</p>';
-  h+='<div class="cards">'+kpi('รอคุณอนุมัติ',inbox.length+' เรื่อง','inbox')+
-    (all?kpi('คำขอรออนุมัติทั้งบริษัท',pend.length+' เรื่อง')+kpi('ยอดเงินรออนุมัติ','฿'+money0(pend.reduce(function(a,r){return a+total(r)},0)))+kpi('เงินยืมค้างเคลียร์',advL.length+' ใบ · ฿'+money0(advAmt))
-    :kpi('คำขอของฉันที่ยังไม่จบ',myP.length+' เรื่อง','pc')+kpi('ยอดที่ฉันขอ รออนุมัติ','฿'+money0(myP.reduce(function(a,r){return a+total(r)},0)))+kpi('เงินยืมค้างเคลียร์',advL.length+' ใบ · ฿'+money0(advAmt)))+'</div>';
+  var h='<h1 class="hl-hi">'+greet()+' คุณ'+esc(u.nick)+'</h1><p class="muted">'+esc(u.pos)+(u.dept?' · '+esc(u.dept):'')+' · '+esc(thDate())+'</p>';
+  var cm=td.slice(0,7),pm=addM(y,mo,-1),inM=function(m){return R.filter(function(r){return ym(r.created)===m&&r.status!=='cancelled'})},sumOf=function(a){return a.reduce(function(p,r){return p+total(r)},0)};
+  var oldest=inbox.reduce(function(a,r){var d=Math.floor((Date.parse(td)-Date.parse(String(r.created||'').slice(0,10)))/864e5);return isNaN(d)?a:Math.max(a,d)},0);
+  var fIn=inbox.length?'เรื่องที่รอนานสุด '+oldest+' วัน':'ไม่มีงานรอคุณ';
+  var fCnt='ยื่นเดือนนี้ '+inM(cm).length+' ใบ · '+trend(inM(cm).length,inM(pm).length,0);
+  var fAmt='ยอดเบิกเดือนนี้ '+trend(sumOf(inM(cm)),sumOf(inM(pm)),-1);
+  var lateN=advL.filter(function(r){return advAge(r,td)>0}).length,fAdv=lateN?'<span class="tr-dn">เลยกำหนด '+lateN+' ใบ</span>':'<span class="tr-up">ยังไม่มีใบเลยกำหนด</span>';
+  h+='<div class="cards">'+kpiX('รอคุณอนุมัติ',inbox.length+' เรื่อง','inbox','inbox','v',fIn)+
+    (all?kpiX('คำขอรออนุมัติทั้งบริษัท',pend.length+' เรื่อง','','clip','b',fCnt)+kpiX('ยอดเงินรออนุมัติ','฿'+money0(sumOf(pend)),'','wallet','g',fAmt)+kpiX('เงินยืมค้างเคลียร์',advL.length+' ใบ · ฿'+money0(advAmt),'','alarm','o',fAdv)
+    :kpiX('คำขอของฉันที่ยังไม่จบ',myP.length+' เรื่อง','pc','clip','b',fCnt)+kpiX('ยอดที่ฉันขอ รออนุมัติ','฿'+money0(sumOf(myP)),'','wallet','g',fAmt)+kpiX('เงินยืมค้างเคลียร์',advL.length+' ใบ · ฿'+money0(advAmt),'','alarm','o',fAdv))+'</div>';
   // งานจริงของฉัน
   var ret=mine.filter(function(r){return r.status==='returned'}),late=advL.filter(function(r){return advAge(r,td)>0}),tk=[];
   if(inbox.length)tk.push(['📥','รอคุณอนุมัติ',inbox.length+' เรื่อง','go(\'inbox\')','bad']);
@@ -4745,6 +4850,81 @@ var r0=render;render=function(){r0();if(calm)return;var pg=$('page'),k=key();if(
   pg.classList.remove('pg-in');void pg.offsetWidth;pg.classList.add('pg-in');clearTimeout(tm);tm=setTimeout(function(){pg.classList.remove('pg-in')},1800);
   pg.querySelectorAll('.kpi .v').forEach(countUp)};
 var lo=logout;logout=function(){last='';return lo.apply(this,arguments)};
+})();
+
+/* Push Media Center · เก็บงานหน้าตา (2026-12-12)
+ * 1 ไอคอนเส้นชุดเดียวแทน emoji (เมนู แถบบน แท็บ การ์ด) · 3 โครงหน้าเทาระหว่างโหลด · 4 ป้ายสถานะสีเดียวกันทุกหน้า
+ * 5 หัวเพจ: คำอธิบายใต้ชื่อหน้า + ปุ่มสลับโหมดมืดตำแหน่งเดียวกันทุกหน้า · 6 ตารางยาว: หัวตารางติดบน · 7 โหมดมืด (ปุ่มมุมขวาบน · จำในเครื่อง) · 9 หน้า login ไม่โชว์โหมดทดลอง (เปิดด้วย ?demo=1) */
+(function(){
+var P={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',
+ wallet:'<rect x="2" y="6" width="20" height="14" rx="2.5"/><path d="M2 10h20M16 15h2"/><path d="M6 6V4.5A1.5 1.5 0 0 1 7.5 3H17"/>',
+ brief:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>',
+ clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4"/>',
+ check:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/>',
+ cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-4"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
+ trend:'<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+ trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+ ship:'<path d="M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0"/><path d="M4 17 3 12h18l-2 5M6 12V7h12v5M12 4v3"/>',
+ folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ gear:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+ sync:'<path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
+ users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>',
+ key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M16 7l3 3M18 5l2 2"/>',
+ save:'<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+ out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+ alarm:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/>',
+ undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+ flask:'<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/>',
+ pin:'<path d="M12 17v5M9 10.8V4h6v6.8l2 3.2H7z"/>',
+ moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>'};
+var E={'🏠':'home','📥':'inbox','💰':'wallet','💼':'brief','📋':'clip','✅':'check','🗓️':'cal','🗓':'cal','📅':'cal','📊':'chart','📑':'file','🧾':'file','📈':'trend','🏆':'trophy','🚢':'ship','🗂️':'folder','🗂':'folder',
+ '🗄️':'db','🗄':'db','⚙️':'gear','⚙':'gear','🔗':'link','🔄':'sync','👥':'users','🔔':'bell','🔑':'key','💾':'save','⇥':'out','⏰':'alarm','↩️':'undo','↩':'undo','🧪':'flask','📌':'pin'};
+function svg(k,c){return '<svg class="pi'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[k]+'</svg>'}
+window.pmIcon=svg;
+var RE=new RegExp('('+Object.keys(E).sort(function(a,b){return b.length-a.length}).map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')\uFE0F?','g');
+var ZONES='.side,.top,.banner,.rq-ty,.rq-co,.tabs,.tile .ic,.hl-tk .ic,.page>h2,.page .hl-t,.trk-nav,.ic';
+function iconize(root){
+  (root||document).querySelectorAll(ZONES).forEach(function(z){
+    var w=document.createTreeWalker(z,NodeFilter.SHOW_TEXT,null),L=[],n;while((n=w.nextNode()))if(RE.test(n.nodeValue)){RE.lastIndex=0;L.push(n)}RE.lastIndex=0;
+    L.forEach(function(t){if(!t.parentNode||/^(OPTION|SELECT|TEXTAREA|SCRIPT|STYLE|TITLE)$/.test(t.parentNode.nodeName)||t.parentNode.closest('svg'))return;
+      var f=document.createElement('span');f.innerHTML=t.nodeValue.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]}).replace(RE,function(m,k){return svg(E[k])});
+      while(f.firstChild)t.parentNode.insertBefore(f.firstChild,t);t.parentNode.removeChild(t)})})}
+window.pmIconize=iconize;
+// 3 โครงหน้าเทา
+function skel(){document.querySelectorAll('.empty,.hl-e').forEach(function(e){if(e.dataset.sk||e.children.length&&!e.querySelector('br'))return;var t=e.textContent.trim();if(!/^กำลังโหลด/.test(t))return;
+  e.dataset.sk='1';e.classList.add('sk-box');e.innerHTML='<span class="sk-sr">'+t+'</span><i class="sk" style="width:38%"></i><i class="sk" style="width:92%"></i><i class="sk" style="width:84%"></i><i class="sk" style="width:66%"></i>'})}
+// 4 ป้ายสถานะ: สีเดียวกันทุกหน้า (รอหัวหน้า ส้ม · รอการเงิน น้ำเงิน · รอผู้บริหาร ชมพู · อนุมัติ เขียว · ส่งกลับ/ไม่อนุมัติ แดง)
+if(typeof statusPill==='function'){var sp=statusPill;statusPill=function(r){var h=sp(r),c=r.status==='approved'?'st-ok':r.status==='rejected'||r.status==='returned'?'st-bad':r.status==='cancelled'?'st-off':
+  /รอผู้ขอโอน|ตรวจสลิป/.test(h)?'st-fin':r.step===0?'st-mgr':r.step===1?'st-fin':'st-exe';return h.replace('class="pill ','class="pill '+c+' ')}}
+// 5 หัวเพจ
+var DESC={home:'ภาพรวมงานและตัวเลขสำคัญวันนี้',inbox:'คำขอที่รอคุณพิจารณา',pc:'เบิกค่าใช้จ่ายย่อย · Push Media',pl:'เบิกค่าใช้จ่ายย่อย · Push Logix',adv:'ยืมเงินล่วงหน้าไปหน้างาน · Push Media',pladv:'ยืมเงินล่วงหน้าไปหน้างาน · Push Logix',
+ clr:'เคลียร์เงินยืมพร้อมแนบใบเสร็จ · Push Media',plclr:'เคลียร์เงินยืมพร้อมแนบใบเสร็จ · Push Logix',room:'จองห้องประชุมและดูตารางห้อง',finrep:'สรุปคำขอเบิกทุกประเภท',income:'รายรับ รายจ่าย และการเก็บเงิน จาก PEAK',
+ comm:'ค่าคอมมิชชั่นฝ่ายขาย',track:'สถานะสินค้านำเข้า งวดโอน และ Forward',tracklist:'แผนวางบิลรายงวดของแต่ละโปรเจกต์',peak:'เอกสารและข้อมูลหลักจาก PEAK',odoo:'ส่งผู้ติดต่อ สินค้า และ PO จาก Odoo ไป PEAK',
+ people:'รายชื่อพนักงานจากระบบ HR',notif:'กฎและประวัติการแจ้งเตือน',audit:'ประวัติการแก้ไขข้อมูลทุกระบบ',perm:'กำหนดสิทธิ์การใช้งานรายคน',backup:'สำรองฐานข้อมูลไป Google Drive ทุกคืน'};
+var top=document.querySelector('.top'),h1=$('pageTitle'),tw=document.createElement('div'),sub=document.createElement('div'),act=document.createElement('div');
+tw.className='pg-tw';sub.className='pg-sub';act.className='pg-act';h1.parentNode.insertBefore(tw,h1);tw.appendChild(h1);tw.appendChild(sub);
+var who=top.querySelector('.who');who.insertBefore(act,who.firstChild);
+function head(){sub.textContent=DESC[VIEW]||'';var a='<button class="pg-theme" title="สลับโหมดมืด / สว่าง" onclick="pmTheme()">'+svg(dark()?'sun':'moon')+'</button>';if(act.innerHTML!==a)act.innerHTML=a}
+// 6 ตารางยาว: กรอบสูงพอดีจอ หัวตารางติดบน (ไม่เบลอ เพื่อให้เลื่อนลื่น)
+function tables(){document.querySelectorAll('.page .tbl-wrap').forEach(function(w){var n=w.querySelectorAll('tbody tr').length;w.classList.toggle('tall',n>15)})}
+// 7 โหมดมืด
+function dark(){return document.documentElement.classList.contains('pm-dark')}
+window.pmTheme=function(){var d=!dark();document.documentElement.classList.toggle('pm-dark',d);store('pmc_theme',d?'dark':'light');render()};
+if(store('pmc_theme')==='dark')document.documentElement.classList.add('pm-dark');
+// 9 หน้า login
+if(!/[?&]demo=1/.test(location.search)){var dt=document.querySelector('#login details');if(dt)dt.style.display='none'}
+var dn=document.querySelector('#login .demo-note');if(dn){dn.className='demo-note lg-welcome';dn.innerHTML='ยินดีต้อนรับ · เข้าสู่ระบบด้วยบัญชี Google ของบริษัท (@push.co.th หรือ @pushlogix.com) · ระบบตรวจสิทธิ์จากรายชื่อพนักงานใน HR'}
+iconize(document.getElementById('login'));
+var r0=render;render=function(){r0();try{head();iconize(document.getElementById('app'));skel();tables()}catch(e){console.error(e)}};
+var rn=renderNav;renderNav=function(){rn.apply(this,arguments);try{iconize(document.querySelector('.side'))}catch(e){}};
 })();
 
 if(ROLE&&$('app').style.display==='block')render();

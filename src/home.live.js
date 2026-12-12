@@ -10,7 +10,8 @@ function loadFin(){if(!finOk()||Date.now()-fAt<600000)return;var n=++fSeq,who=ME
   .catch(function(e){if(n!==fSeq||ME!==who)return;fErr=(e&&e.message)||'โหลดไม่สำเร็จ';fAt=0;if(VIEW==='home')render()})}
 var lo=logout;logout=function(){F=null;fAt=0;fSeq++;return lo.apply(this,arguments)};
 function cv(k,d){return getComputedStyle(document.documentElement).getPropertyValue(k).trim()||d}
-function C(){return {a:cv('--c1','#7B5CF5'),b:cv('--c2','#2FBF8F'),c:cv('--c3','#F29D38'),grid:'#EDEEF2',ax:'#9F9F9F',ink:'#2B2B3A',mut:'#878787',track:'#ECECF2'}}
+function C(){return {a:cv('--c1','#7B5CF5'),b:cv('--c2','#2FBF8F'),c:cv('--c3','#F29D38'),grid:DK()?'rgba(255,255,255,.08)':'#EDEEF2',ax:DK()?'#9D98BE':'#9F9F9F',ink:DK()?'#EDEBF8':'#2B2B3A',mut:DK()?'#A19DC0':'#878787',track:DK()?'rgba(255,255,255,.1)':'#ECECF2'}}
+function DK(){return document.documentElement.classList.contains('pm-dark')}
 var TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 function n0(v){return Math.round(v).toLocaleString('en-US')}
 function short(v){var a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(a>=1e7?0:1)+'M':a>=1e3?(v/1e3).toFixed(a>=1e4?0:1)+'K':n0(v)}
@@ -42,6 +43,12 @@ function gauge(p,big,sub){var c=C(),cx=170,cy=150,R=118,sw=20,P=Math.max(0,Math.
   return '<svg viewBox="0 0 340 200" class="hl-g"><path d="M'+pt(0)+'A'+R+' '+R+' 0 0 1 '+pt(1)+'" fill="none" stroke="'+c.track+'" stroke-width="'+sw+'" stroke-linecap="round"/>'+(P>0?'<path class="ga" pathLength="1" d="M'+pt(0)+'A'+R+' '+R+' 0 0 1 '+pt(P)+'" fill="none" stroke="'+c.a+'" stroke-width="'+sw+'" stroke-linecap="round"/>':'')+
     '<text x="'+cx+'" y="'+(cy-12)+'" text-anchor="middle" font-family="Prompt" font-size="30" font-weight="600" fill="'+c.ink+'">'+big+'</text><text x="'+cx+'" y="'+(cy+12)+'" text-anchor="middle" '+T+' font-size="12.5" fill="'+c.mut+'">'+esc(sub)+'</text></svg>'}
 function hbars(it,unit){var mx=Math.max.apply(null,it.map(function(x){return x.v}).concat([1]));return '<div class="hl-hb">'+it.map(function(x){return '<div'+(x.go?' class="go" onclick="'+x.go+'"':'')+'><span>'+esc(x.l)+'</span><em><i class="hb" style="width:'+(x.v?Math.max(3,100*x.v/mx):0)+'%;background:'+(x.c||C().a)+'"></i></em><b>'+n0(x.v)+unit+'</b></div>'}).join('')+'</div>'}
+// การ์ดตัวเลข: ไอคอน + บรรทัดแนวโน้ม
+function kpiX(l,v,link,ic,tone,foot){return '<div class="card kpi kx t-'+tone+'"'+(link?' style="cursor:pointer" onclick="go(\''+link+'\')"':'')+'><span class="kx-ic">'+(window.pmIcon?pmIcon(ic):'')+'</span><div class="kx-b"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(foot?'<div class="kx-f">'+foot+'</div>':'')+'</div></div>'}
+function trend(now,prev,good){if(!prev&&!now)return '<span class="tr-0">เท่ากับเดือนก่อน</span>';if(!prev)return '<span class="tr-0">เดือนก่อนไม่มี</span>';
+  var p=Math.round(100*(now-prev)/prev),d=p>0?1:p<0?-1:0,ok=d===0||!good?'0':d===good?'up':'dn';return '<span class="tr-'+ok+'">'+(d>0?'▲ ':d<0?'▼ ':'')+Math.abs(p)+'%</span> จากเดือนก่อน'}
+function greet(){var h=new Date().getHours();return h>=5&&h<12?'สวัสดีตอนเช้า':h>=12&&h<17?'สวัสดีตอนบ่าย':h>=17&&h<21?'สวัสดีตอนเย็น':'สวัสดี'}
+function thDate(){try{return new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'short',year:'numeric'})}catch(e){return todayStr()}}
 function ym(d){return String(d||'').slice(0,7)}
 function addM(y,m,k){var t=new Date(Date.UTC(y,m-1+k,1));return t.toISOString().slice(0,7)}
 function advAge(r,td){var e=r.endDate||String(r.created||'').slice(0,10);if(!e)return 0;var due=new Date(Date.parse(e)+7*864e5);return Math.floor((Date.parse(td)-due)/864e5)}
@@ -53,10 +60,16 @@ VIEWS.home=function(){
   var R=(S.reqs||[]).filter(function(r){return r.live&&(all?true:r.by===n)}),mine=(S.reqs||[]).filter(function(r){return r.by===n});
   var inbox=myInbox(),pend=(S.reqs||[]).filter(function(r){return r.status==='pending'}),myP=mine.filter(function(r){return r.status==='pending'||r.status==='returned'});
   var advL=R.filter(function(r){var s=advClrState(r);return s&&/ค้างเคลียร์/.test(s[1])}),advAmt=advL.reduce(function(a,r){return a+total(r)},0);
-  var h='<h1>สวัสดี คุณ'+esc(u.nick)+'</h1><p class="muted">'+esc(u.pos)+(u.dept?' · '+esc(u.dept):'')+'</p>';
-  h+='<div class="cards">'+kpi('รอคุณอนุมัติ',inbox.length+' เรื่อง','inbox')+
-    (all?kpi('คำขอรออนุมัติทั้งบริษัท',pend.length+' เรื่อง')+kpi('ยอดเงินรออนุมัติ','฿'+money0(pend.reduce(function(a,r){return a+total(r)},0)))+kpi('เงินยืมค้างเคลียร์',advL.length+' ใบ · ฿'+money0(advAmt))
-    :kpi('คำขอของฉันที่ยังไม่จบ',myP.length+' เรื่อง','pc')+kpi('ยอดที่ฉันขอ รออนุมัติ','฿'+money0(myP.reduce(function(a,r){return a+total(r)},0)))+kpi('เงินยืมค้างเคลียร์',advL.length+' ใบ · ฿'+money0(advAmt)))+'</div>';
+  var h='<h1 class="hl-hi">'+greet()+' คุณ'+esc(u.nick)+'</h1><p class="muted">'+esc(u.pos)+(u.dept?' · '+esc(u.dept):'')+' · '+esc(thDate())+'</p>';
+  var cm=td.slice(0,7),pm=addM(y,mo,-1),inM=function(m){return R.filter(function(r){return ym(r.created)===m&&r.status!=='cancelled'})},sumOf=function(a){return a.reduce(function(p,r){return p+total(r)},0)};
+  var oldest=inbox.reduce(function(a,r){var d=Math.floor((Date.parse(td)-Date.parse(String(r.created||'').slice(0,10)))/864e5);return isNaN(d)?a:Math.max(a,d)},0);
+  var fIn=inbox.length?'เรื่องที่รอนานสุด '+oldest+' วัน':'ไม่มีงานรอคุณ';
+  var fCnt='ยื่นเดือนนี้ '+inM(cm).length+' ใบ · '+trend(inM(cm).length,inM(pm).length,0);
+  var fAmt='ยอดเบิกเดือนนี้ '+trend(sumOf(inM(cm)),sumOf(inM(pm)),-1);
+  var lateN=advL.filter(function(r){return advAge(r,td)>0}).length,fAdv=lateN?'<span class="tr-dn">เลยกำหนด '+lateN+' ใบ</span>':'<span class="tr-up">ยังไม่มีใบเลยกำหนด</span>';
+  h+='<div class="cards">'+kpiX('รอคุณอนุมัติ',inbox.length+' เรื่อง','inbox','inbox','v',fIn)+
+    (all?kpiX('คำขอรออนุมัติทั้งบริษัท',pend.length+' เรื่อง','','clip','b',fCnt)+kpiX('ยอดเงินรออนุมัติ','฿'+money0(sumOf(pend)),'','wallet','g',fAmt)+kpiX('เงินยืมค้างเคลียร์',advL.length+' ใบ · ฿'+money0(advAmt),'','alarm','o',fAdv)
+    :kpiX('คำขอของฉันที่ยังไม่จบ',myP.length+' เรื่อง','pc','clip','b',fCnt)+kpiX('ยอดที่ฉันขอ รออนุมัติ','฿'+money0(sumOf(myP)),'','wallet','g',fAmt)+kpiX('เงินยืมค้างเคลียร์',advL.length+' ใบ · ฿'+money0(advAmt),'','alarm','o',fAdv))+'</div>';
   // งานจริงของฉัน
   var ret=mine.filter(function(r){return r.status==='returned'}),late=advL.filter(function(r){return advAge(r,td)>0}),tk=[];
   if(inbox.length)tk.push(['📥','รอคุณอนุมัติ',inbox.length+' เรื่อง','go(\'inbox\')','bad']);
