@@ -1,0 +1,41 @@
+/* Push Media Center · พื้นหลังมีมิติ + กล่องแบบกระจก (glass) · ใช้ทุกหน้าในระบบ (หน้า login มีพื้นของตัวเอง) */
+:root{--glass:rgba(255,255,255,.62);--glass-hi:rgba(255,255,255,.78);--glass-line:rgba(255,255,255,.75);--glass-sh:0 10px 30px rgba(76,52,190,.10),0 2px 6px rgba(76,52,190,.06)}
+@keyframes pm-drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-3%,2%)}}
+/* พื้นหลัง: ไล่สีอ่อน + วงแสงเบลอ (ติดจอ ไม่เลื่อนตาม) */
+body{background:#EEF0FB!important}
+#app::before{content:'';position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+  background:radial-gradient(38% 42% at 12% 18%,rgba(123,92,245,.40),transparent 70%),
+             radial-gradient(34% 40% at 88% 12%,rgba(47,107,255,.32),transparent 70%),
+             radial-gradient(40% 46% at 78% 88%,rgba(240,69,124,.22),transparent 70%),
+             radial-gradient(36% 40% at 24% 92%,rgba(47,191,143,.22),transparent 70%),
+             linear-gradient(160deg,#F4F2FF 0%,#EEF3FF 50%,#F7F1FA 100%);
+  animation:pm-drift 30s ease-in-out infinite}
+#app{position:relative;isolation:isolate}
+.main,.page{background:transparent!important}
+/* แถบบนแบบกระจก */
+.top{background:rgba(255,255,255,.55)!important;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);border-bottom:1px solid rgba(255,255,255,.7)!important;box-shadow:0 4px 20px rgba(76,52,190,.06)}
+.banner{background:rgba(255,246,222,.75)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+/* กล่องแบบกระจก: โปร่งแสง + เบลอพื้นหลัง + ขอบสว่าง + เงานุ่ม + แสงสะท้อนมุมบน */
+.page .card:not([style*="background"]),.page .tbl-wrap:not([style*="background"]){background:linear-gradient(120deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 38%),linear-gradient(145deg,rgba(255,255,255,.74) 0%,rgba(255,255,255,.44) 100%)!important;
+  border:1px solid var(--glass-line)!important;box-shadow:var(--glass-sh),inset 0 1px 0 rgba(255,255,255,.9)!important}
+.page .card,.page .tbl-wrap{backdrop-filter:blur(16px) saturate(165%);-webkit-backdrop-filter:blur(16px) saturate(165%)}
+.page .card[style*="background"]{border:1px solid rgba(255,255,255,.6)!important;box-shadow:var(--glass-sh)!important}
+.page .card.kpi:hover,.page .card.tile:hover,.page .hl:hover{box-shadow:0 22px 44px rgba(76,52,190,.16),inset 0 1px 0 rgba(255,255,255,.95)!important}
+/* กล่องซ้อนในกล่อง: ใสกว่า ไม่เบลอซ้ำ */
+.page .card .card,.page .card .tbl-wrap,.page .tbl-wrap .card{background:rgba(255,255,255,.45)!important;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)!important}
+/* ตาราง */
+.page th{background:rgba(250,249,255,.88)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.page tbody tr:hover{background:rgba(123,92,245,.06)}
+.page td{border-color:rgba(120,110,180,.12)!important}
+/* แท็บ / ปุ่มเลือก / ช่องกรอก */
+.rq-ty,.rq-co{background:rgba(255,255,255,.6)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 18px rgba(76,52,190,.08)}
+.page .field input,.page .field select,.page .field textarea,.page input.in,.page select{background:rgba(255,255,255,.75)!important}
+/* หน้าต่าง popup */
+.modal{background:rgba(30,22,70,.35)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal .box{background:rgba(255,255,255,.94)!important;backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 30px 70px rgba(40,20,120,.28)!important}
+.toast{background:rgba(43,43,58,.82)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+/* แถบซ้าย: ม่วงโปร่งเล็กน้อยให้เห็นแสงด้านหลัง */
+.side{background:linear-gradient(180deg,rgba(123,92,245,.94) 0%,rgba(91,63,214,.96) 100%)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+/* เครื่องที่ไม่รองรับการเบลอ: ใช้พื้นทึบขึ้นแทน */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.page .card:not([style*="background"]),.page .tbl-wrap:not([style*="background"]){background:rgba(255,255,255,.92)!important}.top{background:rgba(255,255,255,.95)!important}}
+@media (prefers-reduced-motion:reduce){#app::before{animation:none}}
