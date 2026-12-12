@@ -422,6 +422,11 @@ html.pm-dark .hl-tk>div:hover{background:rgba(123,92,245,.12)!important}
 html.pm-dark .hl-l,html.pm-dark .hl-dl{color:#C9C5E3!important}
 html.pm-dark .banner,html.pm-dark .banner *{color:#E8D9A0!important}
 html.pm-dark,html.pm-dark[data-theme]{--ty1:rgba(242,190,60,.13);--ty2:rgba(242,190,60,.26);--tg1:rgba(47,191,143,.13);--tg2:rgba(47,191,143,.26);--tr1:rgba(230,80,80,.13);--tr2:rgba(230,80,80,.26);--tred:#F58F8F}
+
+/* เมนูลอย (dropdown) ในกล่องกระจก: กล่องที่มีเมนูเปิดอยู่ต้องลอยเหนือกล่องถัดไป · เมนูพื้นทึบอ่านง่าย */
+.page .card:has(.card[style*="position:absolute"]),.page .card:has(.card[style*="position: absolute"]){position:relative;z-index:60;overflow:visible!important}
+.page .card .card[style*="position:absolute"],.page .card .card[style*="position: absolute"]{background:var(--card,#fff)!important;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 14px 36px rgba(30,20,90,.22)!important;border:1px solid var(--line,#e6e3f3)!important}
+html.pm-dark .page .card .card[style*="position:absolute"],html.pm-dark .page .card .card[style*="position: absolute"]{background:#1E1B38!important}
 </style>
 </head>
 <body>
