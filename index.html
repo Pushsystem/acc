@@ -2166,6 +2166,7 @@ function commCalcAll(year){var C=commData(),CL=commClaw(year),AD=C.adj.filter(fu
 function commOwe(n){n=Math.round(n*100)/100;return n>0.004?'<span style="color:var(--bad);font-weight:600">'+money(n)+'</span>':n<-0.004?'<span title="จ่ายเกิน">'+money(n)+'</span>':'0.00'}
 function commTier(t){return '<span class="pill '+(t==='<6M'?'':t==='12M+'?'p-ok':'p-info')+'" style="'+(t==='<6M'?'background:var(--head);color:var(--muted)':'')+'">'+t+'</span>'}
 function commBar(cum,R){var mx=R.t2*1.15,w=function(v){return Math.min(100,v/mx*100).toFixed(1)+'%'};return '<div style="position:relative;height:8px;background:var(--line);border-radius:4px;min-width:110px"><i style="position:absolute;left:0;top:0;bottom:0;width:'+w(cum)+';background:'+(cum>=R.t2?'var(--ok)':cum>=R.th?'var(--blue)':'#94a3b8')+';border-radius:4px"></i><b style="position:absolute;left:'+w(R.th)+';top:-2px;bottom:-2px;width:2px;background:var(--ink)" title="6M"></b><b style="position:absolute;left:'+w(R.t2)+';top:-2px;bottom:-2px;width:2px;background:var(--ink)" title="12M"></b></div>'}
+function commYears(){return [2025,2026]}
 function commYear(){return S.commY||2026}
 function commPendingCount(){return can('comm_approve')?commData().req.filter(function(q){return q.status==='pending'}).length:0}
 function commM(n){return (n/1e6).toFixed(n%1e6?2:0)+'M'}
@@ -2177,7 +2178,7 @@ VIEWS.comm=function(){incAutoSide();var C=commData(),self=!can('comm_view'),year
   var t=SUB.t&&tabs.some(function(x){return x[0]===SUB.t})?SUB.t:tabs[0][0];
   var h='<style>.cm-t td,.cm-t th{padding:5px 7px;font-size:12px;white-space:nowrap}.cm-t tr.tot td{background:var(--head);font-weight:700}.cm-t tr.gs td{border-top:2px solid var(--line)}.cm-t .lk{color:var(--blue);cursor:pointer;text-decoration:underline dotted}.cm-t td.pos{color:var(--ok);font-weight:700}.cm-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}.cm-kp .card{margin:0;padding:10px 12px}.cm-kp b{font-size:18px;display:block;margin-top:2px}</style>';
   h+='<div class="tabs">'+tabs.map(function(x){return '<button class="tab'+(t===x[0]?' on':'')+'" onclick="SUB={t:\''+x[0]+'\',p:SUB.p};render()">'+x[1]+'</button>'}).join('')+'</div>';
-  if(t!=='cen'&&t!=='pay'&&t!=='set')h+='<div class="row" style="gap:6px;margin:-6px 0 8px"><span class="small muted">ปี:</span>'+[2025,2026].map(function(y){return '<button class="btn sm'+(y===year?' pri':'')+'" onclick="S.commY='+y+';save();render()">'+y+' (พ.ศ. '+(y+543)+')</button>'}).join('')+'<span class="small muted" style="margin-left:8px">'+(year===2025?'ข้อมูลปี 2025 นำเข้าจากชีตเดิม':'ใบเสร็จจาก PEAK ผ่าน pushmedia-acc · พนักงานขายจาก tag “พนักงานขาย” บนใบเสร็จ')+' · ยอด Ex VAT ตามเดือนของใบเสร็จ</span></div>';
+  if(t!=='cen'&&t!=='pay'&&t!=='set')h+='<div class="row" style="gap:6px;margin:-6px 0 8px"><span class="small muted">ปี:</span>'+commYears().map(function(y){return '<button class="btn sm'+(y===year?' pri':'')+'" onclick="S.commY='+y+';save();render()">'+y+' (พ.ศ. '+(y+543)+')</button>'}).join('')+'<span class="small muted" style="margin-left:8px">'+(year===2025?'ข้อมูลปี 2025 นำเข้าจากชีตเดิม':'ใบเสร็จจาก PEAK ผ่าน pushmedia-acc · พนักงานขายจาก tag “พนักงานขาย” บนใบเสร็จ')+' · ยอด Ex VAT ตามเดือนของใบเสร็จ</span></div>';
   if(t==='me')return h+commSelf(year);
   if(t==='ov')return h+commOverview(year,unL);
   if(t==='per')return h+commPerson(year);
@@ -4656,6 +4657,50 @@ reqLiveSend=function(k,ed,d,btn){if(busy)return;busy=true;btn.disabled=true;btn.
 /* ---- พิมพ์ / บันทึกเอกสารเป็น PDF ---- */
 docPrint=function(btn){var el=btn.closest('#modalBox').querySelector('.rq-doc');if(!el)return;var w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาต');return}
   w.document.write('<!doctype html><meta charset="utf-8"><title>เอกสาร</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&family=Sarabun:wght@400;700&display=swap"><style>@page{size:A4;margin:14mm}body{font-family:Sarabun,sans-serif;margin:0}table{border-collapse:collapse}</style>'+el.outerHTML);w.document.close();w.onload=function(){w.focus();w.print()};setTimeout(function(){try{w.focus();w.print()}catch(e){}},900)};
+})();
+
+/* Push Media Center · ค่าคอมมิชชั่น ข้อมูลจริง (Worker /app/comm/boot) · ใช้เมื่อล็อกอินจริงเท่านั้น
+ * ข้อมูลดึงจากเว็บคอมมิชชั่นเดิมทุก 10 นาที + ใบเสร็จ PEAK หลังเดือนที่ปิดในชีตเดิม · ดูอย่างเดียว (บันทึกจ่าย/แก้ไขในเว็บเดิม) */
+(function(){
+var B=null,msg='',seq=0,busy=false,at=0;
+var o={pn:pname,data:commData,lines:commLines,claw:commClaw,me:commMe,years:commYears,year:commYear,sales:COMM_SALES,start:start,logout:logout,view:VIEWS.comm};
+function on(){return !!ME}
+function ro(){toast('ค่าคอมดึงจากเว็บคอมมิชชั่นเดิม · บันทึกจ่าย / แก้ไข ให้ทำในเว็บเดิม (อัปเดตที่นี่ภายใน 10 นาที)')}
+var EMPTY={v:'live',split:{},adj:[],hrSent:{},pmap:{},assign:{},excl:{},central:{},rules:{},pay:{},req:[],rq:0,notify:{cross:false,toSale:false,toFin:false,unassigned:false,day:1,time:'08:30'},approve:false};
+function build(j){
+  var pay={},rules={},byY={};
+  (j.pay||[]).forEach(function(p){pay[p.salesCode+'|'+p.year+'|'+p.month]={amount:p.amount,paidMonth:p.paidMonth||'',note:p.note||'',by:'',approvedBy:'',at:''}});
+  (j.years||[]).forEach(function(y){rules[y]=Object.assign({},j.rules)});
+  (j.lines||[]).forEach(function(l,i){(byY[l.year]=byY[l.year]||[]).push({key:l.key||('L'+l.year+'-'+i),code:l.code,date:l.date,month:l.month,inv:l.inv||'',pno:l.pno||'',cust:l.cust||l.custCode||'',custCode:l.custCode||'',central:!!l.central,amount:l.amount,tag:l.sales,sales:l.sales,src:l.tagSrc==='legacy'?'legacy':'peak',excluded:!!l.excluded,desc:l.desc||'',link:l.link||''})});
+  Object.keys(byY).forEach(function(y){byY[y].sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.code<b.code?-1:1})});
+  B={j:j,byY:byY,C:Object.assign({},EMPTY,{rules:rules,pay:pay})};
+  COMM_SALES=j.sales.slice();
+  try{Object.keys(pay).forEach(function(k){var a=k.split('|');pay[k].st=commStmtData(a[0],+a[1],+a[2])})}catch(e){}
+}
+function pull(done){if(busy)return;busy=true;var n=++seq,who=ME;
+  apiCall('/app/comm/boot').then(function(j){if(n!==seq||ME!==who)return;busy=false;msg='';at=Date.now();build(j);if(VIEW==='comm'||done)render()})
+  .catch(function(e){if(n!==seq||ME!==who)return;busy=false;B=null;msg=e.status===403?'none':(e.status?e.message:'เชื่อมต่อระบบไม่ได้');if(VIEW==='comm')render()})}
+window.commReload=function(){B=null;msg='';pull(true)};
+pname=function(no){var v=o.pn(no);if(v||!on()||!B||!no)return v;var p=B.j.pname||{};return p[no]||p[String(no).split('-')[0]]||''};
+commData=function(){return on()?(B?B.C:EMPTY):o.data()};
+commLines=function(y){return on()?(B?(B.byY[y]||[]).slice():[]):o.lines(y)};
+commClaw=function(y){return on()?[]:o.claw(y)};
+commMe=function(){return on()?(B?B.j.me||'':''):o.me()};
+commYears=function(){return on()&&B?B.j.years.slice():o.years()};
+commYear=function(){if(!on()||!B)return o.year();var ys=B.j.years;return ys.indexOf(S.commY)>=0?S.commY:ys[ys.length-1]};
+// เขียนข้อมูล → ทำในเว็บเดิม
+['commPayModal','commPaySubmit','commPayDel','commDecide','commReqAll','commAssign','commExcl','commSetCentral','commRuleSave','commRuleAdd','commNotifySave','commSplitEdit','commSplitSave','commSplitDel','commPayrollSent'].forEach(function(f){
+  var x=window[f];if(typeof x!=='function')return;window[f]=function(){if(on()){ro();return}return x.apply(this,arguments)}});
+function th(iso){if(!iso)return '';var d=new Date(new Date(iso).getTime()+7*36e5);return isNaN(d)?'':d.toISOString().slice(0,16).replace('T',' ')}
+VIEWS.comm=function(){if(!on())return o.view();
+  if(!B){if(!busy&&!msg)pull();return '<div class="card empty" style="padding:30px">'+(msg==='none'?'ไม่มีสิทธิ์ดูค่าคอมมิชชั่น':msg?'⚠️ '+esc(msg)+'<br><button class="btn sm" style="margin-top:10px" onclick="commReload()">ลองใหม่</button>':'กำลังโหลดข้อมูลค่าคอม…')+'</div>'}
+  if(Date.now()-at>5*60000)pull();
+  var j=B.j,cy=j.cutoff?MONTHS[+j.cutoff.slice(4)-1]+' '+(+j.cutoff.slice(0,4)+543):'';
+  return '<div class="card section" style="background:var(--warn-soft);border:0;padding:10px 14px">📜 <b>ข้อมูลจริงจากเว็บคอมมิชชั่นเดิม</b> · ดูอย่างเดียว · บันทึกจ่าย / ตั้งค่า Central / ติ๊กไม่คิดค่าคอม ให้ทำในเว็บเดิม'+
+    '<div class="small muted">ยอดถึง '+esc(cy)+' จากชีตเดิม · หลังจากนั้นคิดจากใบเสร็จ PEAK'+(j.lastReceipt?' (ล่าสุด '+esc(j.lastReceipt)+')':'')+(j.syncedAt?' · ดึงข้อมูลล่าสุด '+esc(th(j.syncedAt)):'')+' · <a href="#" onclick="commReload();return false">โหลดใหม่</a></div></div>'+o.view()};
+var r0=render;render=function(){r0();if(on()&&VIEW==='comm'&&B){var b=document.querySelector('.banner');if(b){b.textContent='✅ ข้อมูลจริง · ค่าคอมจากเว็บคอมมิชชั่นเดิม + ใบเสร็จ PEAK (ดูอย่างเดียว)';b.style.background='var(--ok-soft)';b.style.color='var(--ok)'}}};
+start=function(){o.start();if(on())pull()};
+logout=function(){seq++;B=null;msg='';busy=false;COMM_SALES=o.sales;o.logout()};
 })();
 
 /* Push Media Center · เมนู "Odoo → PEAK" (Worker /app/odoo/*) · ใช้เมื่อล็อกอินจริงเท่านั้น */
