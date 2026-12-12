@@ -10,17 +10,20 @@ function grpOf(v){for(var g of NAV)for(var i of g.items)if(i[0]===v)return g;ret
 function pend(k){return myInbox().filter(function(r){return r.kind===k}).length}
 function B(n){return n?' <span class="bdg">'+n+'</span>':''}
 function target(g){var its=grpItems(g);if(g.k==='req'&&isEmp())its=its.filter(function(i){return RQ[myCo()].indexOf(i[0])>=0});var l=LAST[g.k];return (its.some(function(i){return i[0]===l})?l:its[0][0])}
-window.fbGo=function(k){var g=NAV.find(function(x){return x.k===k});if(g)go(target(g))};
+// กดเมนูหลักที่เปิดอยู่ซ้ำ = หุบ/กางเมนูย่อย · กดเมนูอื่น = ไปหน้านั้นและกางเมนูย่อย
+var FOLD={};
+function subOf(g){var a=grpItems(g).find(function(i){return i[0]===VIEW});return a&&NAV_SUB[a[0]]}
+window.fbGo=function(k){var g=NAV.find(function(x){return x.k===k});if(!g)return;if(subOf(g)){FOLD[k]=!FOLD[k];render();return}delete FOLD[k];go(target(g))};
 renderNav=function(){
   var inbox=myInbox().length+commPendingCount(),h='';
   NAV.forEach(function(g){
     var its=grpItems(g);if(!its.length)return;
     if(!g.k){its.forEach(function(i){var c=i[0]==='inbox'&&inbox?'<span class="cnt">'+inbox+'</span>':'';h+='<button class="nav'+(VIEW===i[0]?' on':'')+'" onclick="go(\''+i[0]+'\')"><span>'+i[1]+'</span>'+esc(i[2])+c+'</button>'});return}
-    var act=its.find(function(i){return i[0]===VIEW}),gl=G[g.k]||['📁',g.g];
+    var act=its.find(function(i){return i[0]===VIEW}),gl=G[g.k]||['📁',g.g],sf=act&&NAV_SUB[act[0]];
     if(its.length===1)gl=[its[0][1],its[0][2]];
     var c='';if(g.k==='req'){var n=0;its.forEach(function(i){if(!isEmp()||RQ[myCo()].indexOf(i[0])>=0)n+=pend(i[0])});if(n)c='<span class="cnt">'+n+'</span>'}
-    h+='<button class="nav'+(act?' on':'')+'" onclick="fbGo(\''+g.k+'\')"><span>'+gl[0]+'</span>'+esc(gl[1])+c+'</button>';
-    var sf=act&&NAV_SUB[act[0]];if(sf)h+=window[sf]();
+    h+='<button class="nav'+(act?' on':'')+'" onclick="fbGo(\''+g.k+'\')"><span>'+gl[0]+'</span>'+esc(gl[1])+c+(sf?'<span class="nav-fold">'+(FOLD[g.k]?'▸':'▾')+'</span>':'')+'</button>';
+    if(sf&&!FOLD[g.k])h+=window[sf]();
   });
   $('navList').innerHTML=h;
 };

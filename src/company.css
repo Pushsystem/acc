@@ -27,3 +27,7 @@
   body:not(.pin) .side:not(:hover) .sb-co-t,body:not(.pin) .side:not(:hover) .sb-co-ar,body:not(.pin) .side:not(:hover) .sb-co-m{display:none}
   body:not(.pin) .side:not(:hover) .sb-co .cnt{position:absolute;right:2px;top:14px;min-width:8px;height:8px;padding:0;font-size:0;border:2px solid #6A4BEF}
 }
+
+/* ลูกศรหุบ/กางเมนูย่อยบนเมนูหลัก */
+.side .nav .nav-fold{margin-left:auto;font-size:11px;opacity:.7;padding-left:6px}
+@media (min-width:861px){body:not(.pin) .side:not(:hover) .nav .nav-fold{display:none}}
