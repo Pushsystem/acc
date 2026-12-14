@@ -37,7 +37,7 @@ setInterval(function(){if(ME&&VIEW==='odoo'&&document.visibilityState==='visible
 document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-od]');if(!el||!ME)return;var a=el.dataset.od,k=el.dataset.k,v=el.dataset.v;
   if(a==='tab'){tab=v;render()}else if(a==='reload'){D=null;render();load()}
   else if(a==='ack')post('ack',{kind:k,key:v},'รับทราบแล้ว');
-  else if(a==='retry')confirmBox('ส่ง '+v+' ใหม่ในรอบถัดไป?'+(k==='contact'?' (ถ้าถูกกันไว้เพราะชื่อไม่ตรง ระบบจะแก้ข้อมูลใน PEAK ให้ตรงกับ Odoo)':''),function(){post('retry',{kind:k,key:v},'จะส่งใหม่ในรอบถัดไป (ไม่เกิน 5 นาที)')});
+  else if(a==='retry')confirmBox('ส่ง '+v+' ใหม่ตอนนี้?'+(k==='contact'?' (ถ้าถูกกันไว้เพราะชื่อไม่ตรง ระบบจะแก้ข้อมูลใน PEAK ให้ตรงกับ Odoo)':''),function(){post('retry',{kind:k,key:v},'เริ่มส่งใหม่แล้ว ผลจะขึ้นภายใน 1–2 นาที (กดโหลดใหม่เพื่อดูผล)')});
   else if(a==='enable'){var on=!D.enabled;confirmBox(on?'เปิดการส่ง Odoo → PEAK อัตโนมัติ?':'พักการส่ง Odoo → PEAK? (รายการใหม่จะรอจนกว่าจะเปิดอีกครั้ง)',function(){post('enable',{on:on},on?'เปิดแล้ว':'พักแล้ว')})}
   else if(a==='run')post('run',{},'เริ่มรอบส่งแล้ว ผลจะขึ้นภายใน 1–2 นาที')});
 var r0=render;render=function(){r0();if(ME&&VIEW==='odoo'){var bn=document.querySelector('.banner');bn.textContent=D&&D.target==='prod'?'✅ ข้อมูลจริง':'🧪 Odoo ทดสอบ → PEAK ทดสอบ';bn.style.background=D&&D.target==='prod'?'var(--ok-soft)':'';bn.style.color=D&&D.target==='prod'?'var(--ok)':''}};
