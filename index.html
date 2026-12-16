@@ -707,7 +707,7 @@ var NAV = [
   {k:'gen',g:'🗓️ งานทั่วไป',items:[['room','🗓️','จองห้องประชุม']]},
   {k:'rep',g:'📊 รายงานการเงิน',items:[['income','📈','รายรับ-รายจ่าย','p:inc_view'],['comm','🏆','คอมมิชชั่น','p:comm_view'],['finrep','📑','Report การเงิน','p:finrep_view']]},
   {k:'prj',g:'🚢 ติดตามโครงการ',items:[['tracklist','🗂️','Project Tracklist','p:tl_view'],['track','🚢','Project Tracking','p:trk_view']]},
-  {k:'data',g:'🗄️ ข้อมูลกลาง',items:[['peak','🔗','ข้อมูล PEAK','p:peak_view'],['odoo','🔄','Odoo → PEAK','p:odoo_view'],['people','👥','ข้อมูลพนักงาน']]},
+  {k:'data',g:'🗄️ ข้อมูลกลาง',items:[['peak','🔗','ข้อมูล PEAK','p:peak_view'],['webhook','🔔','Webhook PEAK','p:peak_view'],['odoo','🔄','Odoo → PEAK','p:odoo_view'],['people','👥','ข้อมูลพนักงาน']]},
   {k:'sys',g:'⚙️ ตั้งค่าระบบ',items:[['notif','🔔','ศูนย์แจ้งเตือน','p:notif_view'],['audit','🧾','Log การแก้ไข','p:log_view'],['perm','🔑','สิทธิ์การใช้งาน','p:perm_admin'],['backup','💾','สำรองข้อมูล','p:perm_admin']]}
 ];
 var NAV_SUB={track:'trkSideNav',tracklist:'tlSideNav',peak:'pkSideNav',people:'hrSideNav'},NAVC=store('pmc_navc')||{},NAVX={};
@@ -4379,7 +4379,7 @@ var PH={invoices:'ใบแจ้งหนี้',billingnotes:'ใบวาง�
 var ISS={only_sheet:'มีในชีต แต่ไม่มีใน Cloudflare',only_d1:'มีใน Cloudflare แต่ไม่มีในชีต',rows:'จำนวนรายการไม่ตรง',amount:'ยอดเงินไม่ตรง',payment:'การชำระเงินไม่ตรง',links:'เอกสารอ้างอิงไม่ตรง'};
 var DQ={invproj:['Invoice ไม่ระบุโปรเจกต์','ใส่กลุ่มจัดประเภท "โปรเจกต์" ในใบแจ้งหนี้ที่ PEAK'],poproj:['ใบสั่งซื้อไม่ระบุโปรเจกต์','ใส่กลุ่มจัดประเภท "โปรเจกต์" ในใบสั่งซื้อที่ PEAK · ใบที่ไม่เกี่ยวกับโปรเจกต์ข้ามได้'],nocontact:['ไม่พบผู้ติดต่อในข้อมูลหลัก','ผู้ติดต่ออาจถูกลบใน PEAK หรือยังไม่ถูกดึงมา'],recon:['ไม่ตรงกับชีตสำรอง','ผลเทียบอัตโนมัติรอบล่าสุด (ก่อนเช้าทุกวัน) · บางใบอาจตรงแล้วหลังจากนั้น']};
 var F={t:'',q:'',from:'',to:'',st:'',pg:0},M={k:'contact',q:'',pg:0},L={err:false,pg:0},seq=0;
-function reset(){F={t:'',q:'',from:new Date().getFullYear()+'-01',to:'',st:'',pg:0};M={k:'contact',q:'',pg:0};L={err:false,pg:0}}
+function reset(){F={t:'',q:'',from:new Date().getFullYear()+'-01',to:'',st:'',pg:0};M={k:'contact',q:'',pg:0};L={err:false,pg:0};VP=0}
 reset();
 function live(){return !!ME}
 function types(){return Object.keys(T).filter(function(t){return can(T[t][1])})}
@@ -4446,9 +4446,13 @@ function masterBar(){return '<div class="card section" style="padding:10px 12px"
 function masterPage(j){var pages=Math.max(1,Math.ceil(j.total/50)),ty=M.k!=='product';return '<div class="small" style="margin:0 0 8px">พบ <b>'+n0(j.total)+'</b> รายการ</div>'+tbl(['รหัส','ชื่อ'].concat(ty?[M.k==='class'?'กลุ่ม':'ประเภท']:[]),j.rows.map(function(r){return '<tr><td><code>'+esc(r.code||'-')+'</code></td><td style="white-space:normal">'+esc(r.name||'-')+'</td>'+(ty?'<td>'+esc(M.k==='class'?r.type:CT[r.type]||'-')+'</td>':'')+'</tr>'}))+(j.total>50?pager(j.pg,j.pg+1<pages,pages,'mpg'):'')}
 function logPage(j){return '<div class="card section" style="padding:10px 12px"><label class="small"><input type="checkbox" data-plf="err"'+(L.err?' checked':'')+'> เฉพาะรอบที่มีปัญหา</label></div>'+tbl(['เวลา','โดย','#ใช้เวลา (วินาที)','#ตรวจ','#เพิ่ม','#แก้ไข','#ลบ','#ผิดพลาด','ผล'],j.rows.map(function(r){var num=function(v){return '<td class="num">'+(v==null?'-':n0(v))+'</td>'};return '<tr><td>'+dt(r.at)+'</td><td>'+(r.source==='cron'?'อัตโนมัติ':esc(r.source||'-'))+'</td><td class="num">'+(r.ms==null?'-':(r.ms/1000).toFixed(1))+'</td>'+num(r.processed)+num(r.inserted)+num(r.updated)+num(r.deleted)+num(r.errors)+'<td><span class="pill '+({OK:'p-ok',PARTIAL:'p-wait'}[r.status]||'p-bad')+'">'+({OK:'สำเร็จ',PARTIAL:'สำเร็จบางส่วน',ERROR:'ผิดพลาด'}[r.status]||esc(r.status))+'</span></td></tr>'}))+pager(j.pg,j.more,0,'lpg')}
 
+/* 6. ใบที่ยกเลิก (ระบบเอาออกเมื่อ PEAK ยืนยันว่ายกเลิก) */
+var VP=0;
+function voidPage(j){var pages=Math.max(1,Math.ceil(j.total/50));return '<div class="small" style="margin:0 0 8px">พบ <b>'+n0(j.total)+'</b> ใบ · <span class="muted">ยกเลิกหรือกลับเป็นร่างใน PEAK แล้ว ไม่นับในรายงาน</span></div>'+tbl(['ประเภท','เลขที่','วันที่','ลูกค้า / ผู้ขาย','#รวม','เอาออกเมื่อ'],j.rows.map(function(d){return '<tr><td>'+(T[d.t]?T[d.t][0]:esc(d.t))+'</td><td><b>'+esc(d.code)+'</b></td><td>'+trkD(d.date)+'</td><td class="small" title="'+esc(d.party||'')+'">'+esc(cut(d.party||'-',40))+'</td><td class="num">'+mon(d.tot)+'</td><td class="small">'+dt(d.at)+'</td></tr>'}))+(pages>1?pager(j.pg,j.pg+1<pages,pages,'vpg'):'')+'<div class="small muted" style="margin-top:8px">ระบบตรวจทุก 10 นาที: 14 วันล่าสุดทุกครั้ง และย้อนหลังวนทีละเดือน · เอาออกเฉพาะใบที่ PEAK ยืนยัน</div>'}
+
 /* ---- ต่อเข้ากับแอป ---- */
 var oldView=VIEWS.peak,oldTabs=pkTabsOk,oldStamp=pkStamp;
-pkTabsOk=function(){return live()?[['ภาพรวม',[['sync','📊 สถานะการซิงก์'],['docs','🔎 ค้นหาเอกสาร'],['dq','⚠ คุณภาพข้อมูล']]],['ข้อมูลอ้างอิง',[['master','📒 ข้อมูลหลัก']]],['ดูแลระบบ',[['log','📜 ประวัติการซิงก์']]]]:oldTabs()};
+pkTabsOk=function(){return live()?[['ภาพรวม',[['sync','📊 สถานะการซิงก์'],['docs','🔎 ค้นหาเอกสาร'],['dq','⚠ คุณภาพข้อมูล'],['void','🚫 ใบที่ยกเลิก']]],['ข้อมูลอ้างอิง',[['master','📒 ข้อมูลหลัก']]],['ดูแลระบบ',[['log','📜 ประวัติการซิงก์']]]]:oldTabs()};
 pkStamp=function(v){return live()?'':oldStamp(v)};   // ป้ายเวลาตัวอย่างบนหน้าอื่น ไม่แสดงเมื่อล็อกอินจริง
 var CSS='<style>.pk-t td,.pk-t th{padding:7px 9px;font-size:12.5px;white-space:nowrap;vertical-align:middle}.pk-t a,.pl-a{cursor:pointer;color:var(--accent-ink);font-weight:600}.pk-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px;margin-bottom:16px}.pk-kp .card{margin:0;padding:12px 14px}.pk-kp b{display:block;font-size:18px;margin-top:2px}.pk-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:12px}.pk-g2>div{min-width:0}.pk-g2 table{min-width:0!important}.pk-chip{padding:5px 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer;background:#fff;font-size:12.5px}.pk-chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}.pk-void td{color:var(--muted);text-decoration:line-through}.pl-nav{display:none;gap:6px;flex-wrap:wrap;margin-bottom:12px}@media(max-width:860px){.pl-nav{display:flex}}body.side-closed .pl-nav{display:flex}</style>';
 VIEWS.peak=function(){
@@ -4457,8 +4461,8 @@ VIEWS.peak=function(){
   var t=pkCur();
   return CSS+'<div class="pl-nav">'+pkTabsOk().map(function(g){return g[1].map(function(x){return '<span class="pk-chip'+(t===x[0]?' on':'')+'" data-pl="go" data-v="'+x[0]+'">'+x[1]+'</span>'}).join('')}).join('')+'</div>'+(t==='docs'?docBar():t==='master'?masterBar():'')+'<div id="pkLive"><div class="card empty">กำลังโหลดข้อมูล…</div></div>'};
 VIEWS.peak.after=function(){if(!live()||!can('pk_all'))return;var t=pkCur();
-  if(t==='sync')load('status',sync);else if(t==='docs')load('docs?'+docQ({pg:F.pg}),docs);else if(t==='dq')loadDq();else if(t==='master')load('master?'+qs({k:M.k,q:M.q,pg:M.pg}),masterPage);else load('log?'+qs({pg:L.pg,err:L.err?1:''}),logPage)};
-var ACT={go:function(v){pkGo(v)},type:function(v){reset();F.t=v;F.from='';pkGo('docs')},dq:function(v){pkGo('dq',{k:v})},t:function(v){F.t=v;F.pg=0;render()},pg:function(v){F.pg=+v;render();scrollTo(0,0)},mk:function(v){M={k:v,q:'',pg:0};render()},mpg:function(v){M.pg=+v;render();scrollTo(0,0)},lpg:function(v){L.pg=+v;render();scrollTo(0,0)},doc:openDoc,csv:function(v,el){csv(el)},reload:function(){render()}};
+  if(t==='sync')load('status',sync);else if(t==='docs')load('docs?'+docQ({pg:F.pg}),docs);else if(t==='dq')loadDq();else if(t==='master')load('master?'+qs({k:M.k,q:M.q,pg:M.pg}),masterPage);else if(t==='void')load('void?pg='+VP,voidPage);else load('log?'+qs({pg:L.pg,err:L.err?1:''}),logPage)};
+var ACT={go:function(v){pkGo(v)},type:function(v){reset();F.t=v;F.from='';pkGo('docs')},dq:function(v){pkGo('dq',{k:v})},t:function(v){F.t=v;F.pg=0;render()},pg:function(v){F.pg=+v;render();scrollTo(0,0)},mk:function(v){M={k:v,q:'',pg:0};render()},mpg:function(v){M.pg=+v;render();scrollTo(0,0)},vpg:function(v){VP=+v;render();scrollTo(0,0)},lpg:function(v){L.pg=+v;render();scrollTo(0,0)},doc:openDoc,csv:function(v,el){csv(el)},reload:function(){render()}};
 document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-pl]');if(!el||!live()||el.disabled)return;var f=ACT[el.dataset.pl];if(f)f(el.dataset.v,el)});
 document.addEventListener('change',function(e){var k=e.target.dataset&&e.target.dataset.plf;if(!k||!live())return;if(k==='err'){L={err:e.target.checked,pg:0}}else{F[k]=e.target.value;F.pg=0}render()});
 document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!live())return;if(e.target.id==='plQ'){F.q=e.target.value.trim();F.pg=0;render()}else if(e.target.id==='plM'){M.q=e.target.value.trim();M.pg=0;render()}});
@@ -4790,6 +4794,47 @@ var r0=render;render=function(){r0();if(ME&&VIEW==='odoo'){var bn=document.query
 var lo=logout;logout=function(){seq++;D=null;msg='';tab='alert';busy=false;lo()};
 })();
 
+/* Push Media Center · เมนู "Webhook PEAK" (Worker /app/peak/webhook) · ใช้เมื่อล็อกอินจริงเท่านั้น */
+(function(){
+var D=null,seq=0,msg='',f='',pg=0,at=0;
+var TY={ApiInvoice:'ใบแจ้งหนี้',ApiReceipt:'ใบเสร็จรับเงิน',ApiExpense:'ค่าใช้จ่าย',ApiPurchaseOrder:'ใบสั่งซื้อ',ApiBillingNote:'ใบวางบิล',ApiCreditNote:'ใบลดหนี้',ApiBillingNoteExpense:'ใบรวมจ่าย',ApiCreditNoteExpense:'ใบรับลดหนี้',ApiDepositExpense:'มัดจำจ่าย',ApiContact:'ผู้ติดต่อ',ApiProduct:'สินค้า',ApiQuotation:'ใบเสนอราคา'};
+var EV={Create:'สร้าง',Edit:'แก้ไข',PaidPayment:'บันทึกจ่าย/รับเงิน',Void:'ยกเลิก',Approve:'อนุมัติ',Delete:'ลบ'};
+var ST={ok:['สำเร็จ','p-ok'],sent:['ส่งแล้ว','p-ok'],skip:['ไม่ต้องบันทึก','p-info'],off:['ปิดอยู่','p-info'],pending:['รอทำ','p-wait'],failed:['ไม่สำเร็จ รอลองใหม่','p-bad'],giveup:['ไม่สำเร็จ','p-bad']};
+function th(s){if(!s)return '-';var d=new Date(s);return isNaN(d)?'-':d.toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function n0(v){return Number(v||0).toLocaleString('en-US')}
+function pill(s,note){var x=ST[s]||[s||'-','p-info'];return '<span class="pill '+x[1]+'" style="font-size:11px">'+esc(x[0])+'</span>'+(note?'<div class="small muted" style="white-space:normal;max-width:320px">'+esc(note)+'</div>':'')}
+function show(){if(VIEW==='webhook'&&!$('modal').classList.contains('show'))render()}
+function load(){var n=++seq,who=ME;at=Date.now();apiCall('/app/peak/webhook?pg='+pg+(f?'&f='+f:'')).then(function(j){if(n!==seq||ME!==who)return;D=j;msg='';show()})
+  .catch(function(e){if(n!==seq||ME!==who)return;if(e.status===401){logout();return}msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';D=null;show()})}
+function card(l,v,s,c){return '<div class="card" style="margin:0;padding:12px 14px"><span class="small muted">'+l+'</span><div style="font-weight:600;margin-top:4px'+(c?';color:'+c:'')+'">'+v+'</div>'+(s?'<div class="small muted">'+s+'</div>':'')+'</div>'}
+VIEWS.webhook=function(){
+  if(!ME)return '<div class="card empty">เมนูนี้ใช้ได้เมื่อล็อกอินด้วยบัญชีบริษัท</div>';
+  if(!can('peak_view')||!can('pk_all'))return '<div class="card empty">หน้านี้เปิดให้ผู้ที่มีสิทธิ์ดูข้อมูล PEAK ทั้งหมดเท่านั้น</div>';
+  if(!D)return '<div class="card empty">'+(msg?esc(msg)+'<br><br><button class="btn sm" data-wh="reload">ลองใหม่</button>':'กำลังโหลดข้อมูล…')+'</div>';
+  var s=D.sum||{},h='';
+  if(!D.ready)h+='<div class="card section" style="border-left:4px solid var(--bad)!important;padding:8px 12px">🔴 <b>ยังไม่ได้ตั้งรหัส webhook ใน Cloudflare</b></div>';
+  else if(!s.n)h+='<div class="card section" style="background:var(--warn-soft);padding:8px 12px">ยังไม่เคยได้รับ webhook จาก PEAK</div>';
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px">'+
+    card('ได้รับล่าสุด',th(s.last),s.first?'เริ่มรับ '+th(s.first):'')+card('วันนี้',n0(s.today)+' รายการ','7 วันล่าสุด '+n0(s.week)+' รายการ')+
+    card('ไม่สำเร็จ',n0(s.bad)+' รายการ',s.pending?'กำลังทำ '+n0(s.pending):'',s.bad?'var(--bad)':'var(--ok)')+
+    card('ส่งต่อให้ชีต PEAK-API',D.forward?'เปิด':'ปิด','',D.forward?'var(--ok)':'var(--bad)')+
+    card('ถูกปฏิเสธ (รหัสไม่ถูกต้อง)',n0(D.rejected.n)+' ครั้ง',D.rejected.last?'ล่าสุด '+th(D.rejected.last):'')+'</div>';
+  if(D.types.length)h+='<p class="small muted" style="margin:0 0 10px">7 วันล่าสุด: '+D.types.map(function(t){return esc(TY[t.type]||t.type||'ไม่ระบุ')+' <b>'+n0(t.n)+'</b>'}).join(' · ')+'</p>';
+  h+='<div class="row" style="gap:8px;margin-bottom:10px"><div class="tabs" style="margin:0">'+[['','ทั้งหมด'],['bad','ไม่สำเร็จ'],['skip','ไม่ต้องบันทึก']].map(function(t){return '<button class="tab'+(f===t[0]?' on':'')+'" data-wh="f" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div><span class="sp"></span><button class="btn sm" data-wh="reload">โหลดใหม่</button></div>';
+  if(!D.rows.length)return h+'<div class="card empty">ไม่มีรายการ</div>';
+  h+='<div class="card" style="padding:0"><div class="tbl-wrap"><table style="width:100%"><thead><tr><th>เวลา</th><th>เอกสาร</th><th>เหตุการณ์</th><th>เลขที่ / รหัส</th><th>บันทึกในระบบ</th><th>ส่งต่อให้ชีต</th></tr></thead><tbody>'+D.rows.map(function(r){
+    return '<tr><td class="small" style="white-space:nowrap">'+th(r.at)+'</td><td>'+esc(TY[r.type]||r.type||'-')+'</td><td>'+esc(EV[r.event]||r.event||'-')+'</td><td><b>'+(r.code?esc(r.code):'<span class="muted">ไม่แสดง</span>')+'</b></td><td>'+pill(r.sy,r.sy==='skip'?'':r.snote)+'</td><td>'+pill(r.fw,r.fnote)+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+  var pages=Math.max(1,Math.ceil(D.total/50));
+  if(pages>1)h+='<div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-wh="pg" data-v="'+(pg-1)+'"'+(pg?'':' disabled')+'>‹ ก่อนหน้า</button><span class="small">หน้า '+(pg+1)+' / '+pages+'</span><button class="btn sm" data-wh="pg" data-v="'+(pg+1)+'"'+(pg+1<pages?'':' disabled')+'>ถัดไป ›</button></div>';
+  return h+'<p class="small muted" style="margin-top:8px">PEAK แจ้งทันทีเมื่อมีการสร้างหรือแก้เอกสาร · ไม่สำเร็จ ระบบลองใหม่เองทุก 10 นาที · “ไม่ต้องบันทึก” เช่น ผู้ติดต่อ ระบบดึงแยกวันละครั้ง · เก็บประวัติ 90 วัน</p>'};
+VIEWS.webhook.after=function(){if(ME&&can('peak_view')&&can('pk_all')&&Date.now()-at>30000)load()};
+setInterval(function(){if(ME&&VIEW==='webhook'&&document.visibilityState==='visible'&&!$('modal').classList.contains('show'))load()},60000);
+document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-wh]');if(!el||!ME||el.disabled)return;var a=el.dataset.wh,v=el.dataset.v;
+  if(a==='f'){f=v;pg=0}else if(a==='pg')pg=+v;D=null;msg='';at=Date.now();render();load()});
+var r0=render;render=function(){r0();if(ME&&VIEW==='webhook'){var bn=document.querySelector('.banner');bn.textContent='✅ ข้อมูลจริงจาก PEAK · อ่านอย่างเดียว';bn.style.background='var(--ok-soft)';bn.style.color='var(--ok)'}};
+var lo=logout;logout=function(){seq++;D=null;msg='';f='';pg=0;at=0;lo()};
+})();
+
 /* Push Media Center · เมนู "สำรองข้อมูล" (Worker /app/backup/*) · เฉพาะผู้ดูแลระบบ · ใช้เมื่อล็อกอินจริง */
 (function(){
 var D=null,msg='',seq=0,busy=false;
@@ -5018,7 +5063,7 @@ if(typeof statusPill==='function'){var sp=statusPill;statusPill=function(r){var 
 // 5 หัวเพจ
 var DESC={home:'ภาพรวมงานและตัวเลขสำคัญวันนี้',inbox:'คำขอที่รอคุณพิจารณา',pc:'เบิกค่าใช้จ่ายย่อย · Push Media',pl:'เบิกค่าใช้จ่ายย่อย · Push Logix',adv:'ยืมเงินล่วงหน้าไปหน้างาน · Push Media',pladv:'ยืมเงินล่วงหน้าไปหน้างาน · Push Logix',
  clr:'เคลียร์เงินยืมพร้อมแนบใบเสร็จ · Push Media',plclr:'เคลียร์เงินยืมพร้อมแนบใบเสร็จ · Push Logix',room:'จองห้องประชุมและดูตารางห้อง',finrep:'สรุปคำขอเบิกทุกประเภท',income:'รายรับ รายจ่าย และการเก็บเงิน จาก PEAK',
- comm:'ค่าคอมมิชชั่นฝ่ายขาย',track:'สถานะสินค้านำเข้า งวดโอน และ Forward',tracklist:'แผนวางบิลรายงวดของแต่ละโปรเจกต์',peak:'เอกสารและข้อมูลหลักจาก PEAK',odoo:'ส่งผู้ติดต่อ สินค้า และ PO จาก Odoo ไป PEAK',
+ comm:'ค่าคอมมิชชั่นฝ่ายขาย',track:'สถานะสินค้านำเข้า งวดโอน และ Forward',tracklist:'แผนวางบิลรายงวดของแต่ละโปรเจกต์',peak:'เอกสารและข้อมูลหลักจาก PEAK',webhook:'การแจ้งเตือนทันทีจาก PEAK เมื่อเอกสารเปลี่ยน',odoo:'ส่งผู้ติดต่อ สินค้า และ PO จาก Odoo ไป PEAK',
  people:'รายชื่อพนักงานจากระบบ HR',notif:'กฎและประวัติการแจ้งเตือน',audit:'ประวัติการแก้ไขข้อมูลทุกระบบ',perm:'กำหนดสิทธิ์การใช้งานรายคน',backup:'สำรองฐานข้อมูลไป Google Drive ทุกคืน'};
 var top=document.querySelector('.top'),h1=$('pageTitle'),tw=document.createElement('div'),sub=document.createElement('div'),act=document.createElement('div');
 tw.className='pg-tw';sub.className='pg-sub';act.className='pg-act';h1.parentNode.insertBefore(tw,h1);tw.appendChild(h1);tw.appendChild(sub);
@@ -5045,7 +5090,7 @@ var rn=renderNav;renderNav=function(){rn.apply(this,arguments);try{iconize(docum
  * - เปิดลิงก์ตรง (เช่น #pladv) จะสลับไปบริษัทของหน้านั้นให้เอง */
 (function(){
 var CN={pm:'Push Media',pl:'Push Logix'},LG={pm:'assets/co-pm.png',pl:'assets/co-pl.png'};
-var RQC={pm:['pc','adv','clr'],pl:['pl','pladv','plclr']},PMO={comm:1,peak:1,odoo:1};
+var RQC={pm:['pc','adv','clr'],pl:['pl','pladv','plclr']},PMO={comm:1,peak:1,odoo:1,webhook:1};
 var NAV0=NAV,_mi=myInbox,_cp=commPendingCount,OPEN=false;
 function lock(){return ME&&(ROLE==='emp'||ROLE==='sale')?(/logix/i.test(ME.company||'')?'pl':'pm'):''}
 function isCo(r,c){return KINDS[r.kind]&&KINDS[r.kind].co===CN[c]}

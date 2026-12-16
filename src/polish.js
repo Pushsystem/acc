@@ -53,7 +53,7 @@ if(typeof statusPill==='function'){var sp=statusPill;statusPill=function(r){var 
 // 5 หัวเพจ
 var DESC={home:'ภาพรวมงานและตัวเลขสำคัญวันนี้',inbox:'คำขอที่รอคุณพิจารณา',pc:'เบิกค่าใช้จ่ายย่อย · Push Media',pl:'เบิกค่าใช้จ่ายย่อย · Push Logix',adv:'ยืมเงินล่วงหน้าไปหน้างาน · Push Media',pladv:'ยืมเงินล่วงหน้าไปหน้างาน · Push Logix',
  clr:'เคลียร์เงินยืมพร้อมแนบใบเสร็จ · Push Media',plclr:'เคลียร์เงินยืมพร้อมแนบใบเสร็จ · Push Logix',room:'จองห้องประชุมและดูตารางห้อง',finrep:'สรุปคำขอเบิกทุกประเภท',income:'รายรับ รายจ่าย และการเก็บเงิน จาก PEAK',
- comm:'ค่าคอมมิชชั่นฝ่ายขาย',track:'สถานะสินค้านำเข้า งวดโอน และ Forward',tracklist:'แผนวางบิลรายงวดของแต่ละโปรเจกต์',peak:'เอกสารและข้อมูลหลักจาก PEAK',odoo:'ส่งผู้ติดต่อ สินค้า และ PO จาก Odoo ไป PEAK',
+ comm:'ค่าคอมมิชชั่นฝ่ายขาย',track:'สถานะสินค้านำเข้า งวดโอน และ Forward',tracklist:'แผนวางบิลรายงวดของแต่ละโปรเจกต์',peak:'เอกสารและข้อมูลหลักจาก PEAK',webhook:'การแจ้งเตือนทันทีจาก PEAK เมื่อเอกสารเปลี่ยน',odoo:'ส่งผู้ติดต่อ สินค้า และ PO จาก Odoo ไป PEAK',
  people:'รายชื่อพนักงานจากระบบ HR',notif:'กฎและประวัติการแจ้งเตือน',audit:'ประวัติการแก้ไขข้อมูลทุกระบบ',perm:'กำหนดสิทธิ์การใช้งานรายคน',backup:'สำรองฐานข้อมูลไป Google Drive ทุกคืน'};
 var top=document.querySelector('.top'),h1=$('pageTitle'),tw=document.createElement('div'),sub=document.createElement('div'),act=document.createElement('div');
 tw.className='pg-tw';sub.className='pg-sub';act.className='pg-act';h1.parentNode.insertBefore(tw,h1);tw.appendChild(h1);tw.appendChild(sub);
