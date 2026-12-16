@@ -9,7 +9,7 @@ w.innerHTML='<button class="pg-theme" id="apBtn" type="button" title="สลั�
 document.querySelector('.top .who').insertBefore(w,$('whoName'));
 var b=$('apBtn'),p=$('apPop');
 function set(o){p.hidden=!o;b.setAttribute('aria-expanded',o?'true':'false')}
-function ico(a){return a.icon&&/^data:image\/(png|webp|jpeg);base64,/.test(a.icon)?'<i class="im"><img src="'+esc(a.icon)+'" alt=""></i>':'<i style="background:'+(/^#[0-9a-f]{6}$/i.test(a.color)?a.color:'#7B5CF5')+'">'+esc((a.name||'?').slice(0,a.name.length>1&&/^HR/.test(a.name)?2:1))+'</i>'}
+function ico(a){return a.icon&&/^data:image\/(png|webp|jpeg);base64,/.test(a.icon)?'<i class="im"><img src="'+esc(a.icon)+'" alt=""></i>':'<i style="background:'+(/^#[0-9a-f]{6}$/i.test(a.color)?a.color:'#1877DB')+'">'+esc((a.name||'?').slice(0,a.name.length>1&&/^HR/.test(a.name)?2:1))+'</i>'}
 function safe(u){return /^https:\/\//i.test(u||'')?u:''}
 function draw(){var L=((D&&D.apps)||[]).filter(function(a){return a.on&&safe(a.url)});
   p.innerHTML='<div class="ap-h">สลับระบบ</div>'+(D?(L.length?'<div class="ap-g">'+L.map(function(a){return '<a class="ap-i" href="'+esc(a.url)+'"'+(framed||a.tab?' target="_blank"':'')+' rel="noopener">'+ico(a)+'<b>'+esc(a.name)+'</b></a>'}).join('')+'</div>':'<div class="ap-e">ยังไม่มีระบบในรายการ</div>'):'<div class="ap-e">กำลังเตรียมรายการ…</div>')+
@@ -31,7 +31,7 @@ function list(){var L=D.apps;ED=null;
    (L.length?L.map(function(a,i){return '<div class="apm-r'+(a.on?'':' off')+'">'+ico(a)+'<div class="apm-t"><b>'+esc(a.name)+'</b><small>'+(a.on?'':'ปิดอยู่ · ')+(a.url?esc(a.url):'ยังไม่ใส่ลิงก์')+'</small></div>'+
      '<button class="btn sm" data-ap="up" data-i="'+i+'" aria-label="เลื่อนขึ้น" title="เลื่อนขึ้น"'+(i?'':' disabled')+'>'+P+'<path d="M6 15l6-6 6 6"/></svg></button><button class="btn sm" data-ap="dn" data-i="'+i+'" aria-label="เลื่อนลง" title="เลื่อนลง"'+(i<L.length-1?'':' disabled')+'>'+P+'<path d="M6 9l6 6 6-6"/></svg></button><button class="btn sm" data-ap="ed" data-i="'+i+'">แก้ไข</button></div>'}).join(''):'<p class="muted">ยังไม่มีระบบ</p>')+
    '</div><div class="row" style="margin-top:14px"><button class="btn pri" data-ap="add">+ เพิ่มระบบ</button><span class="sp"></span><button class="btn" onclick="closeModal()">ปิด</button></div>')}
-function edit(i){var a=i>=0?D.apps[i]:{name:'',url:'',color:'#7B5CF5',icon:'',on:true,tab:true};ED={i:i,icon:a.icon};
+function edit(i){var a=i>=0?D.apps[i]:{name:'',url:'',color:'#1877DB',icon:'',on:true,tab:true};ED={i:i,icon:a.icon};
   openModal('<h2>'+(i>=0?'แก้ไข · '+esc(a.name):'เพิ่มระบบ')+'</h2><div class="apm-f"><div class="field"><label for="apN">ชื่อระบบ *</label><input id="apN" maxlength="40" value="'+esc(a.name)+'" placeholder="เช่น KANNA"></div>'+
    '<div class="field"><label for="apU">ลิงก์ *</label><input id="apU" maxlength="500" inputmode="url" value="'+esc(a.url)+'" placeholder="https://…"></div>'+
    '<div class="field"><label>ไอคอน</label><div class="apm-ic"><span id="apV"></span><label class="btn sm">เลือกรูป<input type="file" id="apF" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label><button class="btn sm" id="apX" type="button">ลบรูป</button><label class="small">สีพื้น <input type="color" id="apC" value="'+esc(a.color)+'"></label></div><small class="muted">แนะนำรูปสี่เหลี่ยมจัตุรัส ระบบย่อให้เอง · ไม่ใส่รูปจะใช้ตัวอักษรแรกบนสีพื้น</small></div>'+

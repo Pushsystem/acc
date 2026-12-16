@@ -14,19 +14,19 @@ html{scroll-behavior:smooth}
 @keyframes pm-toast{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
 
 /* ── หน้า login ── */
-#login{padding:0!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);place-items:stretch!important;background:#F7F7FC!important}
+#login{padding:0!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);place-items:stretch!important;background:#F7FAFC!important}
 .lg-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:48px;color:#fff;
-  background:linear-gradient(130deg,#4B2FD0,#7B5CF5,#2F6BFF,#6A4BEF);background-size:300% 300%;animation:pm-grad 16s ease infinite}
+  background:linear-gradient(130deg,#0F5BB0,#1877DB,#1E88E5,#1268C6);background-size:300% 300%;animation:pm-grad 16s ease infinite}
 .lg-hero i{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;animation:pm-float 12s ease-in-out infinite}
-.lg-hero .b1{width:340px;height:340px;background:#9D7BFF;top:-90px;left:-70px}
+.lg-hero .b1{width:340px;height:340px;background:#5CB8FF;top:-90px;left:-70px}
 .lg-hero .b2{width:280px;height:280px;background:#22A6F2;bottom:-80px;right:-40px;animation-delay:-4s;animation-duration:14s}
-.lg-hero .b3{width:180px;height:180px;background:#F0457C;top:45%;left:60%;opacity:.35;animation-delay:-8s}
-.lg-logo{position:relative;width:min(440px,80%);height:auto;filter:drop-shadow(0 18px 30px rgba(20,10,80,.35));animation:pm-pop .8s cubic-bezier(.2,.8,.2,1) both,pm-bob 6s ease-in-out 1s infinite}
+.lg-hero .b3{width:180px;height:180px;background:#4FD1F5;top:45%;left:60%;opacity:.35;animation-delay:-8s}
+.lg-logo{position:relative;width:min(340px,70%);height:auto;box-sizing:border-box;padding:30px 34px;background:#fff;border-radius:32px;box-shadow:0 24px 50px rgba(8,45,90,.28);animation:pm-pop .8s cubic-bezier(.2,.8,.2,1) both,pm-bob 6s ease-in-out 1s infinite}
 .lg-tag{position:relative;margin:0;font:500 15px Prompt,sans-serif;letter-spacing:.3px;opacity:.9;text-align:center;animation:pm-up .7s .35s both}
-#login .login-box{align-self:center;justify-self:center;margin:32px;animation:pm-up .7s .15s both;box-shadow:0 30px 60px rgba(123,92,245,.16)!important}
-#login .login-box .logo{background:#7B5CF5!important;padding:4px}
+#login .login-box{align-self:center;justify-self:center;margin:32px;animation:pm-up .7s .15s both;box-shadow:0 30px 60px rgba(24,119,219,.16)!important}
+#login .login-box .logo{background:#1877DB!important;padding:4px}
 .gbtn,.lbtn{transition:transform .2s,box-shadow .2s}.gbtn:hover{transform:translateY(-2px)}
-@media (max-width:860px){#login{grid-template-columns:1fr}.lg-hero{padding:34px 20px 28px;gap:12px}.lg-logo{width:min(260px,70%)}.lg-tag{font-size:13px}#login .login-box{margin:-18px auto 24px;width:calc(100% - 32px);box-sizing:border-box;position:relative}#login{overflow-x:hidden}}
+@media (max-width:860px){#login{grid-template-columns:1fr}.lg-hero{padding:34px 20px 28px;gap:12px}.lg-logo{width:min(180px,50%);padding:16px 18px;border-radius:22px}.lg-tag{font-size:13px}#login .login-box{margin:-18px auto 24px;width:calc(100% - 32px);box-sizing:border-box;position:relative}#login{overflow-x:hidden}}
 
 /* ── โลโก้ในแถบซ้าย ── */
 .logo{overflow:hidden}.logo img{width:100%;height:100%;object-fit:contain;display:block}
@@ -46,7 +46,7 @@ html{scroll-behavior:smooth}
 
 /* การ์ด / ปุ่ม / แถว: ตอบสนองเมื่อชี้ */
 .card{transition:transform .22s ease,box-shadow .22s ease}
-.card.kpi:hover,.card.tile:hover,.hl:hover,.hl-tk>div:hover{transform:translateY(-3px);box-shadow:0 24px 36px rgba(123,92,245,.14)!important}
+.card.kpi:hover,.card.tile:hover,.hl:hover,.hl-tk>div:hover{transform:translateY(-3px);box-shadow:0 24px 36px rgba(24,119,219,.14)!important}
 .hl-tk>div{transition:background .2s,transform .2s}.hl-tk>div:hover{transform:translateX(4px);box-shadow:none!important}
 .card.tile .ic{display:inline-block;transition:transform .3s}.card.tile:hover .ic{transform:scale(1.18) rotate(-6deg)}
 .btn,.nav,.tab,.rq-ty b,.rq-co b,.sb-out{transition:background .2s,color .2s,transform .15s,box-shadow .2s}
@@ -57,7 +57,7 @@ html{scroll-behavior:smooth}
 .nav>span:first-child{display:inline-block;transition:transform .25s}.nav:hover>span:first-child{transform:scale(1.2)}
 tbody tr{transition:background .15s}
 .field input,.field select,.field textarea{transition:border-color .2s,box-shadow .2s}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:#7B5CF5!important;box-shadow:0 0 0 3px rgba(123,92,245,.15);outline:0}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#1877DB!important;box-shadow:0 0 0 3px rgba(24,119,219,.15);outline:0}
 
 /* หน้าต่าง / แจ้งเตือน */
 .modal.show{animation:pm-fade .2s both}.modal.show .box{animation:pm-pop .28s cubic-bezier(.2,.8,.2,1) both}

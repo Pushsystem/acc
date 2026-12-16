@@ -10,7 +10,7 @@ function loadFin(){if(!finOk()||Date.now()-fAt<600000)return;var n=++fSeq,who=ME
   .catch(function(e){if(n!==fSeq||ME!==who)return;fErr=(e&&e.message)||'โหลดไม่สำเร็จ';window.pmFin=ME;fAt=0;if(VIEW==='home')render()})}
 var lo=logout;logout=function(){F=null;fAt=0;fSeq++;return lo.apply(this,arguments)};
 function cv(k,d){return getComputedStyle(document.documentElement).getPropertyValue(k).trim()||d}
-function C(){return {a:cv('--c1','#7B5CF5'),b:cv('--c2','#2FBF8F'),c:cv('--c3','#F29D38'),grid:DK()?'rgba(255,255,255,.08)':'#EDEEF2',ax:DK()?'#9D98BE':'#9F9F9F',ink:DK()?'#EDEBF8':'#2B2B3A',mut:DK()?'#A19DC0':'#878787',track:DK()?'rgba(255,255,255,.1)':'#ECECF2'}}
+function C(){return {a:cv('--c1','#1877DB'),b:cv('--c2','#2FBF8F'),c:cv('--c3','#F29D38'),grid:DK()?'rgba(255,255,255,.08)':'#EDEEF2',ax:DK()?'#98ABBE':'#9F9F9F',ink:DK()?'#EBF2F8':'#2B323A',mut:DK()?'#9DAEC0':'#878787',track:DK()?'rgba(255,255,255,.1)':'#ECEFF2'}}
 function DK(){return document.documentElement.classList.contains('pm-dark')}
 var TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 function n0(v){return Math.round(v).toLocaleString('en-US')}
@@ -84,7 +84,7 @@ VIEWS.home=function(){
   var cats=M6.map(function(m){return TH_M[+m.slice(5)-1]}),sum6=ser.reduce(function(a,x){return a+x.v.reduce(function(p,q){return p+q},0)},0);
   var thisM=all?R.filter(function(r){return ym(r.created)===td.slice(0,7)}):R;
   var st=[['รอหัวหน้า','#F29D38',function(r){return r.status==='pending'&&r.step===0}],['รอการเงิน','#2F6BFF',function(r){return r.status==='pending'&&r.step===1}],['รอผู้บริหาร','#D9468A',function(r){return r.status==='pending'&&r.step===2}],
-    ['อนุมัติครบ',c.a,function(r){return r.status==='approved'}],['ส่งกลับ / ไม่อนุมัติ','#C0392B',function(r){return r.status==='returned'||r.status==='rejected'}]].map(function(s){return {l:s[0],c:s[1],v:thisM.filter(s[2]).length}});
+    ['อนุมัติครบ',c.b,function(r){return r.status==='approved'}],['ส่งกลับ / ไม่อนุมัติ','#C0392B',function(r){return r.status==='returned'||r.status==='rejected'}]].map(function(s){return {l:s[0],c:s[1],v:thisM.filter(s[2]).length}});
   var nSt=st.reduce(function(a,x){return a+x.v},0);
   var g='<div class="hl-grid">';
   g+=card(all?'ยอดเบิกรายเดือน แยกประเภท':'ยอดที่ฉันเบิก รายเดือน',cats[0]+'–'+cats[5]+' · บาท · ไม่รวมใบที่ไม่อนุมัติ',sum6?stacked(cats,ser):empty('ยังไม่มีคำขอใน 6 เดือนนี้'),leg(ser.map(function(x){return [x.c,x.l]})),'w4');
