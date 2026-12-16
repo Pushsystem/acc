@@ -480,7 +480,8 @@ html.pm-dark .page .card .card[style*="position:absolute"],html.pm-dark .page .c
     
     <div id="gBtn" class="gbtn"></div>
     <div id="authMsg" class="small" style="color:#c0392b;min-height:1.2em;margin:6px 0"></div>
-    <button class="lbtn line" style="opacity:.45;cursor:not-allowed" disabled title="เปิดใช้หลังผูกบัญชี LINE">เข้าด้วย LINE (เร็วๆ นี้)</button>
+    <button class="lbtn line" onclick="location.href=PCT_URL">เข้าผ่าน pct (LINE หรือ Google)</button>
+    <p class="small muted" style="margin:6px 0 0">ล็อกอินที่ pct แล้วกดปุ่ม <b>สลับระบบ</b> (ไอคอนสี่ช่อง มุมขวาบน) → Push Media Center</p>
     <details style="margin-top:8px"><summary class="small muted" style="cursor:pointer">เข้าแบบทดลอง (ข้อมูลตัวอย่าง)</summary>
     <div class="field"><label>ทดลองในบทบาท</label>
       <select id="demoRole">
@@ -676,6 +677,16 @@ function confirmBox(msg,fn){openModal('<h2>ยืนยัน</h2><p>'+esc(msg)+
 var API='https://pushmedia-acc.itsupport2-3a4.workers.dev';
 var GCID={pm:'1019078253719-jhstnmeh8kfcoes88040k43hg7o1dhiq.apps.googleusercontent.com'};
 var ME=null;
+/* เข้าผ่าน pct.push.co.th: pct เปิดหน้านี้พร้อม ?pct_ticket= (ครั้งเดียว 60 วินาที) → ลบออกจากลิงก์ทันที แล้วให้ Worker ตรวจ */
+var PCT_URL='https://pct.push.co.th/admin.html';
+var PCT_TK=(function(){try{var u=new URL(location.href),t=u.searchParams.get('pct_ticket');if(t===null)return null;u.searchParams.delete('pct_ticket');history.replaceState(null,'',u.pathname+u.search+u.hash);return t}catch(e){return null}})();
+function pctLogin(t){var old=store('pmc_auth');if(old&&old.token)apiCall('/app/auth/logout',{method:'POST'}).catch(function(){});
+  store('pmc_auth',{});store('pmc_role',{});$('authMsg').textContent='กำลังเข้าสู่ระบบจาก pct…';
+  apiCall('/app/auth/pct',{method:'POST',body:{ticket:t}}).then(function(j){store('pmc_auth',{token:j.token,exp:j.expires_at});$('authMsg').textContent='';store('pmc_role',{via:'pct'});applyMe(j.me)})
+  .catch(function(e){$('authMsg').textContent=e.status?e.message:'เชื่อมต่อระบบไม่ได้ · กลับไปกดสลับระบบจาก pct อีกครั้ง'})}
+/* เปิดลิงก์จากอีเมลตอนยังไม่ล็อกอิน (เช่น #inbox) → จำหน้าไว้ 30 นาที ใช้หลังเข้าจาก pct */
+function nextKeep(){var h=(location.hash||'').slice(1);if(/^[a-z]{2,12}$/.test(h))store('pmc_next',{v:h,t:Date.now()})}
+function nextTake(){var n=store('pmc_next');store('pmc_next',{});return n&&n.v&&Date.now()-n.t<18e5?n.v:''}
 function apiCall(p,o){o=o||{};var s=store('pmc_auth')||{},h={'Content-Type':'application/json'};if(s.token)h.Authorization='Bearer '+s.token;
   return fetch(API+p,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status});return j})})}
 function roleFromPerms(p){p=p||[];return p.indexOf('perm_admin')>=0||p.indexOf('role_exe')>=0?'exe':p.indexOf('req_fin')>=0||p.indexOf('finrep_view')>=0?'fin':p.indexOf('role_mgr')>=0?'mgr':p.indexOf('role_sale')>=0?'sale':'emp'}
@@ -696,7 +707,7 @@ function start(){
   $('login').style.display='none';$('app').style.display='block';
   $('whoName').innerHTML=esc(u.name)+'<br><span class="muted">'+esc(u.label)+'</span>';
   $('whoAv').textContent=u.nick.charAt(0);
-  var h=(location.hash||'').slice(1);if(h&&VIEWS[h])VIEW=h;
+  var nx=nextTake(),h=(location.hash||'').slice(1)||nx;if(h&&VIEWS[h])VIEW=h;
   render();
 }
 
@@ -4236,9 +4247,10 @@ function tlToday(){var R=tlRows(),o=[],nn=R.reduce(function(a,x){return a+tlNoNe
 
 /* ---------- boot ---------- */
 window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(ROLE&&VIEWS[h]&&h!==VIEW){VIEW=h;SUB={};render()}});
-(function(){var a=store('pmc_auth'),s=store('pmc_role');
-  if(a&&a.token&&a.exp>new Date().toISOString()){apiCall('/app/me').then(applyMe).catch(function(){store('pmc_auth',{})});return}
-  if(s&&s.role&&ROLES[s.role]&&s.via==='demo'){ROLE=s.role;start()}})();
+(function(){if(PCT_TK!==null){pctLogin(PCT_TK);return}
+  var a=store('pmc_auth'),s=store('pmc_role');
+  if(a&&a.token&&a.exp>new Date().toISOString()){apiCall('/app/me').then(applyMe).catch(function(){store('pmc_auth',{});nextKeep()});return}
+  if(s&&s.role&&ROLES[s.role]&&s.via==='demo'){ROLE=s.role;start()}else nextKeep()})();
 </script>
 <script id="skinJs">
 window.fbHome=function(exec){
