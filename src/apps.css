@@ -1,0 +1,16 @@
+/* ปุ่มสลับระบบ + โลโก้ใหม่ (2026-12-16) */
+.apw{position:relative;flex:none}
+.app-pop{position:absolute;right:0;top:calc(100% + 8px);width:290px;max-width:calc(100vw - 24px);background:#fff;color:#2A2640;border:1px solid #E8E6F4;border-radius:14px;box-shadow:0 16px 40px rgba(40,25,110,.2);padding:8px;z-index:60}
+.app-pop[hidden]{display:none}
+.ap-h{font:600 13px Prompt,sans-serif;padding:6px 10px;color:#6B6785}
+.ap-i{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;text-decoration:none;color:inherit}
+a.ap-i:hover,a.ap-i:focus-visible{background:#F3EFFE}
+.ap-i img,.ap-i i{width:36px;height:36px;border-radius:9px;flex:none;display:grid;place-items:center;color:#fff;font:600 13px Prompt,sans-serif}
+.ap-i b{display:block;font:600 14px Prompt,sans-serif}.ap-i small{display:block;font-size:12px;color:#6B6785;line-height:1.35}
+.ap-i.on small{color:#0F8A5F}
+html.pm-dark .app-pop{background:#1E1A38;color:#EDEBFA;border-color:rgba(255,255,255,.12)}html.pm-dark a.ap-i:hover{background:rgba(255,255,255,.07)}
+html.pm-dark .ap-h,html.pm-dark .ap-i small{color:#A9A4C8}html.pm-dark .ap-i.on small{color:#4FD3A0}
+.side .logo,#login .login-box .logo,.brand .logo{background:#000!important;padding:0!important}
+.lg-t{position:relative;margin:0;font:600 30px Prompt,sans-serif;letter-spacing:.5px;text-align:center}
+@media (max-width:860px){.lg-t{font-size:22px}}
+@media (max-width:480px){.app-pop{position:fixed;right:12px;top:64px}}

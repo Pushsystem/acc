@@ -67,7 +67,7 @@ window.pmTheme=function(){var d=!dark();document.documentElement.classList.toggl
 if(store('pmc_theme')==='dark')document.documentElement.classList.add('pm-dark');
 // 9 หน้า login
 if(!/[?&]demo=1/.test(location.search)){var dt=document.querySelector('#login details');if(dt)dt.style.display='none'}
-var dn=document.querySelector('#login .demo-note');if(dn){dn.className='demo-note lg-welcome';dn.innerHTML='ยินดีต้อนรับ · เข้าสู่ระบบด้วยบัญชี Google ของบริษัท (@push.co.th หรือ @pushlogix.com) · ระบบตรวจสิทธิ์จากรายชื่อพนักงานใน HR'}
+var dn=document.querySelector('#login .demo-note');if(dn){dn.className='demo-note lg-welcome';dn.innerHTML='ยินดีต้อนรับ · เข้าด้วยบัญชี Google ของบริษัท (@push.co.th หรือ @pushlogix.com) หรือเข้าผ่าน pct ด้วย LINE · ระบบตรวจสิทธิ์จากรายชื่อพนักงานใน HR'}
 iconize(document.getElementById('login'));
 var r0=render;render=function(){r0();try{head();iconize(document.getElementById('app'));skel();tables()}catch(e){console.error(e)}};
 var rn=renderNav;renderNav=function(){rn.apply(this,arguments);try{iconize(document.querySelector('.side'))}catch(e){}};
