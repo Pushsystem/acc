@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Push Media Center</title>
-<link rel="icon" type="image/png" href="assets/favicon.png?v=202612161">
+<title>Account Center</title>
+<link rel="icon" type="image/png" href="assets/favicon.png?v=202612162">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -467,17 +467,17 @@ html.pm-dark .page .card .card[style*="position:absolute"],html.pm-dark .page .c
 
 /* ปุ่มสลับระบบ + โลโก้ใหม่ (2026-12-16) */
 .apw{position:relative;flex:none}
-.app-pop{position:absolute;right:0;top:calc(100% + 8px);width:290px;max-width:calc(100vw - 24px);background:#fff;color:#2A2640;border:1px solid #E8E6F4;border-radius:14px;box-shadow:0 16px 40px rgba(40,25,110,.2);padding:8px;z-index:60}
+.app-pop{position:absolute;right:0;top:calc(100% + 8px);width:320px;max-width:calc(100vw - 24px);background:#fff;color:#2A2640;border:1px solid #E8E6F4;border-radius:14px;box-shadow:0 16px 40px rgba(40,25,110,.2);padding:8px;z-index:60}
 .app-pop[hidden]{display:none}
 .ap-h{font:600 13px Prompt,sans-serif;padding:6px 10px;color:#6B6785}
-.ap-i{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;text-decoration:none;color:inherit}
-a.ap-i:hover,a.ap-i:focus-visible{background:#F3EFFE}
-.ap-i img,.ap-i i{width:36px;height:36px;border-radius:9px;flex:none;display:grid;place-items:center;color:#fff;font:600 13px Prompt,sans-serif}
-.ap-i b{display:block;font:600 14px Prompt,sans-serif}.ap-i small{display:block;font-size:12px;color:#6B6785;line-height:1.35}
-.ap-i.on small{color:#0F8A5F}
-html.pm-dark .app-pop{background:#1E1A38;color:#EDEBFA;border-color:rgba(255,255,255,.12)}html.pm-dark a.ap-i:hover{background:rgba(255,255,255,.07)}
-html.pm-dark .ap-h,html.pm-dark .ap-i small{color:#A9A4C8}html.pm-dark .ap-i.on small{color:#4FD3A0}
-.side .logo,#login .login-box .logo,.brand .logo{background:#000!important;padding:0!important}
+.ap-g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.ap-i{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 6px;border-radius:12px;text-decoration:none;color:inherit;text-align:center}
+.ap-i:hover,.ap-i:focus-visible{background:#F3EFFE}
+.ap-i i{width:40px;height:40px;border-radius:11px;flex:none;display:grid;place-items:center;color:#fff;font:600 16px Prompt,sans-serif}
+.ap-i b{font:600 12.5px/1.35 Prompt,sans-serif}.ap-i small{font-size:11px;color:#6B6785;margin-top:-5px}
+html.pm-dark .app-pop{background:#1E1A38;color:#EDEBFA;border-color:rgba(255,255,255,.12)}html.pm-dark .ap-i:hover,html.pm-dark .ap-i:focus-visible{background:rgba(255,255,255,.07)}
+html.pm-dark .ap-h,html.pm-dark .ap-i small{color:#A9A4C8}
+.side .logo,#login .login-box .logo,.brand .logo{background:#fff!important;padding:0!important}
 .lg-t{position:relative;margin:0;font:600 30px Prompt,sans-serif;letter-spacing:.5px;text-align:center}
 @media (max-width:860px){.lg-t{font-size:22px}}
 @media (max-width:480px){.app-pop{position:fixed;right:12px;top:64px}}
@@ -488,18 +488,18 @@ html.pm-dark .ap-h,html.pm-dark .ap-i small{color:#A9A4C8}html.pm-dark .ap-i.on 
 <!-- ========== LOGIN ========== -->
 <div id="login">
   <div class="lg-hero" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i>
-    <img class="lg-logo" src="assets/logo.png?v=202612161" alt="">
-    <h2 class="lg-t">Push Media Center</h2>
+    <img class="lg-logo" src="assets/logo.png?v=202612162" alt="">
+    <h2 class="lg-t">Account Center</h2>
     <p class="lg-tag">ระบบกลาง · คำขอเบิก · รายรับ-รายจ่าย · ข้อมูล PEAK</p>
   </div>
   <div class="login-box">
-    <div class="brand"><div class="logo"><img src="assets/logo-mark.png?v=202612161" alt=""></div><div><h1 style="margin:0">Push Media Center</h1><div class="muted small">เข้าสู่ระบบกลาง Push Media</div></div></div>
+    <div class="brand"><div class="logo"><img src="assets/logo-mark.png?v=202612162" alt=""></div><div><h1 style="margin:0">Account Center</h1><div class="muted small">เข้าสู่ระบบกลาง Push Media</div></div></div>
     <p class="muted">เข้าสู่ระบบด้วยบัญชีเดิมของบริษัท</p>
     
     <div id="gBtn" class="gbtn"></div>
     <div id="authMsg" class="small" style="color:#c0392b;min-height:1.2em;margin:6px 0"></div>
     <button class="lbtn line" onclick="location.href=PCT_URL">เข้าผ่าน pct (LINE หรือ Google)</button>
-    <p class="small muted" style="margin:6px 0 0">ล็อกอินที่ pct แล้วกดปุ่ม <b>สลับระบบ</b> (ไอคอนสี่ช่อง มุมขวาบน) → Push Media Center</p>
+    <p class="small muted" style="margin:6px 0 0">ล็อกอินที่ pct แล้วกดปุ่ม <b>สลับระบบ</b> (ไอคอนสี่ช่อง มุมขวาบน) → ระบบบัญชี (ACC)</p>
     <details style="margin-top:8px"><summary class="small muted" style="cursor:pointer">เข้าแบบทดลอง (ข้อมูลตัวอย่าง)</summary>
     <div class="field"><label>ทดลองในบทบาท</label>
       <select id="demoRole">
@@ -517,7 +517,7 @@ html.pm-dark .ap-h,html.pm-dark .ap-i small{color:#A9A4C8}html.pm-dark .ap-i.on 
 <!-- ========== APP ========== -->
 <div id="app">
   <aside class="side" id="side">
-    <div class="brand"><div class="logo"><img src="assets/logo-mark.png?v=202612161" alt=""></div><div>Push Media Center<small>ระบบกลาง</small></div></div>
+    <div class="brand"><div class="logo"><img src="assets/logo-mark.png?v=202612162" alt=""></div><div>Account Center<small>ระบบกลาง</small></div></div>
     <div id="navList"></div>
   </aside>
   <div class="main">
@@ -5166,19 +5166,20 @@ var _r=render;render=function(){if(ROLE)sync();_r();clean();draw()};
 var _lo=logout;logout=function(){OPEN=false;var b=$('sbCo');if(b)b.remove();_lo()};
 })();
 
-/* ปุ่มสลับระบบ (แถบบนขวา · 2026-12-16): กลับไป pct และระบบอื่น
- * รายการระบบตามสิทธิ์อยู่ที่ pct (ต้องล็อกอิน pct จึงออกบัตรผ่านได้) → ระบบอื่นไปต่อจากปุ่มสลับระบบใน pct
- * เพิ่มระบบที่เปิดได้ตรง ๆ: ใส่ใน APPS (repo นี้เป็นสาธารณะ ใส่ได้เฉพาะลิงก์ที่เปิดเผยได้) */
+/* ปุ่มสลับระบบ (แถบบนขวา · 2026-12-16): หน้าตาแบบเดียวกับ pct · ไม่แสดงระบบตัวเอง
+ * u = ลิงก์ตรง · ไม่มี u = เปิด pct แล้วกดสลับระบบต่อ (ยังไม่มีลิงก์ หรือเป็นลิงก์ภายในที่ใส่ใน repo สาธารณะไม่ได้) */
 (function(){
 var APPS=[
- {n:'pct · ระบบ HR',d:'ลา ลงเวลา และงานบุคคล',u:PCT_URL,l:'pct',c:'#1B3A6B'},
- {n:'ระบบอื่นของบริษัท',d:'เปิด pct แล้วกดปุ่มสลับระบบ มุมขวาบน',u:PCT_URL,l:'…',c:'#64748B'}];
+ {n:'HR (pct)',u:PCT_URL,l:'HR',c:'#1B3A6B'},
+ {n:'KANNA',l:'K',c:'#0E9F6E'},
+ {n:'PEAK',u:'https://secure.peakaccount.com/',l:'P',c:'#2196F3',t:1},
+ {n:'odoo',l:'o',c:'#875A7B'},
+ {n:'แบบฟอร์ม การเบิกจ่าย',l:'฿',c:'#5B7DB1'}];
 var IC='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>';
 var framed=window.top!==window.self;   // เปิดซ้อนอยู่ในหน้า pct → เปิดแท็บใหม่ (กรอบของ pct ไม่ให้เปลี่ยนหน้าหลัก)
 var w=document.createElement('div');w.className='apw';
-w.innerHTML='<button class="pg-theme" id="apBtn" type="button" title="สลับระบบ" aria-label="สลับระบบ" aria-haspopup="true" aria-expanded="false">'+IC+'</button><div class="app-pop" id="apPop" hidden><div class="ap-h">สลับระบบ</div>'+
- '<div class="ap-i on"><img src="assets/logo-mark.png?v=202612161" alt=""><span><b>Push Media Center</b><small>กำลังใช้งานอยู่</small></span></div>'+
- APPS.map(function(a){return '<a class="ap-i" href="'+a.u+'"'+(framed?' target="_blank"':'')+' rel="noopener"><i style="background:'+a.c+'">'+a.l+'</i><span><b>'+a.n+'</b><small>'+a.d+'</small></span></a>'}).join('')+'</div>';
+w.innerHTML='<button class="pg-theme" id="apBtn" type="button" title="สลับระบบ" aria-label="สลับระบบ" aria-haspopup="true" aria-expanded="false">'+IC+'</button><div class="app-pop" id="apPop" hidden><div class="ap-h">สลับระบบ</div><div class="ap-g">'+
+ APPS.map(function(a){return '<a class="ap-i" href="'+(a.u||PCT_URL)+'"'+(framed||a.t?' target="_blank"':'')+' rel="noopener"'+(a.u?'':' title="เปิด pct แล้วกดปุ่มสลับระบบ มุมขวาบน"')+'><i style="background:'+a.c+'">'+a.l+'</i><b>'+a.n+'</b>'+(a.u?'':'<small>ผ่าน pct</small>')+'</a>'}).join('')+'</div></div>';
 var who=document.querySelector('.top .who'),av=$('whoName');who.insertBefore(w,av);
 var b=$('apBtn'),p=$('apPop');function set(o){p.hidden=!o;b.setAttribute('aria-expanded',o?'true':'false')}
 b.onclick=function(e){e.stopPropagation();set(p.hidden)};
