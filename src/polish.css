@@ -1,7 +1,7 @@
 /* Push Media Center · เก็บงานหน้าตา: ไอคอนเส้น · การ์ดตัวเลขหน้าแรก · โครงหน้าเทา · สีสถานะ · หัวเพจ · ตารางยาว · โหมดมืด */
 /* 1 ไอคอนเส้น */
 .pi{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;display:inline-block}
-.side .pi{width:19px;height:19px;vertical-align:middle}.side .pi-req{width:24px;height:24px;margin:0 -1px}
+.side .pi{width:19px;height:19px;vertical-align:middle}
 .side .nav>span:first-child,.sb-out>span:first-child{display:inline-flex;align-items:center;justify-content:center;width:22px}
 .tile .ic .pi{width:26px;height:26px;color:#1877DB}
 .hl-tk .ic{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:#EAF4FE;color:#1268C6;flex:none}

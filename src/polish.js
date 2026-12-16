@@ -5,7 +5,6 @@
 var P={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',
  wallet:'<rect x="2" y="6" width="20" height="14" rx="2.5"/><path d="M2 10h20M16 15h2"/><path d="M6 6V4.5A1.5 1.5 0 0 1 7.5 3H17"/>',
- reqm:'<g transform="scale(.04) translate(-142 -93)" stroke-width="42"><rect x="160" y="429" width="90" height="207" rx="14" fill="currentColor" stroke="none"/><path d="M250 464c70-40 120-38 170-12 28 15 38 22 62 22h33a34 34 0 0 1 0 69H412M560 510l104-63c38-20 74 22 42 56L548 636c-46 36-120 32-170 8-68-32-92-41-128-41"/><circle cx="489" cy="258" r="158" fill="#FA8C16" stroke="none"/><path d="M446 190h62a34 34 0 0 1 0 68h-62zM446 258h70a35 35 0 0 1 0 70h-70zM489 160v196" stroke="#fff" stroke-width="30"/></g>',
  brief:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>',
  clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4"/>',
  check:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/>',
@@ -32,9 +31,9 @@ var P={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-
  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  plus:'<path d="M12 5v14M5 12h14"/>'};
-var E={'🏠':'home','📥':'inbox','💰':'reqm','💼':'brief','📋':'clip','✅':'check','🗓️':'cal','🗓':'cal','📅':'cal','📊':'chart','📑':'file','🧾':'file','📈':'trend','🏆':'trophy','🚢':'ship','🗂️':'folder','🗂':'folder',
+var E={'🏠':'home','📥':'inbox','💰':'wallet','💼':'brief','📋':'clip','✅':'check','🗓️':'cal','🗓':'cal','📅':'cal','📊':'chart','📑':'file','🧾':'file','📈':'trend','🏆':'trophy','🚢':'ship','🗂️':'folder','🗂':'folder',
  '🗄️':'db','🗄':'db','⚙️':'gear','⚙':'gear','🔗':'link','🔄':'sync','👥':'users','🔔':'bell','🔑':'key','💾':'save','⇥':'out','⏰':'alarm','↩️':'undo','↩':'undo','🧪':'flask','📌':'pin'};
-function svg(k,c){return '<svg class="pi'+(k==='reqm'?' pi-req':'')+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[k]+'</svg>'}
+function svg(k,c){return '<svg class="pi'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[k]+'</svg>'}
 window.pmIcon=svg;
 var RE=new RegExp('('+Object.keys(E).sort(function(a,b){return b.length-a.length}).map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')\uFE0F?','g');
 var ZONES='.side,.top,.banner,.rq-ty,.rq-co,.tabs,.tile .ic,.hl-tk .ic,.page>h2,.page .hl-t,.trk-nav,.ic';
