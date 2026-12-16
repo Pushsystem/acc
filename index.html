@@ -716,10 +716,14 @@ var ME=null;
 /* เข้าผ่าน pct.push.co.th: pct เปิดหน้านี้พร้อม ?pct_ticket= (ครั้งเดียว 60 วินาที) → ลบออกจากลิงก์ทันที แล้วให้ Worker ตรวจ */
 var PCT_URL='https://pct.push.co.th/admin.html';
 var PCT_TK=(function(){try{var u=new URL(location.href),t=u.searchParams.get('pct_ticket');if(t===null)return null;u.searchParams.delete('pct_ticket');history.replaceState(null,'',u.pathname+u.search+u.hash);return t}catch(e){return null}})();
-/* ปิดหน้ารอ: ล็อกอินไม่ผ่าน = ทันที · ผ่าน = รอข้อมูลหน้าแรกไม่เกิน 1.5 วินาทีแล้วค่อยจางออก */
+/* ปิดหน้ารอ: ล็อกอินไม่ผ่าน = ทันที · ผ่าน = รอข้อมูลหน้าแรกก่อนแล้วค่อยจางออก */
 function bootOff(now){var d=document.documentElement,b=$('boot');if(!d.classList.contains('pm-boot'))return;
   if(now){d.classList.remove('pm-boot');return}
-  var t0=Date.now();(function w(){var p=$('page')||document.querySelector('.page');if(Date.now()-t0<1500&&p&&(p.querySelector('.sk,.sk-box')||/กำลังโหลด/.test(p.textContent)))return setTimeout(w,80);
+  if(b._w)return;b._w=1;var t0=Date.now(),ft=!document.fonts;if(!ft)document.fonts.ready.then(function(){ft=true});
+  // รอข้อมูลหน้าแรก (คำขอ + การเงิน) และฟอนต์ให้ครบก่อน แล้วเปิดครั้งเดียว · ไม่เกิน 4 วินาที
+  function ready(){if(!ft||!ME)return ft;if((VIEW==='home'||VIEW==='inbox')&&window.pmReq!==ME)return false;return VIEW!=='home'||!(can('inc_view')||can('perm_admin'))||window.pmFin===ME}
+  (function w(){if(!d.classList.contains('pm-boot')){b._w=0;return}if(Date.now()-t0<4000&&!ready())return setTimeout(w,60);
+    b._w=0;
     b.classList.add('on','out');d.classList.remove('pm-boot');setTimeout(function(){b.classList.remove('on','out')},300)})()}
 setTimeout(function(){if(!ROLE)bootOff(true)},25000);
 function pctLogin(t){var old=store('pmc_auth');if(old&&old.token)apiCall('/app/auth/logout',{method:'POST'}).catch(function(){});
@@ -743,7 +747,7 @@ function onGoogle(resp){$('authMsg').textContent='กำลังตรวจส
 function login(via){ROLE=$('demoRole').value;store('pmc_role',{role:ROLE,via:via});start()}
 function logout(){var s=store('pmc_auth');if(s&&s.token)apiCall('/app/auth/logout',{method:'POST'}).catch(function(){});
   store('pmc_auth',{});store('pmc_role',{});ME=null;ROLE=null;if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();
-  $('app').style.display='none';$('login').style.display='grid'}
+  bootOff(true);$('app').style.display='none';$('login').style.display='grid'}
 function start(){
   load();var u=ROLES[ROLE];
   $('login').style.display='none';$('app').style.display='block';
@@ -4662,8 +4666,8 @@ function pull(done,fail){
     PM={};Object.keys(pj).forEach(function(c){pj[c].forEach(function(p){if(!PM[p[0]])PM[p[0]]=p[1]})});
     B.rows=j.reqs.map(conv).sort(function(a,b){return a.created<b.created?-1:1});S.reqs=B.rows;at=Date.now();msg='';
     var dl=$('empDL');if(dl)dl.remove();
-    if(formOpen()&&!first)renderNav();else render();if(done)done()})
-  .catch(function(e){if(n!==seq||ME!==who)return;if(e.status===401){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';if(first)render();else toast(msg);if(fail)fail()})}
+    window.pmReq=ME;if(formOpen()&&!first)renderNav();else render();if(done)done()})
+  .catch(function(e){if(n!==seq||ME!==who)return;if(e.status===401){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}window.pmReq=ME;msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';if(first)render();else toast(msg);if(fail)fail()})}
 window.reqReload=function(){pull(function(){toast('โหลดข้อมูลล่าสุดแล้ว')})};
 var go0=go;go=function(v){go0(v);if(on()&&B&&Date.now()-at>60000)pull()};
 setInterval(function(){if(on()&&B&&document.visibilityState==='visible'&&(VIEW==='inbox'||VIEW==='home')&&Date.now()-at>120000&&!$('modal').classList.contains('show'))pull()},30000);
@@ -4930,8 +4934,8 @@ var F=null,fAt=0,fSeq=0,fErr='',oldHome=VIEWS.home,oldFb=window.fbHome;
 window.fbHome=function(x){if(!ME&&oldFb)oldFb(x)};
 function finOk(){return can('inc_view')||can('perm_admin')}
 function loadFin(){if(!finOk()||Date.now()-fAt<600000)return;var n=++fSeq,who=ME;fAt=Date.now();
-  apiCall('/app/income/home').then(function(j){if(n!==fSeq||ME!==who)return;F=j;fErr='';if(VIEW==='home')render()})
-  .catch(function(e){if(n!==fSeq||ME!==who)return;fErr=(e&&e.message)||'โหลดไม่สำเร็จ';fAt=0;if(VIEW==='home')render()})}
+  apiCall('/app/income/home').then(function(j){if(n!==fSeq||ME!==who)return;F=j;fErr='';window.pmFin=ME;if(VIEW==='home')render()})
+  .catch(function(e){if(n!==fSeq||ME!==who)return;fErr=(e&&e.message)||'โหลดไม่สำเร็จ';window.pmFin=ME;fAt=0;if(VIEW==='home')render()})}
 var lo=logout;logout=function(){F=null;fAt=0;fSeq++;return lo.apply(this,arguments)};
 function cv(k,d){return getComputedStyle(document.documentElement).getPropertyValue(k).trim()||d}
 function C(){return {a:cv('--c1','#7B5CF5'),b:cv('--c2','#2FBF8F'),c:cv('--c3','#F29D38'),grid:DK()?'rgba(255,255,255,.08)':'#EDEEF2',ax:DK()?'#9D98BE':'#9F9F9F',ink:DK()?'#EDEBF8':'#2B2B3A',mut:DK()?'#A19DC0':'#878787',track:DK()?'rgba(255,255,255,.1)':'#ECECF2'}}
@@ -5056,7 +5060,10 @@ function countUp(el){
   (function step(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);
     el.textContent=parts.map(function(p){return typeof p==='object'?fmt(k<1?p.v*e:p.v,p.d):p}).join('');
     if(k<1&&el.isConnected)requestAnimationFrame(step)})(t0)}
-var r0=render;render=function(){r0();if(calm)return;var pg=$('page'),k=key();if(!pg||k===last)return;last=k;
+var r0=render;render=function(){r0();if(calm)return;var pg=$('page'),k=key();if(!pg)return;
+  // ข้อมูลมาถึงระหว่างเอฟเฟกต์เข้าหน้า → วาดใหม่เฉย ๆ ไม่จางเข้าซ้ำ (เดิมเห็นเป็นหน้ากระพริบ)
+  if(k===last){pg.classList.remove('pg-in');return}last=k;
+  if(document.documentElement.classList.contains('pm-boot'))return;   // อยู่ใต้หน้ารอ
   pg.classList.remove('pg-in');void pg.offsetWidth;pg.classList.add('pg-in');clearTimeout(tm);tm=setTimeout(function(){pg.classList.remove('pg-in')},1800);
   pg.querySelectorAll('.kpi .v').forEach(countUp)};
 var lo=logout;logout=function(){last='';return lo.apply(this,arguments)};

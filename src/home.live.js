@@ -6,8 +6,8 @@ var F=null,fAt=0,fSeq=0,fErr='',oldHome=VIEWS.home,oldFb=window.fbHome;
 window.fbHome=function(x){if(!ME&&oldFb)oldFb(x)};
 function finOk(){return can('inc_view')||can('perm_admin')}
 function loadFin(){if(!finOk()||Date.now()-fAt<600000)return;var n=++fSeq,who=ME;fAt=Date.now();
-  apiCall('/app/income/home').then(function(j){if(n!==fSeq||ME!==who)return;F=j;fErr='';if(VIEW==='home')render()})
-  .catch(function(e){if(n!==fSeq||ME!==who)return;fErr=(e&&e.message)||'โหลดไม่สำเร็จ';fAt=0;if(VIEW==='home')render()})}
+  apiCall('/app/income/home').then(function(j){if(n!==fSeq||ME!==who)return;F=j;fErr='';window.pmFin=ME;if(VIEW==='home')render()})
+  .catch(function(e){if(n!==fSeq||ME!==who)return;fErr=(e&&e.message)||'โหลดไม่สำเร็จ';window.pmFin=ME;fAt=0;if(VIEW==='home')render()})}
 var lo=logout;logout=function(){F=null;fAt=0;fSeq++;return lo.apply(this,arguments)};
 function cv(k,d){return getComputedStyle(document.documentElement).getPropertyValue(k).trim()||d}
 function C(){return {a:cv('--c1','#7B5CF5'),b:cv('--c2','#2FBF8F'),c:cv('--c3','#F29D38'),grid:DK()?'rgba(255,255,255,.08)':'#EDEEF2',ax:DK()?'#9D98BE':'#9F9F9F',ink:DK()?'#EDEBF8':'#2B2B3A',mut:DK()?'#A19DC0':'#878787',track:DK()?'rgba(255,255,255,.1)':'#ECECF2'}}

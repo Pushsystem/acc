@@ -11,7 +11,10 @@ function countUp(el){
   (function step(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);
     el.textContent=parts.map(function(p){return typeof p==='object'?fmt(k<1?p.v*e:p.v,p.d):p}).join('');
     if(k<1&&el.isConnected)requestAnimationFrame(step)})(t0)}
-var r0=render;render=function(){r0();if(calm)return;var pg=$('page'),k=key();if(!pg||k===last)return;last=k;
+var r0=render;render=function(){r0();if(calm)return;var pg=$('page'),k=key();if(!pg)return;
+  // ข้อมูลมาถึงระหว่างเอฟเฟกต์เข้าหน้า → วาดใหม่เฉย ๆ ไม่จางเข้าซ้ำ (เดิมเห็นเป็นหน้ากระพริบ)
+  if(k===last){pg.classList.remove('pg-in');return}last=k;
+  if(document.documentElement.classList.contains('pm-boot'))return;   // อยู่ใต้หน้ารอ
   pg.classList.remove('pg-in');void pg.offsetWidth;pg.classList.add('pg-in');clearTimeout(tm);tm=setTimeout(function(){pg.classList.remove('pg-in')},1800);
   pg.querySelectorAll('.kpi .v').forEach(countUp)};
 var lo=logout;logout=function(){last='';return lo.apply(this,arguments)};

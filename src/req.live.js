@@ -46,8 +46,8 @@ function pull(done,fail){
     PM={};Object.keys(pj).forEach(function(c){pj[c].forEach(function(p){if(!PM[p[0]])PM[p[0]]=p[1]})});
     B.rows=j.reqs.map(conv).sort(function(a,b){return a.created<b.created?-1:1});S.reqs=B.rows;at=Date.now();msg='';
     var dl=$('empDL');if(dl)dl.remove();
-    if(formOpen()&&!first)renderNav();else render();if(done)done()})
-  .catch(function(e){if(n!==seq||ME!==who)return;if(e.status===401){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';if(first)render();else toast(msg);if(fail)fail()})}
+    window.pmReq=ME;if(formOpen()&&!first)renderNav();else render();if(done)done()})
+  .catch(function(e){if(n!==seq||ME!==who)return;if(e.status===401){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}window.pmReq=ME;msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';if(first)render();else toast(msg);if(fail)fail()})}
 window.reqReload=function(){pull(function(){toast('โหลดข้อมูลล่าสุดแล้ว')})};
 var go0=go;go=function(v){go0(v);if(on()&&B&&Date.now()-at>60000)pull()};
 setInterval(function(){if(on()&&B&&document.visibilityState==='visible'&&(VIEW==='inbox'||VIEW==='home')&&Date.now()-at>120000&&!$('modal').classList.contains('show'))pull()},30000);
