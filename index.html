@@ -127,6 +127,13 @@ tbody tr:hover{background:var(--blue-soft)}
 .modal{position:fixed;inset:0;background:rgba(10,14,25,.55);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow-y:auto}
 .modal.show{display:flex}
 .modal .box{background:var(--card);border-radius:14px;padding:20px;width:100%;max-width:720px;border:1px solid var(--line)}
+/* ตารางรายการใน popup คำขอเบิก: พอดีจอ ไม่เลื่อนซ้ายขวา */
+.rq-it{table-layout:fixed;width:100%;min-width:0!important}
+.rq-it td{overflow-wrap:anywhere;vertical-align:top}
+.rq-it .d3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.rq-it .nw{white-space:nowrap}
+.rq-it .pill{white-space:normal;max-width:100%}
+@media(max-width:760px){.rq-it,.rq-it tbody{display:block}.rq-it colgroup,.rq-it thead{display:none}.rq-it tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-bottom:1px solid var(--line)}.rq-it tr td{display:block;padding:0!important;border:0!important}.rq-it tr .c-d,.rq-it tr .c-p,.rq-it tr .c-s{grid-column:1/-1}.rq-it tr .c-a{grid-column:2;grid-row:1}}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:9px;display:none;z-index:60}
 .timeline{list-style:none;padding:0;margin:0}
 .timeline li{padding:6px 0 6px 18px;border-left:2px solid var(--line);position:relative}
@@ -652,7 +659,8 @@ function advSeed(q,i,p,p2){
 function splitAmt(amt,ps,days){var tot=ps.reduce(function(a,p){return a+(+days[p]||0)},0),out=[],acc=0;ps.forEach(function(p,k){var v=k===ps.length-1?Math.round((amt-acc)*100)/100:Math.round(amt*(+days[p]||0)/tot*100)/100;acc+=v;out.push([p,v])});return out}
 function allocOf(i){return i.alloc&&i.alloc.length?i.alloc:[[i.pno,Number(i.amount)]]}
 function projTotals(items){var o={};items.forEach(function(i){allocOf(i).forEach(function(a){if(a[0])o[a[0]]=Math.round(((o[a[0]]||0)+a[1])*100)/100})});return o}
-function projCell(i,doc){if(!i.alloc)return esc(i.pno)+'<div style="font-size:11px;color:'+(doc?'#555':'var(--muted)')+'">'+esc(pname(i.pno))+'</div>';return '🔀 แบ่งตามสัดส่วน<div style="font-size:11px;color:'+(doc?'#555':'var(--muted)')+'">'+i.alloc.map(function(a){return esc(a[0])+' '+money(a[1])}).join(' · ')+'</div>'}
+/* max = ตัดชื่อโปรเจกต์เหลือกี่ตัวอักษร (ไม่นับเลขที่) · ชี้เมาส์ดูชื่อเต็ม */
+function projCell(i,doc,max){if(!i.alloc){var n=pname(i.pno),sh=max&&n.length>max?n.slice(0,max).trim()+'…':n;return esc(i.pno)+'<div style="font-size:11px;color:'+(doc?'#555':'var(--muted)')+'"'+(sh!==n?' title="'+esc(n)+'"':'')+'>'+esc(sh)+'</div>'};return '🔀 แบ่งตามสัดส่วน<div style="font-size:11px;color:'+(doc?'#555':'var(--muted)')+'">'+i.alloc.map(function(a){return esc(a[0])+' '+money(a[1])}).join(' · ')+'</div>'}
 function allocTable(items,ps,days,doc){
   items=items.filter(function(i){return Number(i.amount)>0});if(!ps||ps.length<2||!items.length)return '';
   var tot=ps.reduce(function(a,p){return a+(+days[p]||0)},0),T=projTotals(items),G=items.reduce(function(a,i){return a+Number(i.amount)},0);
@@ -922,7 +930,7 @@ function showDoc(id,kind){
   var isPV=kind==='pv'&&K.t==='pc',isC=kind==='clr';
   h+='<table style="min-width:0;width:100%;border-collapse:collapse" border="1" cellpadding="5"><tr style="background:#f2f2f2">'+(isC?'<th style="width:5%">No.</th><th style="width:50%">ประเภท / รายละเอียด</th><th style="width:32%">Project</th>':'<th>No.</th><th>วันที่</th><th>ประเภท / รายละเอียด</th><th>Project</th>')+'<th style="text-align:right">จำนวนเงิน</th></tr>';
   var SC={cert:['#fff0c2','#8a5a00'],rv:['#dcebff','#1a4f9c']},scOf=function(i){return isPV?SC[i.src]:null};
-  items.forEach(function(i,n){var c=scOf(i),t='<tr><td>'+(n+1)+'</td>'+(isC?'':'<td style="white-space:nowrap;font-size:12px">'+esc(i.date)+'</td>')+'<td>'+docDesc(i,kind)+(c?'<div style="font-size:11px;font-weight:600;color:'+c[1]+'">'+(i.src==='cert'?'ใบรับรองแทนใบเสร็จรับเงิน':'ใบสำคัญรับเงิน ใบที่ '+(i.rv+1))+'</div>':'')+'</td><td>'+(isC?projShort(i):projCell(i,1))+'</td><td style="text-align:right;white-space:nowrap">'+money(i.amount)+'</td></tr>';
+  items.forEach(function(i,n){var c=scOf(i),t='<tr><td>'+(n+1)+'</td>'+(isC?'':'<td style="white-space:nowrap;font-size:12px">'+esc(i.date)+'</td>')+'<td><div style="overflow-wrap:anywhere;min-width:130px">'+docDesc(i,kind)+'</div>'+(c?'<div style="font-size:11px;font-weight:600;color:'+c[1]+'">'+(i.src==='cert'?'ใบรับรองแทนใบเสร็จรับเงิน':'ใบสำคัญรับเงิน ใบที่ '+(i.rv+1))+'</div>':'')+'</td><td>'+(isC?projShort(i):projCell(i,1))+'</td><td style="text-align:right;white-space:nowrap">'+money(i.amount)+'</td></tr>';
     if(c)t=t.replace(/<td( style=")?/g,function(m,s){return s?'<td style="background:'+c[0]+';':'<td style="background:'+c[0]+'"'});h+=t});
   h+='<tr><td colspan="'+(isC?3:4)+'"><b>รวม</b> ('+bahtText(tot)+')</td><td style="text-align:right"><b>'+money(tot)+'</b></td></tr></table>';
   if(kind==='clr')h+=clrSummaryHtml(r,1);
@@ -944,8 +952,8 @@ function showReq(id){
   h+='<p class="muted">'+esc(KINDS[r.kind].name)+' · ยื่นโดย '+esc(r.by)+' · '+esc(r.dept)+(r.ref?' · อ้างอิง '+esc(r.ref):'')+'</p>'+(r.startDate?'<p class="small" style="margin:-4px 0 8px">📅 เดินทาง '+esc(r.startDate)+' ถึง '+esc(r.endDate)+' ('+advDays(r.startDate,r.endDate)+' วัน) · หัวหน้าผู้อนุมัติ: '+esc(r.mgr||'-')+(r.workers&&r.workers.length?'<br>👥 ผู้เข้าหน้างาน ('+r.workers.length+'): '+esc(r.workers.join(', ')):'')+'</p>':'');
   h+=refundCard(r);
   if(r.back&&(r.status==='returned'||r.step===0))h+='<div class="card" style="background:var(--bad-soft);border:0;padding:10px 12px;margin-bottom:10px">↩️ <b>'+esc(r.back.role)+' ('+esc(r.back.by)+')</b> ส่งกลับให้'+(r.back.to==='mgr'?'หัวหน้า':'ผู้ขอ')+'แก้ไข: '+esc(r.back.why)+'</div>';
-  h+='<div class="tbl-wrap"><table style="min-width:0"><thead><tr><th>ประเภท</th><th>รายละเอียด</th><th>วันที่</th><th>Project</th>'+(isPc?'<th>เอกสารประกอบ</th>':'')+'<th class="num">จำนวนเงิน</th></tr></thead><tbody>';
-  r.items.forEach(function(i){h+='<tr><td>'+esc(i.type)+'</td><td>'+esc(i.detail)+'</td><td>'+esc(i.date)+'</td><td>'+projCell(i)+'</td>'+(isPc?'<td><span class="pill '+(i.src==='cert'?'p-wait':i.src==='rv'?'p-info':'p-ok')+'">'+esc(srcLabel(r,i))+'</span></td>':'')+'<td class="num">'+money(i.amount)+'</td></tr>'});
+  h+='<div class="tbl-wrap"><table class="rq-it"><colgroup><col style="width:12%"><col><col style="width:11%"><col style="width:23%">'+(isPc?'<col style="width:18%">':'')+'<col style="width:12%"></colgroup><thead><tr><th>ประเภท</th><th>รายละเอียด</th><th>วันที่</th><th>Project</th>'+(isPc?'<th>เอกสารประกอบ</th>':'')+'<th class="num">จำนวนเงิน</th></tr></thead><tbody>';
+  r.items.forEach(function(i){h+='<tr><td class="c-t">'+esc(i.type)+'</td><td class="c-d"><div class="d3" title="'+esc(i.detail)+'">'+esc(i.detail)+'</div></td><td class="nw c-w">'+esc(i.date)+'</td><td class="c-p">'+projCell(i,0,30)+'</td>'+(isPc?'<td class="c-s"><span class="pill '+(i.src==='cert'?'p-wait':i.src==='rv'?'p-info':'p-ok')+'">'+esc(srcLabel(r,i))+'</span></td>':'')+'<td class="num nw c-a">'+money(i.amount)+'</td></tr>'});
   h+='<tr><td colspan="'+(isPc?5:4)+'"><b>รวม</b> <span class="muted small">('+bahtText(total(r))+')</span></td><td class="num"><b>'+money(total(r))+'</b></td></tr></tbody></table></div>';
   if(r.pdays&&r.projects&&r.projects.length>1)h+='<h3 style="margin-top:10px">📊 แบ่งค่าใช้จ่ายตามโครงการ</h3><div class="tbl-wrap">'+allocTable(r.items,r.projects,r.pdays)+'</div>';
   else if(r.pnos&&r.pnos.length>1)h+='<p class="small"><b>แยกตามโปรเจกต์:</b> '+r.pnos.map(function(p){return esc(p)+' ฿'+money(projTotals(r.items)[p]||0)}).join(' · ')+'</p>';
@@ -979,7 +987,7 @@ function showReq(id){
   h+='<div class="row" style="margin-top:14px"><span class="sp"></span>';
   if(canEditOwner(r))h+='<button class="btn pri" onclick="startEdit(\''+r.id+'\')">✏️ '+(r.status==='returned'?'แก้ไขและส่งใหม่':'แก้ไข (ยังไม่มีใครอนุมัติ)')+'</button>';
   h+='<button class="btn" onclick="closeModal()">ปิด</button></div>';
-  openModal(h);
+  openModal(h);$('modalBox').style.maxWidth='1080px';
 }
 function showEmail(id){
   var r=S.reqs.find(function(x){return x.id===id}),aps=(apsOf(r,r.step).length?apsOf(r,r.step):['ฝ่ายการเงิน']).map(personOf),ap={name:aps.map(function(p){return p.name}).join(', '),email:aps.map(function(p){return p.email}).filter(function(e){return e!=='-'}).join(', ')||'อีเมลบริษัท',nick:aps.length>1?STEP_NAME[r.step]:aps[0].nick},st=r.step;
