@@ -129,7 +129,8 @@ function addScanned(k,id,j){var tb=document.querySelector('#itRc tbody'),n=0,sum
   [].forEach.call(tb.querySelectorAll('tr'),function(tr){var c=tr.querySelectorAll('td');if(!tr.dataset.scan&&!Number(tr.querySelector('input[type=number]').value)&&!c[1].querySelector('input').value.trim())tr.remove()});
   j.receipts.forEach(function(r){
     if(!r.sum_ok)warn.push(r.total?'ไม่แน่ใจยอดเงิน กรุณาตรวจยอด':'อ่านยอดเงินไม่ออก กรุณาใส่ยอด');if(!r.date)warn.push('อ่านวันที่ไม่ออก กรุณาใส่วันที่');
-    r.items.forEach(function(i){addItem(k,{src:'rc',type:i.type,detail:i.detail||r.vendor,date:r.date,amount:i.amount,pno:lastProj(),scan:id});n++;sum+=i.amount;if(!r.date)tb.lastElementChild.querySelector('input[type=date]').value=''})});
+    if(!r.items.some(function(i){return i.detail}))warn.push('อ่านรายละเอียดไม่ออก กรุณากรอกรายละเอียด');
+    r.items.forEach(function(i){addItem(k,{src:'rc',type:i.type,detail:i.detail,date:r.date,amount:i.amount,pno:lastProj(),scan:id});n++;sum+=i.amount;if(!r.date)tb.lastElementChild.querySelector('input[type=date]').value=''})});
   return {n:n,sum:sum,warn:warn}}
 scanReceipts=function(inp,k){if(!on())return o.scan(inp,k);var L=[],who=ME;scanning++;
   take(inp,function(f){L.push({f:f,id:add(f,'scan')})}).then(function(){
