@@ -11,7 +11,7 @@ var seeding=false;
 load=function(){seeding=true;try{o.load()}finally{seeding=false}demo=S.reqs;if(on())S.reqs=B?B.rows:[]};
 save=function(){if(!on()){o.save();return}var q=S.reqs;S.reqs=demo||[];try{o.save()}finally{S.reqs=q}};
 start=function(){o.start();if(on())pull()};
-logout=function(){seq++;if(S&&demo)S.reqs=demo;B=null;at=0;msg='';PM={};busy=false;FILES=[];Object.keys(BLOBS).forEach(function(u){try{URL.revokeObjectURL(BLOBS[u].url)}catch(e){}});BLOBS={};closeViewer();o.logout()};
+logout=function(){seq++;if(S&&demo)S.reqs=demo;B=null;at=0;msg='';PM={};busy=false;FILES=[];Object.keys(BLOBS).forEach(function(u){try{URL.revokeObjectURL(BLOBS[u].url)}catch(e){}});BLOBS={};SIGS={};closeViewer();o.logout()};
 function th(iso){if(!iso)return '';var d=new Date(new Date(iso).getTime()+7*36e5);return isNaN(d)?'':d.toISOString().slice(0,16).replace('T',' ')}
 function people(){return B?B.people:[]}
 function byCode(c){return people().find(function(p){return p.code===c})}
@@ -26,7 +26,7 @@ function conv(x){
     else if(a==='return')t='ส่งกลับให้แก้ไข'+c;else if(a==='reject')t='ไม่อนุมัติ'+c;
     else if(a==='refund_ask')t='ตรวจเอกสารถูกต้อง · แจ้งให้ผู้ขอโอนเงินคืน ฿'+money(s.comment);else if(a==='refund_slip')t='แนบสลิปโอนเงินคืน ฿'+money(s.comment);else if(a==='refund_ok')t='ยืนยันได้รับเงินคืน ฿'+money(s.comment)+' (ตรวจสลิปแล้ว)';
     else t=s.by_code===x.by_code?'แก้ไขโดยผู้ขอ':'แก้ไขโดย'+(STEP_NAME[s.step]||'ผู้อนุมัติ')+' (แทนผู้ขอ)';
-    return {at:th(s.at),by:nm(s.by,s.by_code),act:t}});
+    return {at:th(s.at),by:nm(s.by,s.by_code),act:t,sign:s.sign,own:a==='submit'||a==='resubmit'}});
   if(x.status==='returned'||x.returned_to==='manager'){var r=st.filter(function(s){return s.action==='return'}).pop();if(r)back={to:x.status==='returned'?'emp':'mgr',by:r.by,role:STEP_NAME[r.step]||'',why:r.comment}}
   var last=st[st.length-1]||{},rf=x.refund,R={live:1,id:x.id,kind:k,by:nm(x.by,x.by_code),byCode:x.by_code,dept:x.dept,mgr:x.mgr,mgrCode:x.mgr_code,step:x.status==='approved'?3:x.step,status:x.status,ref:x.ref,payee:x.payee,finComment:x.fin_comment,note:x.note,
     created:th(x.created),ver:x.version,hist:H,back:back,aps:x.aps||[],canAct:!!x.can,items:f.items||[],vouchers:f.vouchers||[],certNo:f.certNo,startDate:f.startDate||'',endDate:f.endDate||'',projects:f.projects,pdays:f.pdays,workers:f.workers,recvAmt:f.recvAmt,recvDate:f.recvDate,
@@ -42,7 +42,7 @@ function formOpen(){return !!$('fTot')}
 function pull(done,fail){
   var n=++seq,who=ME,first=!B;
   apiCall('/app/req/boot'+(first?'?p=1':'')).then(function(j){if(n!==seq||ME!==who)return;
-    var pj=j.projects||(B&&B.projects);B={people:j.people,projects:pj,files:j.files,scan:j.scan,live:j.live,my:j.my_mgr};
+    var pj=j.projects||(B&&B.projects);B={people:j.people,projects:pj,files:j.files,scan:j.scan,sign:j.sign,live:j.live,my:j.my_mgr};
     PM={};Object.keys(pj).forEach(function(c){pj[c].forEach(function(p){if(!PM[p[0]])PM[p[0]]=p[1]})});
     B.rows=j.reqs.map(conv).sort(function(a,b){return a.created<b.created?-1:1});S.reqs=B.rows;at=Date.now();msg='';
     var dl=$('empDL');if(dl)dl.remove();
@@ -69,7 +69,7 @@ reqVis=function(r){return on()?true:o.vis(r)};
 statusPill=function(r){return r.status==='cancelled'?'<span class="pill">ยกเลิกแล้ว</span>':o.pill(r)};
 clrOf=function(a,ex){return on()?S.reqs.find(function(x){return KINDS[x.kind].t==='clr'&&x.ref===a&&x.status!=='rejected'&&x.status!=='cancelled'&&x.id!==ex}):o.clr(a,ex)};
 /* ---- หน้า ---- */
-function bar(){return (B&&!B.live?'<div class="card section" style="background:var(--warn-soft);border:0;padding:10px 14px">🧪 <b>ช่วงทดสอบ</b> · ใบที่ยื่นที่นี่ยังไม่มีผลเบิกเงินจริง · เบิกเงินจริงใช้เว็บเดิมตามปกติ</div>':'')+(B&&!B.files&&KINDS[VIEW]?'<div class="small muted" style="margin-bottom:8px">📎 ไฟล์แนบยังไม่เปิดใช้</div>':'')}
+function bar(){return (B&&!B.live?'<div class="card section" style="background:var(--warn-soft);border:0;padding:10px 14px">🧪 <b>ช่วงทดสอบ</b> · ใบที่ยื่นที่นี่ยังไม่มีผลเบิกเงินจริง · เบิกเงินจริงใช้เว็บเดิมตามปกติ</div>':'')+(B&&!B.files&&KINDS[VIEW]?'<div class="small muted" style="margin-bottom:8px">📎 ไฟล์แนบยังไม่เปิดใช้</div>':'')+(B&&B.files&&B.sign!=null?B.sign?'<div style="text-align:right;margin-bottom:6px"><button class="btn sm" onclick="signBox()">✍️ ลายเซ็นของฉัน</button></div>':'<div class="card section row" style="background:var(--blue-soft);border:0;padding:10px 14px"><span>✍️ <b>ยังไม่ได้ตั้งลายเซ็น</b> · เอกสารจะแสดงเป็นชื่อแทน</span><span class="sp"></span><button class="btn sm pri" onclick="signBox()">ตั้งลายเซ็นของฉัน</button></div>':'')}
 function wait(){return '<div class="card empty" style="padding:30px">'+(msg?'⚠️ '+esc(msg)+'<br><button class="btn sm" style="margin-top:10px" onclick="reqReload()">ลองใหม่</button>':'กำลังโหลดข้อมูล…')+'</div>'}
 KIND_IDS.concat(['inbox','finrep']).forEach(function(k){var f=k==='inbox'?o.inbox:VIEWS[k],a=f.after||VIEWS[k].after;
   VIEWS[k]=function(){if(!on())return f();if(!B)return wait();return bar()+f()};
@@ -169,6 +169,40 @@ reqLiveSend=function(k,ed,d,btn){if(busy)return;busy=true;btn.disabled=true;btn.
   }).then(function(j){if(ME!==who)return;busy=false;closeModal();FILES=[];SUB=other?{tab:'list'}:{tab:'mine'};$('page').innerHTML='';
     pull(function(){toast(other?'บันทึกแล้ว · อนุมัติต่อได้เลย':ed?'บันทึกแล้ว '+j.id:'ส่งแล้ว '+j.id+' · รอหัวหน้าอนุมัติ');if(other)showReq(ed.id)},function(){render()})
   }).catch(function(e){if(ME!==who)return;btn.textContent='ลองส่งอีกครั้ง';if(e.status&&e.status!==401)btn.dataset.idem=key();oops(e,btn)})};
+/* ---- ลายเซ็น: เจ้าของตั้งเอง (วาด / อัปโหลดรูป) · รูปในเอกสารเป็นลายเซ็น ณ วันที่เซ็น ---- */
+var SIGS={},PAD=null;
+function signImg(id,rid){var k=id+'|'+rid;if(!SIGS[k]){var s=store('pmc_auth')||{};SIGS[k]=fetch(API+'/app/sign/'+id+(rid?'?req='+encodeURIComponent(rid):''),{headers:{'Authorization':'Bearer '+s.token}}).then(function(r){if(!r.ok)throw new Error();return r.blob()}).then(function(b){return new Promise(function(ok,no){var f=new FileReader();f.onload=function(){ok(f.result)};f.onerror=no;f.readAsDataURL(b)})});SIGS[k].catch(function(){delete SIGS[k]})}return SIGS[k]}
+function putSign(box,h){var im=document.createElement('img');im.alt='ลายเซ็น';im.style.cssText='max-height:'+h+'px;max-width:150px;display:block';im.src=box.u;box.el.replaceChildren(im)}
+var sd0=showDoc;showDoc=function(id,kind){sd0(id,kind);if(!on())return;[].forEach.call(document.querySelectorAll('#modalBox [data-sign]'),function(e){signImg(e.dataset.sign,e.dataset.req).then(function(u){putSign({el:e,u:u},42)}).catch(function(){e.textContent=e.dataset.nm})})};
+/* ตัดพื้นหลังขาว/กระดาษออก เหลือเส้นหมึก แล้วตัดขอบ · คืน canvas หรือ null ถ้าไม่พบเส้น */
+function inkOnly(src,w,h){var k=Math.min(1,1200/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));var x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);
+  var D=x.getImageData(0,0,c.width,c.height),d=D.data,H=new Array(256).fill(0),i,n=0,bg=255,X0=c.width,Y0=c.height,X1=-1,Y1=-1;
+  for(i=0;i<d.length;i+=4)H[Math.round(d[i]*.3+d[i+1]*.59+d[i+2]*.11)]++;
+  for(i=255;i>=0;i--){n+=H[i];if(n>=d.length/4*.4){bg=i;break}}
+  for(i=0;i<d.length;i+=4){var a=Math.max(0,Math.min(1,(bg-40-(d[i]*.3+d[i+1]*.59+d[i+2]*.11))/45));d[i+3]=Math.round(a*255);if(a>.5){var p=i/4,px=p%c.width,py=(p-px)/c.width;if(px<X0)X0=px;if(px>X1)X1=px;if(py<Y0)Y0=py;if(py>Y1)Y1=py}}
+  if(X1-X0<8||Y1-Y0<4)return null;x.putImageData(D,0,0);X0=Math.max(0,X0-4);Y0=Math.max(0,Y0-4);X1=Math.min(c.width-1,X1+4);Y1=Math.min(c.height-1,Y1+4);
+  var W=X1-X0+1,T=Y1-Y0+1,z=Math.min(1,600/W,240/T),r=document.createElement('canvas');r.width=Math.max(1,Math.round(W*z));r.height=Math.max(1,Math.round(T*z));r.getContext('2d').drawImage(c,X0,Y0,W,T,0,0,r.width,r.height);return r}
+window.signBox=function(){if(!on()||!B)return;PAD={cv:null,drawn:false};
+  openModal('<h2>✍️ ลายเซ็นของฉัน</h2><p class="muted small">ใช้ในเอกสารคำขอเบิกที่คุณยื่นหรืออนุมัติ · ตั้งได้เฉพาะของตัวเอง · ถ้าเปลี่ยนภายหลัง เอกสารเก่ายังใช้ลายเซ็นเดิม</p>'+
+    (B.sign?'<div class="small"><b>ที่ใช้อยู่ตอนนี้</b><div id="sgNow" style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;min-height:60px;width:fit-content;min-width:160px;margin:4px 0 10px">…</div></div>':'')+
+    '<div class="small"><b>เซ็นในกรอบนี้</b> (ใช้เมาส์ นิ้ว หรือปากกา)</div><canvas id="sgPad" width="1000" height="360" style="width:100%;aspect-ratio:1000/360;background:#fff;border:2px dashed var(--line);border-radius:10px;touch-action:none;cursor:crosshair;display:block;margin-top:4px"></canvas>'+
+    '<div class="row" style="margin-top:8px"><button class="btn sm" onclick="signClear()">ล้าง</button><span class="muted small">หรือ</span><label class="btn sm" style="cursor:pointer">🖼️ อัปโหลดรูปลายเซ็น<input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="signFile(this)"></label><span class="small muted" id="sgMsg">ถ่ายบนกระดาษขาวได้ ระบบตัดพื้นหลังให้</span></div>'+
+    '<div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn pri" id="sgSave" onclick="signSave()">บันทึกลายเซ็น</button></div>');
+  if(B.sign)signImg(B.sign,'').then(function(u){var e=$('sgNow');if(e)putSign({el:e,u:u},60)}).catch(function(){var e=$('sgNow');if(e)e.textContent='เปิดรูปไม่ได้'});
+  var c=$('sgPad'),x=c.getContext('2d'),last=null;signClear();
+  function pt(e){var r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}
+  c.onpointerdown=function(e){if(last)return;e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(z){}last=pt(e);PAD.drawn=true};
+  c.onpointermove=function(e){if(!last)return;var p=pt(e);x.strokeStyle='#1a2f6f';x.lineWidth=6;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p};
+  c.onpointerup=c.onpointercancel=function(){last=null}};
+window.signClear=function(){var c=$('sgPad');if(!c)return;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);PAD.drawn=false};
+window.signFile=function(inp){var f=inp.files[0];inp.value='';if(!f)return;var u=URL.createObjectURL(f),im=new Image(),P=PAD;
+  im.onload=function(){URL.revokeObjectURL(u);if(P!==PAD||!$('sgPad'))return;var k=inkOnly(im,im.width,im.height);if(!k){toast('ไม่พบลายเซ็นในรูป ลองรูปที่ชัดกว่านี้');return}
+    signClear();var c=$('sgPad'),z=Math.min(c.width*.9/k.width,c.height*.9/k.height);c.getContext('2d').drawImage(k,(c.width-k.width*z)/2,(c.height-k.height*z)/2,k.width*z,k.height*z);PAD.drawn=true;$('sgMsg').textContent='ตรวจภาพในกรอบก่อนบันทึก'};
+  im.onerror=function(){URL.revokeObjectURL(u);toast('เปิดรูปนี้ไม่ได้ ใช้ไฟล์ JPG หรือ PNG')};im.src=u};
+window.signSave=function(){if(busy)return;var c=$('sgPad'),k=PAD.drawn?inkOnly(c,c.width,c.height):null;if(!k){toast('กรุณาเซ็นหรืออัปโหลดรูปก่อน');return}
+  busy=true;$('sgSave').disabled=true;var who=ME;k.toBlob(function(b){var s=store('pmc_auth')||{};
+    fetch(API+'/app/sign',{method:'POST',headers:{'Content-Type':'application/octet-stream','Authorization':'Bearer '+s.token},body:b}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw Object.assign(new Error(j.error||'บันทึกไม่สำเร็จ'),{status:r.status});return j})})
+    .then(function(j){if(ME!==who)return;busy=false;if(B)B.sign=j.id;closeModal();toast('บันทึกลายเซ็นแล้ว');pull()}).catch(function(e){if(ME===who)oops(e,$('sgSave'))})},'image/png')};
 /* ---- พิมพ์ / บันทึกเอกสารเป็น PDF ---- */
 docPrint=function(btn){var el=btn.closest('#modalBox').querySelector('.rq-doc');if(!el)return;var w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาต');return}
   w.document.write('<!doctype html><meta charset="utf-8"><title>เอกสาร</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&family=Sarabun:wght@400;700&display=swap"><style>@page{size:A4;margin:14mm}body{font-family:Sarabun,sans-serif;margin:0}table{border-collapse:collapse}</style>'+el.outerHTML);w.document.close();w.onload=function(){w.focus();w.print()};setTimeout(function(){try{w.focus();w.print()}catch(e){}},900)};
