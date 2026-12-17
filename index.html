@@ -660,7 +660,7 @@ function advSeed(q,i,p,p2){
   if(i%3===2)q.items.push({type:'เงินพิเศษวันหยุด',q:[n,1],note:'ทำงานวันเสาร์'});
   q.items.forEach(function(it,j){var R=ADV_ROWS.find(function(x){return x.t===it.type});if(R.calc)it.amount=it.q[0]*it.q[1]*advRate(R,it.ph);it.detail=advDetail(R,it);it.date=st;it.src='rc';if(q.projects.length>1&&it.type!=='ค่าอุปกรณ์'){it.pno='*';it.alloc=splitAmt(it.amount,q.projects,q.pdays)}else it.pno=q.projects[it.type==='ค่าอุปกรณ์'?q.projects.length-1:0]});
 }
-function splitAmt(amt,ps,days){var tot=ps.reduce(function(a,p){return a+(+days[p]||0)},0),out=[],acc=0;ps.forEach(function(p,k){var v=k===ps.length-1?Math.round((amt-acc)*100)/100:Math.round(amt*(+days[p]||0)/tot*100)/100;acc+=v;out.push([p,v])});return out}
+function splitAmt(amt,ps,days){var tot=ps.reduce(function(a,p){return a+(+days[p]||0)},0),out=[],acc=0;ps.forEach(function(p,k){var v=k===ps.length-1?Math.round((amt-acc)*100)/100:Math.round(amt*(+days[p]||0)/(tot||1)*100)/100;acc+=v;out.push([p,v])});return out}
 function allocOf(i){return i.alloc&&i.alloc.length?i.alloc:[[i.pno,Number(i.amount)]]}
 function projTotals(items){var o={};items.forEach(function(i){allocOf(i).forEach(function(a){if(a[0])o[a[0]]=Math.round(((o[a[0]]||0)+a[1])*100)/100})});return o}
 /* max = ตัดชื่อโปรเจกต์เหลือกี่ตัวอักษร (ไม่นับเลขที่) · ชี้เมาส์ดูชื่อเต็ม */
@@ -1190,12 +1190,12 @@ function clrRefChange(){var id=$('fRef').value,m=advReqMap(id),a=S.reqs.find(fun
 function clrLockRecv(){var e=$('fRecv'),lk=!!$('fRef').value&&ROLE!=='fin';e.readOnly=lk;e.style.background=lk?'var(--head)':'';$('clrRecvHint').textContent=$('fRef').value?(lk?'🔒 ตามยอดใบเงินยืม · การเงินแก้ได้':'✏️ การเงินแก้ได้ ถ้าโอนจริงไม่เท่ายอดขอเบิก'):''}
 function clrFetch(){var a=S.reqs.find(function(x){return x.id===$('fRef').value});if(!a){toast('กรุณาเลือกใบขอเบิกเงินยืมก่อน');return}
   $('fStart').value=a.startDate||'';$('fEnd').value=a.endDate||'';advDates();$('fRecv').value=total(a);clrLockRecv();if(!$('fRecvDate').value)$('fRecvDate').value=a.startDate||'';if(a.mgr)$('fMgr').value=ME?a.mgrCode:a.mgr;
-  $('advProj').innerHTML='';(a.projects||a.pnos||[]).forEach(function(p){advAddProj(p,a.pdays&&a.pdays[p])});if(!document.querySelector('.ahp'))advAddProj();
+  $('advProj').innerHTML='';(a.projects||a.pnos||[]).forEach(function(p){advAddProj(p,pdOf(a,p))});if(!document.querySelector('.ahp'))advAddProj();
   var g=document.querySelector('.cgrp[data-g="wd"]');if(g&&!g.querySelector('.cp'))(a.workers||[]).forEach(function(w){clrAddPerson(g,w,advDays(a.startDate,a.endDate))});
   clrRefChange();sumItems();toast('ดึงข้อมูลจาก '+a.id+' แล้ว · วันที่ ยอดเงิน หัวหน้า โครงการ สัดส่วนวัน และรายชื่อ')}
 function initClr(ed,k){
   var T=$('clrTbl');if(!T||T.dataset.ok)return;T.dataset.ok='1';
-  ((ed&&ed.projects)||[]).forEach(function(p){advAddProj(p,ed.pdays&&ed.pdays[p])});if(!document.querySelector('.ahp'))advAddProj();
+  ((ed&&ed.projects)||[]).forEach(function(p){advAddProj(p,pdOf(ed,p))});if(!document.querySelector('.ahp'))advAddProj();
   if(ed){
     ed.items.forEach(function(it){if(it.src==='cert'||it.src==='rv')return;
       if(it.grp){var g=document.querySelector('.cgrp[data-g="'+it.grp+'"]');(it.people||[]).forEach(function(p){clrAddPerson(g,p[0],p[1])});g.querySelector('.apno').dataset.v=it.pno;return}
@@ -1223,11 +1223,14 @@ function advForm(ed){
   return h;
 }
 function advChip(box,cls,list,val,ph,onch){var d=document.createElement('div');d.className='row';d.style.cssText='gap:6px;margin-top:4px';d.innerHTML='<span class="small muted advNo" style="width:22px"></span><input class="'+cls+'"'+(list?' list="'+list+'"':' autocomplete="off"')+' placeholder="'+ph+'" value="'+esc(val||'')+'" onfocus="this.select()" onchange="'+onch+'" style="flex:1;min-width:0"><button class="btn sm bad" onclick="this.parentNode.remove();'+onch.replace('(this)','()')+'">✕</button>';$(box).appendChild(d);return d}
-function advAddProj(no,days){if(document.querySelectorAll('.ahp').length>=10){toast('เพิ่มได้สูงสุด 10 โครงการ');return}var c=advChip('advProj','ahp pdin','',no?projLabel(no):'','เลือกหรือพิมพ์ค้นหาโครงการ','advProjChange(this)');var x=document.createElement('span');x.className='row ahdw';x.style.cssText='gap:4px;flex:none';x.innerHTML='<input type="number" class="ahd" min="0.5" step="0.5" value="'+(days||1)+'" oninput="advProjChange()" style="width:72px" title="จำนวนวันที่ทำงานในโครงการนี้"><span class="small muted">วัน</span><span class="pill p-info ahpct" style="min-width:52px;text-align:center">–</span>';c.insertBefore(x,c.lastChild);advProjChange()}
+function advAddProj(no,days){if(document.querySelectorAll('.ahp').length>=10){toast('เพิ่มได้สูงสุด 10 โครงการ');return}var c=advChip('advProj','ahp pdin','',no?projLabel(no):'','เลือกหรือพิมพ์ค้นหาโครงการ','advProjChange(this)');var x=document.createElement('span');x.className='row ahdw';x.style.cssText='gap:4px;flex:none';x.innerHTML='<input type="number" class="ahd" min="0.5" step="0.5" value="'+(days||'')+'" placeholder="กี่วัน" oninput="advProjChange()" style="width:72px" title="จำนวนวันที่ทำงานในโครงการนี้"><span class="small muted">วัน</span><span class="pill p-info ahpct" style="min-width:52px;text-align:center">–</span>';c.insertBefore(x,c.lastChild);advProjChange()}
+function pdOf(r,p){return (r.projects||[]).length>1&&r.pdays?r.pdays[p]:''}
+/* ช่องจำนวนวันที่ยังว่าง (เฉพาะเมื่อมีมากกว่า 1 โครงการ) */
+function advDaysMiss(){if(advProjs().length<2)return [];return [].filter.call(document.querySelectorAll('#advProj .ahd'),function(e){return projOf(e.closest('#advProj > .row').querySelector('.ahp').value)&&!(+e.value>0)})}
 /* หลายโครงการ: จำนวนวันรวมไม่ตรงกับวันเดินทาง → เตือน แต่ส่งได้ */
-function advDaysWarn(){var ps=advProjs(),n=$('fStart')&&$('fEnd')?advDays($('fStart').value,$('fEnd').value):0;if(ps.length<2||n<1)return '';var m=advDaysMap(),t=ps.reduce(function(a,p){return a+(m[p]||0)},0);return Math.abs(t-n)<.01?'':'จำนวนวันของทุกโครงการรวม '+t+' วัน ไม่ตรงกับวันเดินทาง '+n+' วัน'}
-function advDaysHint(){var h=$('advSplitHint');if(!h)return;var w=$('advDW');if(!w){w=document.createElement('div');w.id='advDW';w.className='small';w.style.cssText='color:var(--bad);margin-top:6px;font-weight:600';h.insertAdjacentElement('beforebegin',w)}var t=advDaysWarn();w.textContent=t?'⚠️ '+t:'';w.style.display=t?'':'none'}
-function advDaysMap(){var m={};document.querySelectorAll('#advProj > .row').forEach(function(c){var p=projOf(c.querySelector('.ahp').value);if(p&&m[p]==null)m[p]=+c.querySelector('.ahd').value||0});return m}
+function advDaysWarn(){var ps=advProjs(),n=$('fStart')&&$('fEnd')?advDays($('fStart').value,$('fEnd').value):0;if(ps.length<2||n<1||advDaysMiss().length)return '';var m=advDaysMap(),t=ps.reduce(function(a,p){return a+(m[p]||0)},0);return Math.abs(t-n)<.01?'':'จำนวนวันของทุกโครงการรวม '+t+' วัน ไม่ตรงกับวันเดินทาง '+n+' วัน'}
+function advDaysHint(){var h=$('advSplitHint');if(!h)return;var w=$('advDW');if(!w){w=document.createElement('div');w.id='advDW';w.className='small';w.style.cssText='color:var(--bad);margin-top:6px;font-weight:600';h.insertAdjacentElement('beforebegin',w)}var ms=advDaysMiss(),t=ms.length?'กรุณากรอกจำนวนวันที่ทำงานของทุกโครงการ (ยังว่าง '+ms.length+' ช่อง)':advDaysWarn();document.querySelectorAll('#advProj .ahd').forEach(function(e){e.style.borderColor=ms.indexOf(e)>=0?'var(--bad)':''});w.textContent=t?'⚠️ '+t:'';w.style.display=t?'':'none'}
+function advDaysMap(){var m={};document.querySelectorAll('#advProj > .row').forEach(function(c){var p=projOf(c.querySelector('.ahp').value);if(p&&m[p]==null)m[p]=+c.querySelector('.ahd').value||0});var k=Object.keys(m);if(k.length===1&&!m[k[0]])m[k[0]]=1;return m}
 function advProjs(){var a=[];document.querySelectorAll('.ahp').forEach(function(e){var p=projOf(e.value);if(p&&a.indexOf(p)<0)a.push(p)});return a}
 function advProjChange(el){if(el)fixProj(el);var ps=advProjs();document.querySelectorAll('#advProj .advNo').forEach(function(e,i){e.textContent=(i+1)+'.'});$('advProjN').textContent=document.querySelectorAll('.ahp').length+' / 10';var dm=advDaysMap(),dt=ps.reduce(function(a,p){return a+(dm[p]||0)},0);document.querySelectorAll('#advProj > .row').forEach(function(c){var w=c.querySelector('.ahdw'),p=projOf(c.querySelector('.ahp').value);w.style.display=ps.length>1?'':'none';c.querySelector('.ahpct').textContent=p&&dt?Math.round((+c.querySelector('.ahd').value||0)/dt*1000)/10+'%':'–'});if($('advSplitHint'))$('advSplitHint').style.display=ps.length>1?'':'none';advDaysHint();
   document.querySelectorAll('.apno').forEach(function(s){var v=apnoOf(s);if(ps.length===1){v=ps[0];s.dataset.auto='1'}else if(ps.length>1&&(!v||s.dataset.auto==='1')){v='*';s.dataset.auto='1'}s.value=v?projLabel(v):'';s.style.borderColor='';s.placeholder=ps.length?'เลือกโครงการ':'เพิ่มโครงการด้านบนก่อน'});sumItems()}
@@ -1245,7 +1248,7 @@ function readAdvItems(){var a=[],st=$('fStart').value;document.querySelectorAll(
   if(R.calc){it.q=[+tr.querySelector('.qa').value||0,+tr.querySelector('.qb').value||0];if(R.calc==='hotel')it.ph=tr.querySelector('.aph').checked}it.detail=advDetail(R,it);a.push(it)});return a}
 function initAdv(ed){
   var T=$('advTbl');if(!T||T.dataset.ok)return;T.dataset.ok='1';
-  ((ed&&(ed.projects||ed.pnos))||[]).forEach(function(p){advAddProj(p,ed.pdays&&ed.pdays[p])});if(!document.querySelector('.ahp'))advAddProj();
+  ((ed&&(ed.projects||ed.pnos))||[]).forEach(function(p){advAddProj(p,pdOf(ed,p))});if(!document.querySelector('.ahp'))advAddProj();
   ((ed&&ed.workers)||[]).forEach(function(w){advAddWorker(w)});
   if(ed)ed.items.forEach(function(it){var i=ADV_ROWS.findIndex(function(R){return R.t===it.type});if(i<0)i=ADV_ROWS.length-1;var tr=T.querySelector('tr[data-i="'+i+'"]'),R=ADV_ROWS[i];
     if(R.calc&&it.q){tr.querySelector('.qa').value=it.q[0];tr.querySelector('.qa').dataset.auto=it.q[0]===advAutoV('qa',R,advWorkers().length)?'1':'';tr.querySelector('.qb').value=it.q[1];if(tr.querySelector('.aph'))tr.querySelector('.aph').checked=!!it.ph;advCalc(tr.querySelector('.qa'))}
@@ -1394,8 +1397,8 @@ function readItbl(){
 }
 function sumItems(){
   if(!$('fTot'))return;
-  var it=readItems(),s=0,bp=projTotals(it);it.forEach(function(i){s+=i.amount});if($('clrBal'))clrBalance(s);if($('advAlloc')){var aps=advProjs();$('advAlloc').innerHTML=aps.length>1?'<b class="small">📊 แบ่งค่าใช้จ่ายตามโครงการ</b><div class="tbl-wrap" style="margin-top:4px">'+(allocTable(it,aps,advDaysMap())||'<span class="small muted">ยังไม่มีรายการ</span>')+'</div>':''}$('fTot').textContent=money(s);
-  var ks=Object.keys(bp).filter(function(p){return bp[p]>0});$('byProj').innerHTML=ks.length>1?'แยกตามโปรเจกต์: '+ks.map(function(p){return esc(p)+' '+esc(pname(p))+' ฿'+money(bp[p])}).join(' · '):'';
+  var it=readItems(),s=0,bp=projTotals(it);it.forEach(function(i){s+=i.amount});if($('clrBal'))clrBalance(s);if($('advAlloc')){var aps=advProjs();$('advAlloc').innerHTML=aps.length>1?'<b class="small">📊 แบ่งค่าใช้จ่ายตามโครงการ</b><div class="tbl-wrap" style="margin-top:4px">'+(advDaysMiss().length?'<span class="small muted">กรอกจำนวนวันของทุกโครงการก่อน ระบบจึงจะแบ่งให้</span>':allocTable(it,aps,advDaysMap())||'<span class="small muted">ยังไม่มีรายการ</span>')+'</div>':''}$('fTot').textContent=money(s);
+  var ks=Object.keys(bp).filter(function(p){return bp[p]>0});$('byProj').innerHTML=ks.length>1&&!advDaysMiss().length?'แยกตามโปรเจกต์: '+ks.map(function(p){return esc(p)+' '+esc(pname(p))+' ฿'+money(bp[p])}).join(' · '):'';
   if(document.querySelector('.rvcard'))numberVouchers();
   if($('pcSummary')){
     var r={items:it.filter(function(i){return i.amount>0}),vouchers:readVouchers()};
@@ -1424,14 +1427,14 @@ function submitReq(k){
     if(!advProjs().length){document.querySelectorAll('.ahp').forEach(fixProj);toast('กรุณาเพิ่มโครงการอย่างน้อย 1 โครงการ');return}
     if(!$('fStart').value||!$('fEnd').value){toast('กรุณาใส่วันที่เริ่มต้นและวันที่สิ้นสุด');return}
     if(advDays($('fStart').value,$('fEnd').value)<1){toast('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มต้น');return}
+    var dz=advDaysMiss();if(dz.length){advDaysHint();dz[0].focus();toast('กรุณากรอกจำนวนวันที่ทำงานของทุกโครงการ');return}
     if(K.t==='adv'&&!advWorkers().length){if(!document.querySelector('.awk'))advAddWorker();document.querySelector('.awk').focus();toast('กรุณาใส่รายชื่อผู้เข้าหน้างานอย่างน้อย 1 คน');return}
   }
   if(ME&&K.t==='pc'&&!$('fMgr').value){toast('กรุณาเลือกหัวหน้า (ผู้อนุมัติขั้น 1)');return}
   var nz=K.t==='pc'&&[].find.call(document.querySelectorAll('.itbl tbody tr'),function(tr){var c=tr.querySelectorAll('td');return (tr.dataset.scan||c[1].querySelector('input').value.trim())&&!(Number(tr.querySelector('input[type=number]').value)>0)});
   if(nz){var ne=nz.querySelector('input[type=number]');ne.focus();toast('มีรายการที่ยังไม่ได้ใส่จำนวนเงิน');return}
   if(!items.length){toast('กรุณาใส่จำนวนเงินอย่างน้อย 1 รายการ');return}
-  if((K.t==='adv'||K.t==='clr')&&items.some(function(i){return i.pno==='*'})){var dm=advDaysMap();if(advProjs().some(function(p){return !(dm[p]>0)})){toast('กรุณาใส่จำนวนวันของทุกโครงการ (ใช้แบ่งค่าใช้จ่ายร่วม)');return}}
-  if(items.some(function(i){return !i.pno})){document.querySelectorAll('.ipno').forEach(fixProj);toast(K.t!=='pc'?'มีรายการค่าใช้จ่ายที่ยังไม่ได้เลือกโครงการ':'มีรายการที่ยังไม่ได้เลือก Project หรือพิมพ์ไม่ตรงกับรายการ');return}
+    if(items.some(function(i){return !i.pno})){document.querySelectorAll('.ipno').forEach(fixProj);toast(K.t!=='pc'?'มีรายการค่าใช้จ่ายที่ยังไม่ได้เลือกโครงการ':'มีรายการที่ยังไม่ได้เลือก Project หรือพิมพ์ไม่ตรงกับรายการ');return}
   var vs=[];
   if(K.t==='clr'){
     if($('fRef').value&&clrOf($('fRef').value,SUB.edit)){toast('ใบเงินยืม '+$('fRef').value+' มีใบเคลียร์อยู่แล้ว');return}
