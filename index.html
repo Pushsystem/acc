@@ -1044,7 +1044,7 @@ KIND_IDS.forEach(function(k){
     if(ed){
       (ed.files||[]).forEach(function(f,i){var id=f.id||(i+1);FILES.push({id:id,u:f.u,type:f.type,name:f.name,kind:f.kind,size:f.size||0,tag:f.tag||''});FSEQ=Math.max(FSEQ,id)});
       if(KINDS[k].t==='pc'){if(ed.items.some(function(i){return i.src==='cert'}))showCert(true);(ed.vouchers||[]).forEach(function(v){addVoucher(k,v,true)})}
-      ed.items.forEach(function(i){addItem(k,i)});$('fNote').value=ed.note||'';renderFiles();sumItems()}
+      linkScans(ed.items).forEach(function(i){addItem(k,i)});FILES.forEach(function(f){if(/^ใบเสร็จ รายการที่ /.test(f.tag||''))f.tag=''});$('fNote').value=ed.note||'';renderFiles();sumItems()}
     else{addItem(k,{src:'rc'});renderFiles()}
   };
 });
@@ -1247,10 +1247,10 @@ function renderFiles(){
 }
 function fileTagSel(f){if(!$('clrTbl'))return '';return '<select onchange="fileTag('+f.id+',this.value)" title="ไฟล์นี้เป็นหลักฐานของรายการไหน" style="max-width:170px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;font-size:12px;background:var(--card)">'+[''].concat(FILE_TAGS).map(function(t){return '<option value="'+esc(t)+'"'+((f.tag||'')===t?' selected':'')+'>'+(t||'— ใช้กับรายการ —')+'</option>'}).join('')+'</select>'}
 function fileTag(id,v){var f=FILES.find(function(x){return x.id===id});if(f)f.tag=v}
-function removeFile(id){
+function removeFile(id,byRow){
   var f=FILES.find(function(x){return x.id===id}),rows=document.querySelectorAll('tr[data-scan="'+id+'"]');
-  FILES=FILES.filter(function(x){return x.id!==id});rows.forEach(function(tr){tr.remove()});
-  renderFiles();sumItems();toast('ลบ '+(f?f.name:'ไฟล์')+(rows.length?' และ '+rows.length+' รายการที่มาจากไฟล์นี้':''));
+  FILES=FILES.filter(function(x){return x.id!==id});rows.forEach(function(tr){tr.remove()});document.querySelectorAll('#scanOut [data-f="'+id+'"]').forEach(function(e){e.remove()});
+  renderFiles();sumItems();toast(byRow?'ลบรายการ และไฟล์ '+(f?f.name:'')+' แล้ว':'ลบ '+(f?f.name:'ไฟล์')+(rows.length?' และ '+rows.length+' รายการที่มาจากไฟล์นี้':''));
 }
 
 var BLOBS={};
@@ -1312,9 +1312,14 @@ function addItem(k,v){
   projDL();if(v.pno==null)v.pno=lastProj();var tr=document.createElement('tr');if(v.scan)tr.dataset.scan=v.scan;
   tr.innerHTML='<td><select>'+TYPES.map(function(t){return '<option'+(t===v.type?' selected':'')+'>'+t+'</option>'}).join('')+'</select></td><td><input placeholder="รายละเอียด" value="'+esc(v.detail||'')+'"></td><td><input type="date" value="'+(v.date||(ME?todayStr():'2026-12-01'))+'"></td>'+
     '<td><input class="ipno pdin" autocomplete="off" placeholder="เลือกหรือพิมพ์ค้นหา Project" value="'+esc(projLabel(v.pno||''))+'" onfocus="this.select()" onchange="fixProj(this)" oninput="sumItems()" style="min-width:230px"></td>'+
-    '<td><input type="number" min="0" step="0.01" class="num" value="'+(v.amount||'')+'" oninput="sumItems()"></td>'+'<td><button class="btn sm bad" onclick="this.closest(\'tr\').remove();sumItems();renderFiles()">✕</button></td>';
+    '<td><input type="number" min="0" step="0.01" class="num" value="'+(v.amount||'')+'" oninput="sumItems()"></td>'+'<td><button class="btn sm bad" onclick="removeItem(this)">✕</button></td>';
   tb.appendChild(tr);
 }
+/* ลบรายการที่มาจากใบเสร็จ = ลบไฟล์ใบเสร็จด้วย (เว้นแต่ไฟล์นั้นยังมีรายการอื่นอยู่) */
+function removeItem(b){var tr=b.closest('tr'),id=+tr.dataset.scan||0;tr.remove();if(id&&FILES.some(function(f){return f.id===id})&&!document.querySelector('tr[data-scan="'+id+'"]')){removeFile(id,1);return}renderFiles();sumItems()}
+/* ไฟล์ใบเสร็จ ↔ รายการ: ตอนส่งบันทึกเป็น tag "ใบเสร็จ รายการที่ N" เพื่อผูกกลับได้ตอนแก้ไข */
+function scanTags(items,files){files.forEach(function(f){if(f.kind!=='scan'||f.tag)return;var n=[];items.forEach(function(i,x){if(i.scan===f.id)n.push(x+1)});if(n.length)f.tag='ใบเสร็จ รายการที่ '+n.slice(0,8).join(', ')})}
+function linkScans(items){return items.map(function(i,x){var f=FILES.find(function(f){var m=/^ใบเสร็จ รายการที่ ([\d, ]+)$/.exec(f.tag||'');return m&&m[1].split(', ').indexOf(String(x+1))>=0});return f&&i.src==='rc'?Object.assign({},i,{scan:f.id}):i})}
 /* ---- project dropdown (searchable) ---- */
 var PD={el:null,hi:0,typed:false,list:[]};
 function pdSrc(el){if(!el.classList.contains('apno'))return projList(curCo());var ps=advProjs(),a=ps.map(function(p){return [p,pname(p)]});if(ps.length>1)a.unshift(['*','แบ่งตามสัดส่วนวันทำงาน (ค่าใช้จ่ายร่วม)']);return a}
@@ -1419,6 +1424,7 @@ function submitReq(k){
   if(!$('fBankNo').value.trim()){toast('กรุณาใส่เลขที่บัญชีรับเงิน');return}
   var ed=SUB.edit&&S.reqs.find(function(r){return r.id===SUB.edit}),byApprover=ed&&(ed.live?ed.byCode!==ME.code:ed.by!==u.name);
   var draft={items:items,vouchers:vs,dept:$('fDept').value,payee:{name:$('fPayee').value,bankNo:$('fBankNo').value,bank:$('fBank').value},files:FILES.map(function(f){return {id:f.id,u:f.u,type:f.type,name:f.name,kind:f.kind,size:f.size,tag:fileTagOut(f)}}),note:$('fNote').value,endDate:$('fEnd')?$('fEnd').value:'',ref:$('fRef')?$('fRef').value:''};
+  if(K.t==='pc')scanTags(items,draft.files);
   if(K.t==='clr'){draft.startDate=$('fStart').value;draft.projects=advProjs();draft.pdays=advDaysMap();draft.mgr=$('fMgr').value;draft.recvAmt=+$('fRecv').value||0;draft.recvDate=$('fRecvDate').value}
   if(K.t==='adv'){draft.startDate=$('fStart').value;draft.projects=advProjs();draft.pdays=advDaysMap();draft.workers=advWorkers();draft.mgr=$('fMgr').value}
   var mgL=$('fMgr')&&ME?$('fMgr').options[$('fMgr').selectedIndex].text:'';
@@ -4764,12 +4770,12 @@ scanReceipts=function(inp,k){if(!on())return o.scan(inp,k);var L=[],who=ME;scann
     if(!L.length)return;
     if(!B.scan){$('scanOut').innerHTML='<span class="muted">แนบใบเสร็จแล้ว · กรอกรายการและยอดเงินเองในข้อ 1 (ระบบอ่านใบเสร็จอัตโนมัติยังไม่เปิด)</span>';return}
     var out=[],left=L.length;
-    function draw(){var b=$('scanOut');if(b)b.innerHTML=out.join('')+(left?'<div>⏳ กำลังอ่านใบเสร็จ '+(L.length-left+1)+' จาก '+L.length+'…</div>':'<div class="muted">ระบบช่วยกรอกให้ · กรุณาตรวจประเภท ยอดเงิน วันที่ และเลือก Project ก่อนส่ง</div>')}
+    function draw(){var b=$('scanOut');if(b)b.innerHTML=out.filter(function(x){return has(x[0])}).map(function(x){return x[1]}).join('')+(left?'<div>⏳ กำลังอ่านใบเสร็จ '+(L.length-left+1)+' จาก '+L.length+'…</div>':'<div class="muted">ระบบช่วยกรอกให้ · กรุณาตรวจประเภท ยอดเงิน วันที่ และเลือก Project ก่อนส่ง</div>')}
     draw();
     return L.reduce(function(p,x){return p.then(function(){if(ME!==who||!has(x.id)){left--;return}
       return scanFile(x.f,'receipt').then(function(j){left--;if(ME!==who||!has(x.id))return;var r=addScanned(k,x.id,j);if(!r)return;
-        out.push('<div>'+(r.warn.length?'⚠️ ':'✅ ')+esc(x.f.name)+' · '+r.n+' รายการ ฿'+money(r.sum)+(r.warn.length?' · <b>'+esc(r.warn.join(' · '))+'</b>':'')+'</div>')})
-      .catch(function(e){left--;if(e.status===401&&ME===who){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}out.push('<div>❌ '+esc(x.f.name)+' · '+esc(scanMsg(e))+'</div>')})
+        out.push([x.id,'<div data-f="'+x.id+'">'+(r.warn.length?'⚠️ ':'✅ ')+esc(x.f.name)+' · '+r.n+' รายการ ฿'+money(r.sum)+(r.warn.length?' · <b>'+esc(r.warn.join(' · '))+'</b>':'')+'</div>'])})
+      .catch(function(e){left--;if(e.status===401&&ME===who){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}out.push([x.id,'<div data-f="'+x.id+'">❌ '+esc(x.f.name)+' · '+esc(scanMsg(e))+'</div>'])})
       .then(function(){if(ME!==who)return;draw();renderFiles();sumItems()})})},Promise.resolve())}).then(function(){scanning--},function(e){scanning--;throw e})};
 scanIdCard=function(inp){if(!on())return o.id(inp);var c=inp.closest('.rvcard'),who=ME,x=null;scanning++;
   take(inp,function(f){if(!document.body.contains(c))return;x={f:f,id:add(f,'doc',RV_TAG)};FILES[FILES.length-1].card=+c.dataset.card;dropCardFiles(+c.dataset.card,x.id)}).then(function(){

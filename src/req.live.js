@@ -136,12 +136,12 @@ scanReceipts=function(inp,k){if(!on())return o.scan(inp,k);var L=[],who=ME;scann
     if(!L.length)return;
     if(!B.scan){$('scanOut').innerHTML='<span class="muted">แนบใบเสร็จแล้ว · กรอกรายการและยอดเงินเองในข้อ 1 (ระบบอ่านใบเสร็จอัตโนมัติยังไม่เปิด)</span>';return}
     var out=[],left=L.length;
-    function draw(){var b=$('scanOut');if(b)b.innerHTML=out.join('')+(left?'<div>⏳ กำลังอ่านใบเสร็จ '+(L.length-left+1)+' จาก '+L.length+'…</div>':'<div class="muted">ระบบช่วยกรอกให้ · กรุณาตรวจประเภท ยอดเงิน วันที่ และเลือก Project ก่อนส่ง</div>')}
+    function draw(){var b=$('scanOut');if(b)b.innerHTML=out.filter(function(x){return has(x[0])}).map(function(x){return x[1]}).join('')+(left?'<div>⏳ กำลังอ่านใบเสร็จ '+(L.length-left+1)+' จาก '+L.length+'…</div>':'<div class="muted">ระบบช่วยกรอกให้ · กรุณาตรวจประเภท ยอดเงิน วันที่ และเลือก Project ก่อนส่ง</div>')}
     draw();
     return L.reduce(function(p,x){return p.then(function(){if(ME!==who||!has(x.id)){left--;return}
       return scanFile(x.f,'receipt').then(function(j){left--;if(ME!==who||!has(x.id))return;var r=addScanned(k,x.id,j);if(!r)return;
-        out.push('<div>'+(r.warn.length?'⚠️ ':'✅ ')+esc(x.f.name)+' · '+r.n+' รายการ ฿'+money(r.sum)+(r.warn.length?' · <b>'+esc(r.warn.join(' · '))+'</b>':'')+'</div>')})
-      .catch(function(e){left--;if(e.status===401&&ME===who){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}out.push('<div>❌ '+esc(x.f.name)+' · '+esc(scanMsg(e))+'</div>')})
+        out.push([x.id,'<div data-f="'+x.id+'">'+(r.warn.length?'⚠️ ':'✅ ')+esc(x.f.name)+' · '+r.n+' รายการ ฿'+money(r.sum)+(r.warn.length?' · <b>'+esc(r.warn.join(' · '))+'</b>':'')+'</div>'])})
+      .catch(function(e){left--;if(e.status===401&&ME===who){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}out.push([x.id,'<div data-f="'+x.id+'">❌ '+esc(x.f.name)+' · '+esc(scanMsg(e))+'</div>'])})
       .then(function(){if(ME!==who)return;draw();renderFiles();sumItems()})})},Promise.resolve())}).then(function(){scanning--},function(e){scanning--;throw e})};
 scanIdCard=function(inp){if(!on())return o.id(inp);var c=inp.closest('.rvcard'),who=ME,x=null;scanning++;
   take(inp,function(f){if(!document.body.contains(c))return;x={f:f,id:add(f,'doc',RV_TAG)};FILES[FILES.length-1].card=+c.dataset.card;dropCardFiles(+c.dataset.card,x.id)}).then(function(){
