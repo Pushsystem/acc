@@ -120,7 +120,7 @@ function shrink(f){return new Promise(function(ok){if(!/^image\/(jpeg|png|webp)$
 function take(inp,each){if(B&&!B.files){inp.value='';toast('ไฟล์แนบยังไม่เปิดใช้ · ส่งคำขอโดยไม่แนบไฟล์ไปก่อน');return Promise.resolve()}var L=[].slice.call(inp.files);inp.value='';return L.reduce(function(p,f){return p.then(function(){return shrink(f)}).then(function(g){if(fileOk(g))each(g)})},Promise.resolve()).then(function(){renderFiles();sumItems()})}
 function add(f,kind,tag){var id=++FSEQ;FILES.push({id:id,u:keepBlob(f),type:f.type||'',name:f.name,kind:kind||'doc',size:f.size||0,tag:tag||''});return id}
 addFiles=function(inp,kind){if(!on())return o.addFiles(inp,kind);take(inp,function(f){add(f,kind,kind==='slip'?'สลิปโอนเงินคืน':'')})};
-/* อ่านใบเสร็จ / บัตรประชาชนด้วย AI (Worker /app/scan) · ได้แค่เติมฟอร์มให้ ผู้ขอตรวจก่อนส่งเสมอ */
+/* อ่านใบเสร็จ / บัตรประชาชน (Worker /app/scan → Google Drive OCR) · ได้แค่เติมฟอร์มให้ ผู้ขอตรวจก่อนส่งเสมอ */
 var scanning=0;
 function scanFile(f,kind){var s=store('pmc_auth')||{};return fetch(API+'/app/scan?kind='+kind,{method:'POST',headers:{'Content-Type':'application/octet-stream','Authorization':'Bearer '+s.token},body:f}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw Object.assign(new Error(j.error||'อ่านไฟล์ไม่สำเร็จ'),{status:r.status});return j})})}
 function has(id){return FILES.some(function(f){return f.id===id})}
@@ -128,7 +128,7 @@ function scanMsg(e){return e.status?e.message:'เชื่อมต่อไม
 function addScanned(k,id,j){var tb=document.querySelector('#itRc tbody'),n=0,sum=0,warn=[];if(!tb)return null;
   [].forEach.call(tb.querySelectorAll('tr'),function(tr){var c=tr.querySelectorAll('td');if(!tr.dataset.scan&&!Number(tr.querySelector('input[type=number]').value)&&!c[1].querySelector('input').value.trim())tr.remove()});
   j.receipts.forEach(function(r){
-    if(!r.sum_ok)warn.push('ยอดรายการไม่ตรงกับยอดรวมในใบเสร็จ'+(r.total?' (฿'+money(r.total)+')':''));if(!r.date)warn.push('อ่านวันที่ไม่ออก กรุณาใส่วันที่');
+    if(!r.sum_ok)warn.push(r.total?'ไม่แน่ใจยอดเงิน กรุณาตรวจยอด':'อ่านยอดเงินไม่ออก กรุณาใส่ยอด');if(!r.date)warn.push('อ่านวันที่ไม่ออก กรุณาใส่วันที่');
     r.items.forEach(function(i){addItem(k,{src:'rc',type:i.type,detail:i.detail||r.vendor,date:r.date,amount:i.amount,pno:lastProj(),scan:id});n++;sum+=i.amount;if(!r.date)tb.lastElementChild.querySelector('input[type=date]').value=''})});
   return {n:n,sum:sum,warn:warn}}
 scanReceipts=function(inp,k){if(!on())return o.scan(inp,k);var L=[],who=ME;scanning++;
@@ -136,7 +136,7 @@ scanReceipts=function(inp,k){if(!on())return o.scan(inp,k);var L=[],who=ME;scann
     if(!L.length)return;
     if(!B.scan){$('scanOut').innerHTML='<span class="muted">แนบใบเสร็จแล้ว · กรอกรายการและยอดเงินเองในข้อ 1 (ระบบอ่านใบเสร็จอัตโนมัติยังไม่เปิด)</span>';return}
     var out=[],left=L.length;
-    function draw(){var b=$('scanOut');if(b)b.innerHTML=out.join('')+(left?'<div>⏳ กำลังอ่านใบเสร็จ '+(L.length-left+1)+' จาก '+L.length+'…</div>':'<div class="muted">AI ช่วยกรอกให้ · กรุณาตรวจประเภท ยอดเงิน วันที่ และเลือก Project ก่อนส่ง</div>')}
+    function draw(){var b=$('scanOut');if(b)b.innerHTML=out.join('')+(left?'<div>⏳ กำลังอ่านใบเสร็จ '+(L.length-left+1)+' จาก '+L.length+'…</div>':'<div class="muted">ระบบช่วยกรอกให้ · กรุณาตรวจประเภท ยอดเงิน วันที่ และเลือก Project ก่อนส่ง</div>')}
     draw();
     return L.reduce(function(p,x){return p.then(function(){if(ME!==who||!has(x.id)){left--;return}
       return scanFile(x.f,'receipt').then(function(j){left--;if(ME!==who||!has(x.id))return;var r=addScanned(k,x.id,j);if(!r)return;
@@ -151,7 +151,7 @@ scanIdCard=function(inp){if(!on())return o.id(inp);var c=inp.closest('.rvcard'),
     return scanFile(x.f,'idcard').then(function(j){if(ME!==who||!document.body.contains(c))return;
       if(j.name)c.querySelector('.rvName').value=j.name;if(j.idcard){var e=c.querySelector('.rvId');e.value=j.idcard;maskId(e)}if(j.address)c.querySelector('.rvAddr').value=j.address;
       var w=[];if(!j.name)w.push('อ่านชื่อไม่ออก');if(!j.id_ok)w.push('เลขบัตรไม่ครบหรือไม่ถูกต้อง');if(!j.address)w.push('อ่านที่อยู่ไม่ออก');
-      m.innerHTML=w.length?'⚠️ <b>'+esc(w.join(' · '))+'</b> · กรุณาแก้ไขให้ถูกต้อง':'✅ AI อ่านบัตรแล้ว · กรุณาตรวจชื่อ เลขบัตร และที่อยู่อีกครั้ง';sumItems()})
+      m.innerHTML=w.length?'⚠️ <b>'+esc(w.join(' · '))+'</b> · กรุณาแก้ไขให้ถูกต้อง':'✅ อ่านบัตรแล้ว · กรุณาตรวจชื่อ เลขบัตร และที่อยู่อีกครั้ง';sumItems()})
     .catch(function(e){if(ME!==who)return;if(e.status===401){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}m.textContent='❌ '+scanMsg(e)})}).then(function(){scanning--},function(e){scanning--;throw e})};
 var sb0=submitReq;submitReq=function(k){if(on()&&scanning>0){toast('กำลังอ่านเอกสารอยู่ กรุณารอสักครู่');return}return sb0(k)};
 scanWhtCard=function(inp){if(!on())return o.wht(inp);var t=inp.closest('tr').dataset.t;take(inp,function(f){add(f,'doc',t);toast('แนบเอกสารแล้ว · กรุณากรอกข้อมูลเอง')})};
