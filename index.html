@@ -1042,7 +1042,7 @@ KIND_IDS.forEach(function(k){
     FILES=[];FSEQ=0;
     var ed=SUB.edit&&S.reqs.find(function(r){return r.id===SUB.edit});
     if(ed){
-      (ed.files||[]).forEach(function(f,i){var id=f.id||(i+1);FILES.push({id:id,u:f.u,type:f.type,name:f.name,kind:f.kind,size:f.size||0});FSEQ=Math.max(FSEQ,id)});
+      (ed.files||[]).forEach(function(f,i){var id=f.id||(i+1);FILES.push({id:id,u:f.u,type:f.type,name:f.name,kind:f.kind,size:f.size||0,tag:f.tag||''});FSEQ=Math.max(FSEQ,id)});
       if(KINDS[k].t==='pc'){if(ed.items.some(function(i){return i.src==='cert'}))showCert(true);(ed.vouchers||[]).forEach(function(v){addVoucher(k,v,true)})}
       ed.items.forEach(function(i){addItem(k,i)});$('fNote').value=ed.note||'';renderFiles();sumItems()}
     else{addItem(k,{src:'rc'});renderFiles()}
@@ -1284,14 +1284,21 @@ var RVSEQ=0;
 function showCert(on,k){$('certWrap').style.display=on?'block':'none';$('certBtn').style.display=on?'none':'';if(on&&k&&!document.querySelector('#itCert tbody tr'))addItem(k,{src:'cert'});if(!on)document.querySelector('#itCert tbody').innerHTML='';sumItems()}
 function addVoucher(k,v,noRow){
   v=v||{};var n=RVSEQ++,d=document.createElement('div');d.className='rvcard';d.dataset.card=n;if(v.no)d.dataset.no=v.no;d.style.cssText='border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px';
-  d.innerHTML='<div class="row"><b class="rvt">ใบสำคัญรับเงิน</b>'+(v.no?' <span class="pill p-info">'+esc(v.no)+'</span>':'')+'<span class="sp"></span><label class="btn sm" style="cursor:pointer">📷 สแกนบัตรประชาชน<input type="file" accept="image/*,application/pdf" style="display:none" onchange="scanIdCard(this)"></label><button class="btn sm bad" onclick="this.closest(\'.rvcard\').remove();sumItems()">ลบใบนี้</button></div>'+
+  d.innerHTML='<div class="row"><b class="rvt">ใบสำคัญรับเงิน</b>'+(v.no?' <span class="pill p-info">'+esc(v.no)+'</span>':'')+'<span class="sp"></span><label class="btn sm" style="cursor:pointer">📷 สแกนบัตรประชาชน<input type="file" accept="image/*,application/pdf" style="display:none" onchange="scanIdCard(this)"></label><button class="btn sm bad" onclick="removeVoucher(this)">ลบใบนี้</button></div>'+
     '<div class="grid3" style="margin-top:8px"><div class="field"><label>ชื่อ-สกุล ผู้รับเงิน *</label><input class="rvName" value="'+esc(v.name||'')+'" oninput="sumItems()"></div><div class="field"><label>เลขบัตรประชาชน *</label><input class="rvId" placeholder="x-xxxx-xxxxx-xx-x" maxlength="17" value="'+esc(v.idcard||'')+'" oninput="maskId(this)"></div><div class="field"><label>ที่อยู่ *</label><input class="rvAddr" value="'+esc(v.addr||'')+'"></div></div>'+
     '<div class="tbl-wrap items" style="margin-top:8px"><table id="itRv'+n+'" class="itbl" data-src="rv" data-card="'+n+'" style="min-width:700px"><thead><tr><th>ประเภท</th><th>รายละเอียด</th><th>วันที่</th><th>Project</th><th class="num">จำนวนเงิน</th><th></th></tr></thead><tbody></tbody></table></div>'+
     '<button class="btn sm" style="margin-top:8px" onclick="addItem(\''+k+'\',{src:\'rv\',card:'+n+'})">+ เพิ่มรายการของคนนี้</button>';
-  $('rvList').appendChild(d);if(!noRow)addItem(k,{src:'rv',card:n});numberVouchers();return n;
+  $('rvList').appendChild(d);if(!noRow)addItem(k,{src:'rv',card:n});numberVouchers();
+  if(v.name){var t=RV_TAG+' ใบที่ '+document.querySelectorAll('.rvcard').length;FILES.forEach(function(f){if(f.card==null&&f.tag===t){f.card=n;f.tag=RV_TAG}})}
+  return n;
 }
+/* รูปบัตรผูกกับใบสำคัญรับเงินด้วย f.card · ตอนส่งบันทึกเป็น tag "ใบสำคัญรับเงิน ใบที่ N" เพื่อผูกกลับได้ตอนแก้ไข */
+var RV_TAG='ใบสำคัญรับเงิน';
+function dropCardFiles(card,keep){var n=0;FILES=FILES.filter(function(f){var x=f.card===card&&f.id!==keep&&f.tag===RV_TAG;if(x)n++;return !x});return n}
+function removeVoucher(b){var c=b.closest('.rvcard'),n=dropCardFiles(+c.dataset.card);c.remove();numberVouchers();renderFiles();sumItems();if(n)toast('ลบใบสำคัญรับเงิน และรูปบัตรที่แนบไว้แล้ว')}
+function fileTagOut(f){if(f.card==null||f.tag!==RV_TAG)return f.tag||'';var i=[].findIndex.call(document.querySelectorAll('.rvcard'),function(c){return +c.dataset.card===f.card});return i<0?f.tag:RV_TAG+' ใบที่ '+(i+1)}
 function mockIdCard(seed){var d=[3];for(var i=1;i<12;i++)d.push((seed*7+i*3)%10);var t=0;for(i=0;i<12;i++)t+=d[i]*(13-i);d.push((11-t%11)%10);return d.join('')}
-function scanIdCard(inp){var f=inp.files[0];inp.value='';if(!f||!fileOk(f))return;var c=inp.closest('.rvcard'),id=++FSEQ;FILES.push({id:id,u:keepBlob(f),type:f.type||'',name:f.name,kind:'doc',size:f.size||0,tag:'ใบสำคัญรับเงิน'});renderFiles();toast('📷 AI กำลังอ่านบัตรประชาชน...');
+function scanIdCard(inp){var f=inp.files[0];inp.value='';if(!f||!fileOk(f))return;var c=inp.closest('.rvcard'),id=++FSEQ;FILES.push({id:id,u:keepBlob(f),type:f.type||'',name:f.name,kind:'doc',size:f.size||0,tag:RV_TAG,card:+c.dataset.card});dropCardFiles(+c.dataset.card,id);renderFiles();toast('📷 AI กำลังอ่านบัตรประชาชน...');
   setTimeout(function(){var L=[['นายสมศักดิ์ รับจ้าง','12/3 ถ.พหลโยธิน แขวงสามเสนใน เขตพญาไท กรุงเทพฯ 10400'],['นางสาวมณี ช่างดี','88 ม.4 ต.บางพลีใหญ่ อ.บางพลี จ.สมุทรปราการ 10540'],['นายวิชัย ขนส่งไว','45/7 ถ.เพชรเกษม แขวงบางหว้า เขตภาษีเจริญ กรุงเทพฯ 10160']],p=L[id%L.length];
     c.querySelector('.rvName').value=p[0];var e=c.querySelector('.rvId');e.value=mockIdCard(id);maskId(e);c.querySelector('.rvAddr').value=p[1];sumItems();toast('AI อ่านบัตรแล้ว (จำลอง) · กรุณาตรวจสอบความถูกต้องอีกครั้ง')},900)}
 function numberVouchers(){document.querySelectorAll('.rvcard').forEach(function(c,i){c.querySelector('.rvt').textContent='ใบสำคัญรับเงิน ใบที่ '+(i+1)})}
@@ -1411,7 +1418,7 @@ function submitReq(k){
   }
   if(!$('fBankNo').value.trim()){toast('กรุณาใส่เลขที่บัญชีรับเงิน');return}
   var ed=SUB.edit&&S.reqs.find(function(r){return r.id===SUB.edit}),byApprover=ed&&(ed.live?ed.byCode!==ME.code:ed.by!==u.name);
-  var draft={items:items,vouchers:vs,dept:$('fDept').value,payee:{name:$('fPayee').value,bankNo:$('fBankNo').value,bank:$('fBank').value},files:FILES.map(function(f){return {id:f.id,u:f.u,type:f.type,name:f.name,kind:f.kind,size:f.size,tag:f.tag||''}}),note:$('fNote').value,endDate:$('fEnd')?$('fEnd').value:'',ref:$('fRef')?$('fRef').value:''};
+  var draft={items:items,vouchers:vs,dept:$('fDept').value,payee:{name:$('fPayee').value,bankNo:$('fBankNo').value,bank:$('fBank').value},files:FILES.map(function(f){return {id:f.id,u:f.u,type:f.type,name:f.name,kind:f.kind,size:f.size,tag:fileTagOut(f)}}),note:$('fNote').value,endDate:$('fEnd')?$('fEnd').value:'',ref:$('fRef')?$('fRef').value:''};
   if(K.t==='clr'){draft.startDate=$('fStart').value;draft.projects=advProjs();draft.pdays=advDaysMap();draft.mgr=$('fMgr').value;draft.recvAmt=+$('fRecv').value||0;draft.recvDate=$('fRecvDate').value}
   if(K.t==='adv'){draft.startDate=$('fStart').value;draft.projects=advProjs();draft.pdays=advDaysMap();draft.workers=advWorkers();draft.mgr=$('fMgr').value}
   var mgL=$('fMgr')&&ME?$('fMgr').options[$('fMgr').selectedIndex].text:'';
@@ -4765,7 +4772,7 @@ scanReceipts=function(inp,k){if(!on())return o.scan(inp,k);var L=[],who=ME;scann
       .catch(function(e){left--;if(e.status===401&&ME===who){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}out.push('<div>❌ '+esc(x.f.name)+' · '+esc(scanMsg(e))+'</div>')})
       .then(function(){if(ME!==who)return;draw();renderFiles();sumItems()})})},Promise.resolve())}).then(function(){scanning--},function(e){scanning--;throw e})};
 scanIdCard=function(inp){if(!on())return o.id(inp);var c=inp.closest('.rvcard'),who=ME,x=null;scanning++;
-  take(inp,function(f){x={f:f,id:add(f,'doc','ใบสำคัญรับเงิน')}}).then(function(){
+  take(inp,function(f){if(!document.body.contains(c))return;x={f:f,id:add(f,'doc',RV_TAG)};FILES[FILES.length-1].card=+c.dataset.card;dropCardFiles(+c.dataset.card,x.id)}).then(function(){
     if(!x)return;if(!B.scan){toast('แนบบัตรแล้ว · กรุณากรอกข้อมูลเอง');return}
     var m=c.querySelector('.rvMsg');if(!m){m=document.createElement('div');m.className='rvMsg small';m.style.marginTop='6px';c.querySelector('.grid3').insertAdjacentElement('beforebegin',m)}
     m.textContent='⏳ กำลังอ่านบัตรประชาชน…';

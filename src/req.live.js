@@ -144,7 +144,7 @@ scanReceipts=function(inp,k){if(!on())return o.scan(inp,k);var L=[],who=ME;scann
       .catch(function(e){left--;if(e.status===401&&ME===who){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}out.push('<div>❌ '+esc(x.f.name)+' · '+esc(scanMsg(e))+'</div>')})
       .then(function(){if(ME!==who)return;draw();renderFiles();sumItems()})})},Promise.resolve())}).then(function(){scanning--},function(e){scanning--;throw e})};
 scanIdCard=function(inp){if(!on())return o.id(inp);var c=inp.closest('.rvcard'),who=ME,x=null;scanning++;
-  take(inp,function(f){x={f:f,id:add(f,'doc','ใบสำคัญรับเงิน')}}).then(function(){
+  take(inp,function(f){if(!document.body.contains(c))return;x={f:f,id:add(f,'doc',RV_TAG)};FILES[FILES.length-1].card=+c.dataset.card;dropCardFiles(+c.dataset.card,x.id)}).then(function(){
     if(!x)return;if(!B.scan){toast('แนบบัตรแล้ว · กรุณากรอกข้อมูลเอง');return}
     var m=c.querySelector('.rvMsg');if(!m){m=document.createElement('div');m.className='rvMsg small';m.style.marginTop='6px';c.querySelector('.grid3').insertAdjacentElement('beforebegin',m)}
     m.textContent='⏳ กำลังอ่านบัตรประชาชน…';
