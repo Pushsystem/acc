@@ -4849,10 +4849,29 @@ function inkOnly(src,w,h){var k=Math.min(1,1200/Math.max(w,h)),c=document.create
 /* ---- ลิงก์จากอีเมล: เปิดใบ / เอกสาร / ไฟล์แนบ / ช่องอนุมัติ ---- */
 var DEEP=null;
 window.deepSet=function(h){var m=DEEP_RE.exec(h||'');if(!m||!on())return false;DEEP={id:m[1],w:m[2]||''};VIEW='inbox';SUB={};history.replaceState(null,'','#inbox');return true};
+/* หน้าต่างยืนยันสั้น ๆ จากปุ่มในอีเมล */
+function askAct(r,yes){var st=r.step,rf=st===1&&needsRefund(r),id="'"+r.id+"'",L=[['ผู้ขอ',r.by],['ประเภท',KINDS[r.kind].short||''],['รายการ',r.items.length+' รายการ']];
+  var h='<h2 style="margin-bottom:2px">'+(yes?'ยืนยันอนุมัติ':st===2?'ไม่อนุมัติ':'ส่งกลับให้แก้ไข')+'</h2><div class="muted small">'+esc(r.id)+' · ขั้น'+STEP_NAME[st]+'</div>'+
+    '<div style="font-size:30px;font-weight:700;margin:10px 0 6px">฿'+money(total(r))+'</div><table style="min-width:0;width:auto;margin-bottom:6px">'+L.map(function(x){return '<tr><td class="muted" style="padding:2px 14px 2px 0;border:0">'+x[0]+'</td><td style="padding:2px 0;border:0">'+esc(x[1])+'</td></tr>'}).join('')+'</table>';
+  if(yes){
+    if(rf)h+='<label class="row small" style="gap:8px;margin:8px 0;background:var(--ok-soft);padding:10px;border-radius:8px;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="rfOk"><span>ตรวจสลิปแล้ว · <b>ได้รับเงินคืน ฿'+money(clrBalOf(r))+'</b> เข้าบัญชีบริษัท</span></label>';
+    if(st===1)h+='<div class="field"><label>ความเห็นการเงิน (ไม่บังคับ · แสดงในเอกสาร)</label><textarea id="fcTxt" rows="2"></textarea></div>';
+    h+='<button class="btn ok aaGo" style="width:100%;justify-content:center;font-size:17px;padding:13px;margin-top:8px" onclick="act('+id+')">✅ ยืนยันอนุมัติ</button>';
+  }else{
+    h+='<div class="field"><label>เหตุผล *</label><textarea id="rjWhy" rows="3" placeholder="'+(st===2?'เช่น งบเกิน':'เช่น ใบเสร็จไม่ชัด กรุณาแนบใหม่')+'"></textarea></div>';
+    h+=st===2?'<div class="small muted">ปิดเรื่องถาวร ส่งใหม่ไม่ได้</div><button class="btn bad aaGo" style="width:100%;justify-content:center;font-size:17px;padding:13px;margin-top:8px" id="aaNo">❌ ยืนยันไม่อนุมัติ</button>':
+      '<button class="btn bad aaGo" style="width:100%;justify-content:center;font-size:17px;padding:13px;margin-top:8px" onclick="returnReq('+id+',\'emp\')">↩️ ส่งกลับให้ผู้ขอแก้</button>'+(st===1?'<button class="btn" style="width:100%;justify-content:center;margin-top:8px" onclick="returnReq('+id+',\'mgr\')">↩️ ส่งกลับให้หัวหน้า</button>':'');
+  }
+  h+='<div class="row" style="margin-top:12px"><button class="btn" onclick="showReq('+id+')">เปิดดูใบเต็ม</button><span class="sp"></span><button class="btn" onclick="closeModal()">ปิด</button></div>';
+  openModal(h);$('modalBox').style.maxWidth='440px';
+  if($('aaNo'))$('aaNo').onclick=function(){var w=$('rjWhy').value.trim();if(!w){toast('กรุณาใส่เหตุผลที่ไม่อนุมัติ');return}send(this,r.id,'action',{action:'reject',comment:w},'ไม่อนุมัติแล้ว')};
+  if(!yes)$('rjWhy').focus()}
 function deepOpen(){var d=DEEP,w=d.w,r=S.reqs.find(function(x){return x.id===d.id});DEEP=null;
   if(!r){toast('ไม่พบใบ '+d.id+' หรือคุณไม่มีสิทธิ์ดู');return}
   if(formOpen()){toast('กำลังกรอกแบบฟอร์มอยู่ · เปิดใบ '+d.id+' จากรายการหลังส่งแล้ว');return}
-  VIEW=r.kind;SUB={tab:'list'};history.replaceState(null,'','#'+r.kind);render();showReq(r.id);
+  VIEW=r.kind;SUB={tab:'list'};history.replaceState(null,'','#'+r.kind);render();
+  if((w==='ok'||w==='no')&&canApprove(r)&&!(r.step===1&&needsRefund(r)&&!(r.refund&&r.refund.state==='paid'))){askAct(r,w==='ok');return}   /* ใบที่ต้องแจ้งโอนคืนก่อน → เปิดใบเต็ม */
+  showReq(r.id);
   if(/^f\d/.test(w)){var k=r.files.findIndex(function(f){return f.u==='a'+w.slice(1)});if(k<0)toast('ไฟล์นี้ถูกเอาออกจากใบแล้ว');else viewFile(r.id,k);return}
   if(w==='edit'){if(canEditOwner(r)||(canApprove(r)&&r.step<2))startEdit(r.id);else toast('ใบนี้คุณแก้ไขไม่ได้แล้ว');return}
   if(w==='ok'||w==='no'){if(!canApprove(r)){toast(r.status==='pending'?'ใบนี้ไม่ได้รอคุณอนุมัติในขั้นนี้':'ใบนี้ดำเนินการไปแล้ว');return}
