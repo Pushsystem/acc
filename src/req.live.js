@@ -126,17 +126,23 @@ function scanFile(f,kind){var s=store('pmc_auth')||{};return fetch(API+'/app/sca
 function has(id){return FILES.some(function(f){return f.id===id})}
 function scanMsg(e){return e.status?e.message:'เชื่อมต่อไม่ได้ กรุณากรอกเอง'}
 /* ช่องรายละเอียดของรายการจากใบเสร็จ: ขอบแดง + คำเตือนจนกว่าจะกรอก */
-function needDetail(tr){var e=tr.querySelectorAll('td')[1].querySelector('input'),w=document.createElement('div');w.className='small';w.style.cssText='color:var(--bad);margin-top:3px';w.textContent='⚠️ กรุณากรอกรายละเอียด';e.insertAdjacentElement('afterend',w);
+function needDetail(tr){var e=tr.querySelectorAll('td')[1].querySelector('input'),w=document.createElement('div');w.className='small needD';w.style.cssText='color:var(--bad);margin-top:3px';w.textContent='⚠️ กรุณากรอกรายละเอียด';e.insertAdjacentElement('afterend',w);
   var f=function(){var no=!e.value.trim();e.style.borderColor=no?'var(--bad)':'';w.style.display=no?'':'none'};e.addEventListener('input',f);f()}
-function addScanned(k,id,j){var tb=document.querySelector('#itRc tbody'),n=0,sum=0,warn=[];if(!tb)return null;
-  [].forEach.call(tb.querySelectorAll('tr'),function(tr){var c=tr.querySelectorAll('td');if(!tr.dataset.scan&&!Number(tr.querySelector('input[type=number]').value)&&!c[1].querySelector('input').value.trim())tr.remove()});
+/* แนบใบเสร็จปุ๊บ มีแถวของไฟล์นั้นทันที (ใช้แถวว่างที่มีอยู่ก่อน) → อ่านเสร็จเติมลงแถวเดิม ไม่เพิ่มแถวซ้ำ · ช่องที่ผู้ใช้แก้แล้วไม่ทับ */
+function scanRow(k,id,note){var tb=document.querySelector('#itRc tbody');if(!tb)return;
+  var tr=[].find.call(tb.querySelectorAll('tr'),function(tr){return !tr.dataset.scan&&!tr.dataset.own&&!Number(tr.querySelector('input[type=number]').value)&&!tr.children[1].querySelector('input').value.trim()})||addItem(k,{src:'rc'});
+  rowFile(tr,id,note);tr.addEventListener('input',function(e){e.target.dataset.own=1});return tr}
+function addScanned(k,id,j){var rows=[].slice.call(document.querySelectorAll('#itRc tbody tr[data-scan="'+id+'"]')),n=0,sum=0,warn=[],dup={};if(!rows.length)return null;
+  function w(t){if(!dup[t]){dup[t]=1;warn.push(t)}}
   j.receipts.forEach(function(r){
-    if(!r.sum_ok)warn.push(r.total?'ไม่แน่ใจยอดเงิน กรุณาตรวจยอด':'อ่านยอดเงินไม่ออก กรุณาใส่ยอด');if(!r.date)warn.push('อ่านวันที่ไม่ออก กรุณาใส่วันที่');
-    if(!r.items.some(function(i){return i.detail}))warn.push('กรุณากรอกรายละเอียดเอง');
-    r.items.forEach(function(i){addItem(k,{src:'rc',type:i.type,detail:i.detail,date:r.date,amount:i.amount,pno:lastProj(),scan:id});n++;sum+=i.amount;if(!r.date)tb.lastElementChild.querySelector('input[type=date]').value='';if(!i.detail)needDetail(tb.lastElementChild)})});
+    if(!r.sum_ok)w(r.total?'ไม่แน่ใจยอดเงิน กรุณาตรวจยอด':'อ่านยอดเงินไม่ออก กรุณาใส่ยอด');if(!r.date)w('อ่านวันที่ไม่ออก กรุณาใส่วันที่');
+    r.items.forEach(function(i){var tr=rows[n]||addItem(k,{src:'rc',pno:lastProj(),scan:id}),c=tr.children,ty=c[0].querySelector('select'),de=c[1].querySelector('input'),da=c[2].querySelector('input'),am=c[4].querySelector('input');
+      if(!ty.dataset.own&&i.type)ty.value=i.type;if(!de.dataset.own&&i.detail)de.value=i.detail;if(!da.dataset.own)da.value=r.date||'';
+      if(!am.dataset.own||!am.value)am.value=i.amount||'';else if(i.amount&&Math.abs(am.value-i.amount)>=.01)w('ยอดที่กรอกไว้ไม่ตรงกับใบเสร็จ (อ่านได้ ฿'+money(i.amount)+')');
+      if(!de.value.trim())w('กรุณากรอกรายละเอียดเอง');if(!tr.querySelector('.needD'))needDetail(tr);rowFile(tr,id);n++;sum+=Number(am.value)||0})});
   return {n:n,sum:sum,warn:warn}}
 scanReceipts=function(inp,k){if(!on())return o.scan(inp,k);var L=[],who=ME;scanning++;
-  take(inp,function(f){L.push({f:f,id:add(f,'scan')})}).then(function(){
+  take(inp,function(f){var id=add(f,'scan');L.push({f:f,id:id});scanRow(k,id,B.scan?'⏳ กำลังอ่าน… (จะเติมให้ในแถวนี้)':'')}).then(function(){
     if(!L.length)return;
     if(!B.scan){$('scanOut').innerHTML='<span class="muted">แนบใบเสร็จแล้ว · กรอกรายการและยอดเงินเองในข้อ 1 (ระบบอ่านใบเสร็จอัตโนมัติยังไม่เปิด)</span>';return}
     var out=[],left=L.length;
@@ -145,7 +151,7 @@ scanReceipts=function(inp,k){if(!on())return o.scan(inp,k);var L=[],who=ME;scann
     return L.reduce(function(p,x){return p.then(function(){if(ME!==who||!has(x.id)){left--;return}
       return scanFile(x.f,'receipt').then(function(j){left--;if(ME!==who||!has(x.id))return;var r=addScanned(k,x.id,j);if(!r)return;
         out.push([x.id,'<div data-f="'+x.id+'">'+(r.warn.length?'⚠️ ':'✅ ')+esc(x.f.name)+' · '+r.n+' รายการ ฿'+money(r.sum)+(r.warn.length?' · <b>'+esc(r.warn.join(' · '))+'</b>':'')+'</div>'])})
-      .catch(function(e){left--;if(e.status===401&&ME===who){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}out.push([x.id,'<div data-f="'+x.id+'">❌ '+esc(x.f.name)+' · '+esc(scanMsg(e))+'</div>'])})
+      .catch(function(e){left--;if(e.status===401&&ME===who){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}[].forEach.call(document.querySelectorAll('#itRc tr[data-scan="'+x.id+'"]'),function(tr){rowFile(tr,x.id,'อ่านไม่ได้ กรุณากรอกเอง');if(!tr.querySelector('.needD'))needDetail(tr)});out.push([x.id,'<div data-f="'+x.id+'">❌ '+esc(x.f.name)+' · '+esc(scanMsg(e))+'</div>'])})
       .then(function(){if(ME!==who)return;draw();renderFiles();sumItems()})})},Promise.resolve())}).then(function(){scanning--},function(e){scanning--;throw e})};
 scanIdCard=function(inp){if(!on())return o.id(inp);var c=inp.closest('.rvcard'),who=ME,x=null;scanning++;
   take(inp,function(f){if(!document.body.contains(c))return;x={f:f,id:add(f,'doc',RV_TAG)};FILES[FILES.length-1].card=+c.dataset.card;dropCardFiles(+c.dataset.card,x.id)}).then(function(){
