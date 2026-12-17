@@ -128,6 +128,7 @@ tbody tr:hover{background:var(--blue-soft)}
 .modal.show{display:flex}
 .modal .box{background:var(--card);border-radius:14px;padding:20px;width:100%;max-width:720px;border:1px solid var(--line)}
 /* ตารางรายการใน popup คำขอเบิก: พอดีจอ ไม่เลื่อนซ้ายขวา */
+.tbl-wrap:has(>#itRc):not(:has(tbody tr)){display:none}
 .rq-it{table-layout:fixed;width:100%;min-width:0!important}
 .rq-it td{overflow-wrap:anywhere;vertical-align:top}
 .rq-it .d3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
@@ -1050,14 +1051,14 @@ KIND_IDS.forEach(function(k){
     if(!$('fTot'))return;
     if($('clrTbl')){if(!$('clrTbl').dataset.ok){FILES=[];FSEQ=0;var ec=SUB.edit&&S.reqs.find(function(r){return r.id===SUB.edit});if(ec)(ec.files||[]).forEach(function(f,i){var id=f.id||(i+1);FILES.push({id:id,u:f.u,type:f.type,name:f.name,kind:f.kind,size:f.size||0,tag:f.tag||''});FSEQ=Math.max(FSEQ,id)});initClr(ec,k)}return}
     if($('advTbl')){if(!$('advTbl').dataset.ok){FILES=[];FSEQ=0;var ea=SUB.edit&&S.reqs.find(function(r){return r.id===SUB.edit});if(ea)(ea.files||[]).forEach(function(f,i){var id=f.id||(i+1);FILES.push({id:id,u:f.u,type:f.type,name:f.name,kind:f.kind,size:f.size||0});FSEQ=Math.max(FSEQ,id)});initAdv(ea)}return}
-    if(document.querySelector('.itbl tbody tr'))return;
+    var t0=$('itRc')||document.querySelector('.itbl');if(t0.dataset.ok||document.querySelector('.itbl tbody tr'))return;t0.dataset.ok=1;
     FILES=[];FSEQ=0;
     var ed=SUB.edit&&S.reqs.find(function(r){return r.id===SUB.edit});
     if(ed){
       (ed.files||[]).forEach(function(f,i){var id=f.id||(i+1);FILES.push({id:id,u:f.u,type:f.type,name:f.name,kind:f.kind,size:f.size||0,tag:f.tag||''});FSEQ=Math.max(FSEQ,id)});
       if(KINDS[k].t==='pc'){if(ed.items.some(function(i){return i.src==='cert'}))showCert(true);(ed.vouchers||[]).forEach(function(v){addVoucher(k,v,true)})}
       linkScans(ed.items).forEach(function(i){addItem(k,i)});FILES.forEach(function(f){if(/^ใบเสร็จ รายการที่ /.test(f.tag||''))f.tag=''});$('fNote').value=ed.note||'';renderFiles();sumItems()}
-    else{addItem(k,{src:'rc'});renderFiles()}
+    else{if(!$('itRc'))addItem(k,{src:'rc'});renderFiles()}   /* Petty Cash: เริ่มแบบไม่มีแถว · ขึ้นเมื่อแนบใบเสร็จหรือกดเพิ่มรายการ */
   };
 });
 function reqForm(k){
@@ -1417,6 +1418,8 @@ function submitReq(k){
     if(advDays($('fStart').value,$('fEnd').value)<1){toast('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มต้น');return}
   }
   if(ME&&K.t==='pc'&&!$('fMgr').value){toast('กรุณาเลือกหัวหน้า (ผู้อนุมัติขั้น 1)');return}
+  var nz=K.t==='pc'&&[].find.call(document.querySelectorAll('.itbl tbody tr'),function(tr){var c=tr.querySelectorAll('td');return (tr.dataset.scan||c[1].querySelector('input').value.trim())&&!(Number(tr.querySelector('input[type=number]').value)>0)});
+  if(nz){var ne=nz.querySelector('input[type=number]');ne.focus();toast('มีรายการที่ยังไม่ได้ใส่จำนวนเงิน');return}
   if(!items.length){toast('กรุณาใส่จำนวนเงินอย่างน้อย 1 รายการ');return}
   if((K.t==='adv'||K.t==='clr')&&items.some(function(i){return i.pno==='*'})){var dm=advDaysMap();if(advProjs().some(function(p){return !(dm[p]>0)})){toast('กรุณาใส่จำนวนวันของทุกโครงการ (ใช้แบ่งค่าใช้จ่ายร่วม)');return}}
   if(items.some(function(i){return !i.pno})){document.querySelectorAll('.ipno').forEach(fixProj);toast(K.t!=='pc'?'มีรายการค่าใช้จ่ายที่ยังไม่ได้เลือกโครงการ':'มีรายการที่ยังไม่ได้เลือก Project หรือพิมพ์ไม่ตรงกับรายการ');return}
