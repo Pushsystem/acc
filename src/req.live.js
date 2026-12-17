@@ -11,7 +11,7 @@ var seeding=false;
 load=function(){seeding=true;try{o.load()}finally{seeding=false}demo=S.reqs;if(on())S.reqs=B?B.rows:[]};
 save=function(){if(!on()){o.save();return}var q=S.reqs;S.reqs=demo||[];try{o.save()}finally{S.reqs=q}};
 start=function(){o.start();if(on())pull()};
-logout=function(){seq++;if(S&&demo)S.reqs=demo;B=null;at=0;msg='';PM={};busy=false;FILES=[];Object.keys(BLOBS).forEach(function(u){try{URL.revokeObjectURL(BLOBS[u].url)}catch(e){}});BLOBS={};SIGS={};closeViewer();o.logout()};
+logout=function(){seq++;if(S&&demo)S.reqs=demo;B=null;at=0;msg='';PM={};busy=false;FILES=[];Object.keys(BLOBS).forEach(function(u){try{URL.revokeObjectURL(BLOBS[u].url)}catch(e){}});BLOBS={};SIGS={};try{if(ME)sessionStorage.removeItem('pmc_sign_'+ME.code)}catch(e){}closeViewer();o.logout()};
 function th(iso){if(!iso)return '';var d=new Date(new Date(iso).getTime()+7*36e5);return isNaN(d)?'':d.toISOString().slice(0,16).replace('T',' ')}
 function people(){return B?B.people:[]}
 function byCode(c){return people().find(function(p){return p.code===c})}
@@ -46,7 +46,7 @@ function pull(done,fail){
     PM={};Object.keys(pj).forEach(function(c){pj[c].forEach(function(p){if(!PM[p[0]])PM[p[0]]=p[1]})});
     B.rows=j.reqs.map(conv).sort(function(a,b){return a.created<b.created?-1:1});S.reqs=B.rows;at=Date.now();msg='';
     var dl=$('empDL');if(dl)dl.remove();
-    window.pmReq=ME;if(formOpen()&&!first)renderNav();else render();if(done)done()})
+    window.pmReq=ME;if(formOpen()&&!first)renderNav();else render();if(done)done();if(first)askSign()})
   .catch(function(e){if(n!==seq||ME!==who)return;if(e.status===401){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}window.pmReq=ME;msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';if(first)render();else toast(msg);if(fail)fail()})}
 window.reqReload=function(){pull(function(){toast('โหลดข้อมูลล่าสุดแล้ว')})};
 var go0=go;go=function(v){go0(v);if(on()&&B&&Date.now()-at>60000)pull()};
@@ -125,12 +125,15 @@ var scanning=0;
 function scanFile(f,kind){var s=store('pmc_auth')||{};return fetch(API+'/app/scan?kind='+kind,{method:'POST',headers:{'Content-Type':'application/octet-stream','Authorization':'Bearer '+s.token},body:f}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw Object.assign(new Error(j.error||'อ่านไฟล์ไม่สำเร็จ'),{status:r.status});return j})})}
 function has(id){return FILES.some(function(f){return f.id===id})}
 function scanMsg(e){return e.status?e.message:'เชื่อมต่อไม่ได้ กรุณากรอกเอง'}
+/* ช่องรายละเอียดของรายการจากใบเสร็จ: ขอบแดง + คำเตือนจนกว่าจะกรอก */
+function needDetail(tr){var e=tr.querySelectorAll('td')[1].querySelector('input'),w=document.createElement('div');w.className='small';w.style.cssText='color:var(--bad);margin-top:3px';w.textContent='⚠️ กรุณากรอกรายละเอียด';e.insertAdjacentElement('afterend',w);
+  var f=function(){var no=!e.value.trim();e.style.borderColor=no?'var(--bad)':'';w.style.display=no?'':'none'};e.addEventListener('input',f);f()}
 function addScanned(k,id,j){var tb=document.querySelector('#itRc tbody'),n=0,sum=0,warn=[];if(!tb)return null;
   [].forEach.call(tb.querySelectorAll('tr'),function(tr){var c=tr.querySelectorAll('td');if(!tr.dataset.scan&&!Number(tr.querySelector('input[type=number]').value)&&!c[1].querySelector('input').value.trim())tr.remove()});
   j.receipts.forEach(function(r){
     if(!r.sum_ok)warn.push(r.total?'ไม่แน่ใจยอดเงิน กรุณาตรวจยอด':'อ่านยอดเงินไม่ออก กรุณาใส่ยอด');if(!r.date)warn.push('อ่านวันที่ไม่ออก กรุณาใส่วันที่');
-    if(!r.items.some(function(i){return i.detail}))warn.push('อ่านรายละเอียดไม่ออก กรุณากรอกรายละเอียด');
-    r.items.forEach(function(i){addItem(k,{src:'rc',type:i.type,detail:i.detail,date:r.date,amount:i.amount,pno:lastProj(),scan:id});n++;sum+=i.amount;if(!r.date)tb.lastElementChild.querySelector('input[type=date]').value=''})});
+    if(!r.items.some(function(i){return i.detail}))warn.push('กรุณากรอกรายละเอียดเอง');
+    r.items.forEach(function(i){addItem(k,{src:'rc',type:i.type,detail:i.detail,date:r.date,amount:i.amount,pno:lastProj(),scan:id});n++;sum+=i.amount;if(!r.date)tb.lastElementChild.querySelector('input[type=date]').value='';if(!i.detail)needDetail(tb.lastElementChild)})});
   return {n:n,sum:sum,warn:warn}}
 scanReceipts=function(inp,k){if(!on())return o.scan(inp,k);var L=[],who=ME;scanning++;
   take(inp,function(f){L.push({f:f,id:add(f,'scan')})}).then(function(){
@@ -183,12 +186,15 @@ function inkOnly(src,w,h){var k=Math.min(1,1200/Math.max(w,h)),c=document.create
   for(i=0;i<d.length;i+=4){var a=Math.max(0,Math.min(1,(bg-40-(d[i]*.3+d[i+1]*.59+d[i+2]*.11))/45));d[i+3]=Math.round(a*255);if(a>.5){var p=i/4,px=p%c.width,py=(p-px)/c.width;if(px<X0)X0=px;if(px>X1)X1=px;if(py<Y0)Y0=py;if(py>Y1)Y1=py}}
   if(X1-X0<8||Y1-Y0<4)return null;x.putImageData(D,0,0);X0=Math.max(0,X0-4);Y0=Math.max(0,Y0-4);X1=Math.min(c.width-1,X1+4);Y1=Math.min(c.height-1,Y1+4);
   var W=X1-X0+1,T=Y1-Y0+1,z=Math.min(1,600/W,240/T),r=document.createElement('canvas');r.width=Math.max(1,Math.round(W*z));r.height=Math.max(1,Math.round(T*z));r.getContext('2d').drawImage(c,X0,Y0,W,T,0,0,r.width,r.height);return r}
-window.signBox=function(){if(!on()||!B)return;PAD={cv:null,drawn:false};
-  openModal('<h2>✍️ ลายเซ็นของฉัน</h2><p class="muted small">ใช้ในเอกสารคำขอเบิกที่คุณยื่นหรืออนุมัติ · ตั้งได้เฉพาะของตัวเอง · ถ้าเปลี่ยนภายหลัง เอกสารเก่ายังใช้ลายเซ็นเดิม</p>'+
+/* เข้าใช้งานครั้งแรก (ยังไม่มีลายเซ็น): เด้งให้ตั้ง · กดไว้ทีหลังได้ จะเด้งอีกครั้งเมื่อล็อกอินรอบหน้า */
+function askSign(){var who=ME,k='pmc_sign_'+who.code;if(!B||!B.files||B.sign!==0)return;try{if(sessionStorage.getItem(k))return}catch(e){}
+  if($('modal').classList.contains('show')){setTimeout(function(){if(ME===who)askSign()},1500);return}try{sessionStorage.setItem(k,'1')}catch(e){}signBox(true)}
+window.signBox=function(first){if(!on()||!B)return;PAD={cv:null,drawn:false};
+  openModal('<h2>✍️ '+(first?'ตั้งลายเซ็นก่อนเริ่มใช้งาน':'ลายเซ็นของฉัน')+'</h2>'+(first?'<div class="card" style="background:var(--blue-soft);border:0;padding:10px 12px;margin-bottom:8px"><b>กรุณาบันทึกลายเซ็นของคุณ</b> วาดในกรอบหรืออัปโหลดรูปก็ได้<br><span class="small">ทำครั้งเดียว ครั้งต่อไประบบใส่ในเอกสารให้เอง</span></div>':'')+'<p class="muted small">ใช้ในเอกสารคำขอเบิกที่คุณยื่นหรืออนุมัติ · ตั้งได้เฉพาะของตัวเอง · ถ้าเปลี่ยนภายหลัง เอกสารเก่ายังใช้ลายเซ็นเดิม</p>'+
     (B.sign?'<div class="small"><b>ที่ใช้อยู่ตอนนี้</b><div id="sgNow" style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;min-height:60px;width:fit-content;min-width:160px;margin:4px 0 10px">…</div></div>':'')+
     '<div class="small"><b>เซ็นในกรอบนี้</b> (ใช้เมาส์ นิ้ว หรือปากกา)</div><canvas id="sgPad" width="1000" height="360" style="width:100%;aspect-ratio:1000/360;background:#fff;border:2px dashed var(--line);border-radius:10px;touch-action:none;cursor:crosshair;display:block;margin-top:4px"></canvas>'+
     '<div class="row" style="margin-top:8px"><button class="btn sm" onclick="signClear()">ล้าง</button><span class="muted small">หรือ</span><label class="btn sm" style="cursor:pointer">🖼️ อัปโหลดรูปลายเซ็น<input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="signFile(this)"></label><span class="small muted" id="sgMsg">ถ่ายบนกระดาษขาวได้ ระบบตัดพื้นหลังให้</span></div>'+
-    '<div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn pri" id="sgSave" onclick="signSave()">บันทึกลายเซ็น</button></div>');
+    '<div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" onclick="closeModal()">'+(first?'ไว้ทีหลัง':'ยกเลิก')+'</button><button class="btn pri" id="sgSave" onclick="signSave()">บันทึกลายเซ็น</button></div>');
   if(B.sign)signImg(B.sign,'').then(function(u){var e=$('sgNow');if(e)putSign({el:e,u:u},60)}).catch(function(){var e=$('sgNow');if(e)e.textContent='เปิดรูปไม่ได้'});
   var c=$('sgPad'),x=c.getContext('2d'),last=null;signClear();
   function pt(e){var r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}
