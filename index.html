@@ -4854,6 +4854,7 @@ function deepOpen(){var d=DEEP,w=d.w,r=S.reqs.find(function(x){return x.id===d.i
   if(formOpen()){toast('กำลังกรอกแบบฟอร์มอยู่ · เปิดใบ '+d.id+' จากรายการหลังส่งแล้ว');return}
   VIEW=r.kind;SUB={tab:'list'};history.replaceState(null,'','#'+r.kind);render();showReq(r.id);
   if(/^f\d/.test(w)){var k=r.files.findIndex(function(f){return f.u==='a'+w.slice(1)});if(k<0)toast('ไฟล์นี้ถูกเอาออกจากใบแล้ว');else viewFile(r.id,k);return}
+  if(w==='edit'){if(canEditOwner(r)||(canApprove(r)&&r.step<2))startEdit(r.id);else toast('ใบนี้คุณแก้ไขไม่ได้แล้ว');return}
   if(w==='ok'||w==='no'){if(!canApprove(r)){toast(r.status==='pending'?'ใบนี้ไม่ได้รอคุณอนุมัติในขั้นนี้':'ใบนี้ดำเนินการไปแล้ว');return}
     var i=$('rjWhy'),c=i&&i.closest('.card');if(!c)return;c.style.outline='3px solid '+(w==='ok'?'var(--ok)':'var(--bad)');setTimeout(function(){c.scrollIntoView({block:'center'});if(w==='no')i.focus()},80);return}
   if(w){if(docsOf(r).some(function(x){return x[0]===w}))showDoc(r.id,w);else toast('ใบนี้ไม่มีเอกสารนี้แล้ว')}}
