@@ -46,7 +46,7 @@ function pull(done,fail){
     PM={};Object.keys(pj).forEach(function(c){pj[c].forEach(function(p){if(!PM[p[0]])PM[p[0]]=p[1]})});
     B.rows=j.reqs.map(conv).sort(function(a,b){return a.created<b.created?-1:1});S.reqs=B.rows;at=Date.now();msg='';
     var dl=$('empDL');if(dl)dl.remove();
-    window.pmReq=ME;if(formOpen()&&!first)renderNav();else render();if(done)done();if(first)askSign()})
+    window.pmReq=ME;if(formOpen()&&!first)renderNav();else render();if(done)done();if(DEEP)deepOpen();else if(first)askSign()})
   .catch(function(e){if(n!==seq||ME!==who)return;if(e.status===401){toast('หมดเวลาใช้งาน กรุณาล็อกอินใหม่');logout();return}window.pmReq=ME;msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';if(first)render();else toast(msg);if(fail)fail()})}
 window.reqReload=function(){pull(function(){toast('โหลดข้อมูลล่าสุดแล้ว')})};
 var go0=go;go=function(v){go0(v);if(on()&&B&&Date.now()-at>60000)pull()};
@@ -187,6 +187,18 @@ function inkOnly(src,w,h){var k=Math.min(1,1200/Math.max(w,h)),c=document.create
   if(X1-X0<8||Y1-Y0<4)return null;x.putImageData(D,0,0);X0=Math.max(0,X0-4);Y0=Math.max(0,Y0-4);X1=Math.min(c.width-1,X1+4);Y1=Math.min(c.height-1,Y1+4);
   var W=X1-X0+1,T=Y1-Y0+1,z=Math.min(1,600/W,240/T),r=document.createElement('canvas');r.width=Math.max(1,Math.round(W*z));r.height=Math.max(1,Math.round(T*z));r.getContext('2d').drawImage(c,X0,Y0,W,T,0,0,r.width,r.height);return r}
 /* เข้าใช้งานครั้งแรก (ยังไม่มีลายเซ็น): เด้งให้ตั้ง · กดไว้ทีหลังได้ จะเด้งอีกครั้งเมื่อล็อกอินรอบหน้า */
+/* ---- ลิงก์จากอีเมล: เปิดใบ / เอกสาร / ไฟล์แนบ / ช่องอนุมัติ ---- */
+var DEEP=null;
+window.deepSet=function(h){var m=DEEP_RE.exec(h||'');if(!m||!on())return false;DEEP={id:m[1],w:m[2]||''};VIEW='inbox';SUB={};history.replaceState(null,'','#inbox');return true};
+function deepOpen(){var d=DEEP,w=d.w,r=S.reqs.find(function(x){return x.id===d.id});DEEP=null;
+  if(!r){toast('ไม่พบใบ '+d.id+' หรือคุณไม่มีสิทธิ์ดู');return}
+  if(formOpen()){toast('กำลังกรอกแบบฟอร์มอยู่ · เปิดใบ '+d.id+' จากรายการหลังส่งแล้ว');return}
+  VIEW=r.kind;SUB={tab:'list'};history.replaceState(null,'','#'+r.kind);render();showReq(r.id);
+  if(/^f\d/.test(w)){var k=r.files.findIndex(function(f){return f.u==='a'+w.slice(1)});if(k<0)toast('ไฟล์นี้ถูกเอาออกจากใบแล้ว');else viewFile(r.id,k);return}
+  if(w==='ok'||w==='no'){if(!canApprove(r)){toast(r.status==='pending'?'ใบนี้ไม่ได้รอคุณอนุมัติในขั้นนี้':'ใบนี้ดำเนินการไปแล้ว');return}
+    var i=$('rjWhy'),c=i&&i.closest('.card');if(!c)return;c.style.outline='3px solid '+(w==='ok'?'var(--ok)':'var(--bad)');setTimeout(function(){c.scrollIntoView({block:'center'});if(w==='no')i.focus()},80);return}
+  if(w){if(docsOf(r).some(function(x){return x[0]===w}))showDoc(r.id,w);else toast('ใบนี้ไม่มีเอกสารนี้แล้ว')}}
+window.addEventListener('hashchange',function(){if(on()&&deepSet(location.hash.slice(1)))pull()});
 function askSign(){var who=ME,k='pmc_sign_'+who.code;if(!B||!B.files||B.sign!==0)return;try{if(sessionStorage.getItem(k))return}catch(e){}
   if($('modal').classList.contains('show')){setTimeout(function(){if(ME===who)askSign()},1500);return}try{sessionStorage.setItem(k,'1')}catch(e){}signBox(true)}
 window.signBox=function(first){if(!on()||!B)return;PAD={cv:null,drawn:false};
@@ -213,4 +225,6 @@ window.signSave=function(){if(busy)return;var c=$('sgPad'),k=PAD.drawn?inkOnly(c
 /* ---- พิมพ์ / บันทึกเอกสารเป็น PDF ---- */
 docPrint=function(btn){var el=btn.closest('#modalBox').querySelector('.rq-doc');if(!el)return;var w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาต');return}
   w.document.write('<!doctype html><meta charset="utf-8"><title>เอกสาร</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&family=Sarabun:wght@400;700&display=swap"><style>@page{size:A4;margin:14mm}body{font-family:Sarabun,sans-serif;margin:0}table{border-collapse:collapse}</style>'+el.outerHTML);w.document.close();w.onload=function(){w.focus();w.print()};setTimeout(function(){try{w.focus();w.print()}catch(e){}},900)};
+/* ล็อกอินเสร็จก่อนสคริปต์นี้โหลด (start ตัวเดิมทำงานไปแล้ว) → รับช่วงต่อ */
+if(on()&&!seq){deepSet(location.hash.slice(1));pull()}
 })();
