@@ -3,7 +3,7 @@
 var B=null,at=0,seq=0,msg='',demo=null,busy=false,PM={};
 var KOF={'Push Media|pc':'pc','Push Media|adv':'adv','Push Media|clr':'clr','Push Logix|pc':'pl','Push Logix|adv':'pladv','Push Logix|clr':'plclr'};
 var o={load:load,save:save,start:start,logout:logout,proj:projList,pn:pname,aps:apsOf,can:canApprove,all:reqSeeAll,vis:reqVis,pill:statusPill,clr:clrOf,view:viewFile,person:personOf,
-  act:act,ret:returnReq,rej:rejectFinal,ask:askRefund,slip:refundSlip,bulk:bulkApprove,scan:scanReceipts,id:scanIdCard,wht:scanWhtCard,show:showReq,fin:VIEWS.finrep,inbox:VIEWS.inbox,owner:canEditOwner,addFiles:addFiles};
+  act:act,ret:returnReq,rej:rejectFinal,ask:askRefund,redo:refundRedo,slip:refundSlip,bulk:bulkApprove,scan:scanReceipts,id:scanIdCard,wht:scanWhtCard,show:showReq,fin:VIEWS.finrep,inbox:VIEWS.inbox,owner:canEditOwner,addFiles:addFiles};
 function on(){return !!ME}
 window.reqLive=on;window.reqScanOn=function(){return !!(on()&&B&&B.scan)};
 /* ---- เก็บข้อมูลจริงในหน่วยความจำเท่านั้น ไม่ลงเครื่อง ---- */
@@ -24,7 +24,7 @@ function conv(x){
     if(a==='submit')t='ยื่นคำขอ';else if(a==='resubmit')t='แก้ไขและส่งใหม่';else if(a==='cancel')t='ยกเลิกคำขอ'+c;
     else if(a==='approve')t=(i<lastRet?'(รอบก่อนส่งกลับ) ':'')+'อนุมัติขั้น '+(s.step+1)+' ('+STEP_NAME[s.step]+')'+(s.comment?' · ความเห็น: '+s.comment:'');
     else if(a==='return')t='ส่งกลับให้แก้ไข'+c;else if(a==='reject')t='ไม่อนุมัติ'+c;
-    else if(a==='refund_ask')t='ตรวจเอกสารถูกต้อง · แจ้งให้ผู้ขอโอนเงินคืน ฿'+money(s.comment);else if(a==='refund_slip')t='แนบสลิปโอนเงินคืน ฿'+money(s.comment);else if(a==='refund_ok')t='ยืนยันได้รับเงินคืน ฿'+money(s.comment)+' (ตรวจสลิปแล้ว)';
+    else if(a==='refund_ask')t=/^R:/.test(s.comment||'')?'ตีกลับสลิปโอนเงินคืน · '+s.comment.slice(2)+' · ให้ผู้ขอแนบใหม่':'ตรวจเอกสารถูกต้อง · แจ้งให้ผู้ขอโอนเงินคืน ฿'+money(s.comment);else if(a==='refund_slip')t='แนบสลิปโอนเงินคืน ฿'+money(s.comment);else if(a==='refund_ok')t='ยืนยันได้รับเงินคืน ฿'+money(s.comment)+' (ตรวจสลิปแล้ว)';
     else t=s.by_code===x.by_code?'แก้ไขโดยผู้ขอ':'แก้ไขโดย'+(STEP_NAME[s.step]||'ผู้อนุมัติ')+' (แทนผู้ขอ)';
     return {at:th(s.at),by:nm(s.by,s.by_code),act:t,sign:s.sign,own:a==='submit'||a==='resubmit'}});
   if(x.status==='returned'||x.returned_to==='manager'){var r=st.filter(function(s){return s.action==='return'}).pop();if(r)back={to:x.status==='returned'?'emp':'mgr',by:r.by,role:STEP_NAME[r.step]||'',why:r.comment}}
@@ -33,7 +33,7 @@ function conv(x){
     files:(x.files||[]).map(function(a){return {u:'a'+a.id,type:a.mime,name:a.name||'ไฟล์',kind:a.kind,tag:a.tag||'',size:a.bytes}})};
   if(!R.projects)delete R.projects;
   if(f.paid&&f.paid.date)R.paid={date:f.paid.date,by:f.paid.by,at:th(f.paid.at)};
-  if(rf){R.refund={state:rf.state,amt:rf.amt,by:rf.by,at:th(rf.at),slipAt:th(rf.slipAt)};if(rf.state==='ok')R.refundOk={by:rf.okBy,at:th(rf.okAt),amt:rf.amt}}
+  if(rf){R.refund={state:rf.state,amt:rf.amt,by:rf.by,at:th(rf.at),slipAt:th(rf.slipAt),redo:rf.redo?{why:rf.redo.why,by:rf.redo.by,at:th(rf.redo.at)}:null};if(rf.state==='ok')R.refundOk={by:rf.okBy,at:th(rf.okAt),amt:rf.amt}}
   R.ownEdit=x.by_code===ME.code&&(x.status==='returned'||(x.status==='pending'&&x.step===0&&(last.action==='submit'||last.action==='resubmit'||(last.action==='edit'&&last.by_code===ME.code&&x.returned_to!=='manager'))));
   R.ownCancel=x.by_code===ME.code&&(x.status==='returned'||(x.status==='pending'&&x.step===0));
   if(x.legacy){R.legacy=f.legacy||{};R.ownEdit=R.ownCancel=false;R.canAct=false}
@@ -113,6 +113,7 @@ act=function(id){if(!on())return o.act(id);var r=S.reqs.find(function(x){return 
   if(fc)b.fin_comment=fc;send(btnOf(),id,'action',b,r.step===2?'อนุมัติครบ 3 ขั้นแล้ว':'อนุมัติแล้ว · ส่งต่อให้'+STEP_NAME[r.step+1])};
 returnReq=function(id,to){if(!on())return o.ret(id,to);var w=($('rjWhy').value||'').trim();if(!w){toast('กรุณาใส่เหตุผลที่ส่งกลับ');return}send(btnOf(),id,'action',{action:'return',return_to:to==='mgr'?'manager':'requester',comment:w},'ส่งกลับให้'+(to==='mgr'?'หัวหน้า':'ผู้ขอ')+'แล้ว')};
 rejectFinal=function(id){if(!on())return o.rej(id);var w=($('rjWhy').value||'').trim();if(!w){toast('กรุณาใส่เหตุผลที่ไม่อนุมัติ');return}confirmBox('ไม่อนุมัติ '+id+' ? (ปิดเรื่อง ส่งใหม่ไม่ได้)',function(){send(null,id,'action',{action:'reject',comment:w},'ไม่อนุมัติแล้ว')})};
+refundRedo=function(id){if(!on())return o.redo(id);var w=($('rdWhy')&&$('rdWhy').value||'').trim();if(!w){toast('กรุณาใส่เหตุผลที่สลิปไม่ถูกต้อง');return}send(btnOf(),id,'refund_redo',{reason:w},'ตีกลับสลิปแล้ว · แจ้งผู้ขอแนบใหม่')};
 askRefund=function(id){if(!on())return o.ask(id);send(btnOf(),id,'refund_ask',{fin_comment:$('fcTxt')?$('fcTxt').value.trim():''},'แจ้งผู้ขอโอนเงินคืนแล้ว')};
 refundSlip=function(id,inp){if(!on())return o.slip(id,inp);var f=inp.files[0];inp.value='';if(!f||busy)return;if(f.size>MAXSZ){toast('ไฟล์ใหญ่เกิน 5 MB');return}busy=true;toast('กำลังอัปโหลด…');var who=ME;
   upload(f).then(function(x){busy=false;if(ME===who)send(null,id,'refund_slip',{file:{id:x,name:f.name}},'ส่งสลิปแล้ว · รอการเงินตรวจ')}).catch(function(e){if(ME===who)oops(e)})};
