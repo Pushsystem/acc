@@ -959,7 +959,6 @@ function showReq(id){
   var r=S.reqs.find(function(x){return x.id===id});if(!r)return;var isPc=KINDS[r.kind].t==='pc';
   var h='<div class="row"><h2 style="margin:0">'+KINDS[r.kind].icon+' '+esc(r.id)+'</h2><span class="sp"></span>'+statusPill(r)+'</div>';
   h+='<p class="muted">'+esc(KINDS[r.kind].name)+' · ยื่นโดย '+esc(r.by)+' · '+esc(r.dept)+(r.ref?' · อ้างอิง '+esc(r.ref):'')+'</p>'+(r.startDate?'<p class="small" style="margin:-4px 0 8px">📅 เดินทาง '+esc(r.startDate)+' ถึง '+esc(r.endDate)+' ('+advDays(r.startDate,r.endDate)+' วัน) · หัวหน้าผู้อนุมัติ: '+esc(r.mgr||'-')+(r.workers&&r.workers.length?'<br>👥 ผู้เข้าหน้างาน ('+r.workers.length+'): '+esc(r.workers.join(', ')):'')+'</p>':'');
-  h+=refundCard(r);
   if(r.back&&(r.status==='returned'||r.step===0))h+='<div class="card" style="background:var(--bad-soft);border:0;padding:10px 12px;margin-bottom:10px">↩️ <b>'+esc(r.back.role)+' ('+esc(r.back.by)+')</b> ส่งกลับให้'+(r.back.to==='mgr'?'หัวหน้า':'ผู้ขอ')+'แก้ไข: '+esc(r.back.why)+'</div>';
   h+='<div class="tbl-wrap"><table class="rq-it"><colgroup><col style="width:12%"><col><col style="width:11%"><col style="width:23%">'+(isPc?'<col style="width:18%">':'')+'<col style="width:12%"></colgroup><thead><tr><th>ประเภท</th><th>รายละเอียด</th><th>วันที่</th><th>Project</th>'+(isPc?'<th>เอกสารประกอบ</th>':'')+'<th class="num">จำนวนเงิน</th></tr></thead><tbody>';
   r.items.forEach(function(i){h+='<tr><td class="c-t">'+esc(i.type)+'</td><td class="c-d"><div class="d3" title="'+esc(i.detail)+'">'+esc(i.detail)+'</div></td><td class="nw c-w">'+esc(i.date)+'</td><td class="c-p">'+projCell(i,0,30)+'</td>'+(isPc?'<td class="c-s"><span class="pill '+(i.src==='cert'?'p-wait':i.src==='rv'?'p-info':'p-ok')+'">'+esc(srcLabel(r,i))+'</span></td>':'')+'<td class="num nw c-a">'+money(i.amount)+'</td></tr>'});
@@ -977,6 +976,7 @@ function showReq(id){
   if(r.status==='pending')h+='<li><span class="muted">รอ'+STEP_NAME[r.step]+' ('+(esc(apsOf(r,r.step).join(' หรือ '))||'<b class="tl-red">'+(ME?'ยังไม่มีผู้อนุมัติ — แจ้งผู้ดูแลระบบให้ตั้งในเมนูสิทธิ์การใช้งาน':'ไม่มีผู้อนุมัติ — ตั้งสายอนุมัติในหน้า พนักงาน (HR)')+'</b>')+') อนุมัติ (ขั้น '+(r.step+1)+'/3)'+(ME?'</span></li>':' · ส่งอีเมลแล้ว</span> <button class="btn sm" onclick="showEmail(\''+r.id+'\')">📧 ดูอีเมลอนุมัติ</button></li>');
   if(r.status==='returned')h+='<li><span class="muted">รอผู้ขอแก้ไขและส่งใหม่</span></li>';
   h+='</ul>';
+  h+=refundCard(r);
   if(canApprove(r)){
     var st=r.step;
     h+='<div class="card" style="margin-top:14px;background:var(--head)"><b>การดำเนินการของ'+STEP_NAME[st]+'</b>';
