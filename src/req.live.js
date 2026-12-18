@@ -32,6 +32,7 @@ function conv(x){
     created:th(x.created),ver:x.version,hist:H,back:back,aps:x.aps||[],canAct:!!x.can,items:f.items||[],vouchers:f.vouchers||[],certNo:f.certNo,startDate:f.startDate||'',endDate:f.endDate||'',projects:f.projects,pdays:f.pdays,workers:f.workers,recvAmt:f.recvAmt,recvDate:f.recvDate,
     files:(x.files||[]).map(function(a){return {u:'a'+a.id,type:a.mime,name:a.name||'ไฟล์',kind:a.kind,tag:a.tag||'',size:a.bytes}})};
   if(!R.projects)delete R.projects;
+  if(f.paid&&f.paid.date)R.paid={date:f.paid.date,by:f.paid.by,at:th(f.paid.at)};
   if(rf){R.refund={state:rf.state,amt:rf.amt,by:rf.by,at:th(rf.at),slipAt:th(rf.slipAt)};if(rf.state==='ok')R.refundOk={by:rf.okBy,at:th(rf.okAt),amt:rf.amt}}
   R.ownEdit=x.by_code===ME.code&&(x.status==='returned'||(x.status==='pending'&&x.step===0&&(last.action==='submit'||last.action==='resubmit'||(last.action==='edit'&&last.by_code===ME.code&&x.returned_to!=='manager'))));
   R.ownCancel=x.by_code===ME.code&&(x.status==='returned'||(x.status==='pending'&&x.step===0));
@@ -85,10 +86,21 @@ function legacyBar(r){var L=r.legacy,d=gurl(L.doc),fs=(L.files||[]).filter(funct
     (d?'<br><a href="'+esc(d)+'" target="_blank" rel="noopener">เปิดเอกสารเดิม</a>':'')+(fs.length?'<br>ไฟล์แนบเดิม: '+fs.map(function(f,i){return '<a href="'+esc(f.url)+'" target="_blank" rel="noopener">'+esc(f.name||('ไฟล์ '+(i+1)))+'</a>'}).join(' · '):'')+'</div>'}
 showReq=function(id){o.show(id);if(!on())return;var r=S.reqs.find(function(x){return x.id===id});
   if(r&&r.legacy){var bx=$('modalBox'),h=bx&&bx.querySelector('h2');if(h)h.insertAdjacentHTML('afterend',legacyBar(r));bx.querySelectorAll('.row button').forEach(function(b){if(/อนุมัติ|ส่งกลับ|แก้ไข|ยกเลิก|โอนคืน/.test(b.textContent)&&!/ปิด/.test(b.textContent))b.remove()});return}
+  if(r&&KINDS[r.kind].t==='adv'&&r.status==='approved')paidBox(r);
   if(!r||!r.ownCancel)return;
   var b=document.createElement('button');b.className='btn bad';b.textContent='ยกเลิกคำขอ';b.onclick=function(){openModal('<h2>ยกเลิกคำขอ '+esc(id)+'</h2><div class="field"><label>เหตุผล *</label><input id="cxWhy"></div><div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn" onclick="closeModal()">ไม่ยกเลิก</button><button class="btn bad" id="cxGo">ยืนยันยกเลิก</button></div>');
     $('cxGo').onclick=function(){var w=$('cxWhy').value.trim();if(!w){toast('กรุณาใส่เหตุผล');return}send(this,id,'cancel',{reason:w},'ยกเลิกแล้ว')}};
   var rows=$('modalBox').querySelectorAll('.row');rows[rows.length-1].insertBefore(b,rows[rows.length-1].firstChild)};
+/* ใบเงินยืมอนุมัติครบ: การเงิน (คนไหนก็ได้) บันทึกวันที่โอนเงิน → ใบเคลียร์ใช้เป็นวันที่รับเงินโอน */
+function thToday(){return new Date(Date.now()+7*36e5).toISOString().slice(0,10)}
+function paidBox(r){var bx=$('modalBox'),t=bx&&bx.querySelector('.tbl-wrap');if(!t)return;var fin=can('req_fin'),c=clrOf(r.id),edit=fin&&!c,h;
+  var form=function(v){return '<span class="row" style="gap:6px;display:inline-flex;flex-wrap:nowrap"><input type="date" id="pdDate" value="'+esc(v)+'" max="'+thToday()+'" style="padding:5px 8px;border:1px solid var(--line);border-radius:8px"><button class="btn sm pri" id="pdGo">💾 บันทึก</button></span>'};
+  if(r.paid)h='<div class="card row" style="background:var(--ok-soft);border:0;padding:10px 12px;margin-bottom:10px;gap:8px">💸 <span><b>โอนเงินแล้ว</b> วันที่ <b>'+esc(r.paid.date)+'</b> <span class="muted small">· บันทึกโดย '+esc(r.paid.by||'-')+'</span></span><span class="sp"></span>'+(edit?'<span id="pdEdit"><button class="btn sm" id="pdOpen">แก้วันที่</button></span>':'')+'</div>';
+  else h=fin?'<div class="card row" style="background:var(--warn-soft);border:0;padding:10px 12px;margin-bottom:10px;gap:8px">💸 <b>วันที่โอนเงินให้ผู้ขอ</b><span class="small muted">ใบเคลียร์จะใช้วันนี้เป็นวันที่รับเงินโอน</span><span class="sp"></span>'+form(thToday())+'</div>':
+    '<div class="card" style="background:var(--warn-soft);border:0;padding:10px 12px;margin-bottom:10px">⏳ <b>รอการเงินโอนเงิน</b> <span class="small muted">· การเงินจะบันทึกวันที่โอนเมื่อโอนแล้ว</span></div>';
+  t.insertAdjacentHTML('beforebegin',h);
+  var go=function(){var b=$('pdGo');if(!b)return;b.onclick=function(){var d=$('pdDate').value;if(!d){toast('กรุณาเลือกวันที่โอน');return}if(d>thToday()){toast('วันที่โอนต้องไม่เกินวันนี้');return}send(this,r.id,'paid',{date:d},'บันทึกวันที่โอนเงินแล้ว '+d)}};
+  if($('pdOpen'))$('pdOpen').onclick=function(){$('pdEdit').innerHTML=form(r.paid.date);go()};go()}
 /* ---- ส่งคำสั่งไป Worker ---- */
 function key(){return (window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))}
 function post(p,body,k){var s=store('pmc_auth')||{};return fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+s.token,'Idempotency-Key':k||key()},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status});return j})})}
