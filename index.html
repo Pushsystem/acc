@@ -1133,7 +1133,7 @@ function refundSlip(id,inp){var f=inp.files[0];inp.value='';if(!f)return;if(f.si
   r.refund.state='paid';r.refund.slipAt=now16();r.hist.push({at:now16(),by:me(),act:'แนบสลิปโอนเงินคืน ฿'+money(r.refund.amt),via:'เว็บ'});save();closeModal();toast('ส่งสลิปแล้ว · แจ้งการเงินตรวจสอบ');render()}
 function refundCard(r){var b='',mine=r.by===me();if(!r.refund||KINDS[r.kind].t!=='clr'||r.status!=='pending')return '';
   if(r.refund.state==='wait'){b='<div class="card" style="margin-top:12px;background:var(--blue-soft);border:0"><b>💳 การเงินตรวจเอกสารแล้ว · '+(mine?'กรุณาโอนเงินคืน':'รอผู้ขอโอนเงินคืน')+' ฿'+money(r.refund.amt)+'</b><div class="small" style="margin-top:4px">เข้าบัญชี '+esc(ME?'บริษัท (เลขบัญชีตามที่การเงินแจ้ง)':CO_BANK[KINDS[r.kind].co])+' · แจ้งเมื่อ '+esc(r.refund.at)+' โดย '+esc(r.refund.by)+'</div>'+
-    (mine?'<label class="btn pri" style="cursor:pointer;margin-top:10px">📎 แนบสลิปโอนเงินคืน<input type="file" accept="image/*,application/pdf" style="display:none" onchange="refundSlip(\''+r.id+'\',this)"></label>':'')+'</div>'}
+    (mine?'<div style="margin-top:14px"><label class="btn pri" style="cursor:pointer">📎 แนบสลิปโอนเงินคืน<input type="file" accept="image/*,application/pdf" style="display:none" onchange="refundSlip(\''+r.id+'\',this)"></label></div>':'')+'</div>'}
   else if(r.refund.state==='paid'){var i=(r.files||[]).map(function(f,n){return [f,n]}).filter(function(x){return x[0].kind==='slip'}).pop();b='<div class="card" style="margin-top:12px;background:var(--ok-soft);border:0"><b>📎 ผู้ขอแนบสลิปโอนเงินคืนแล้ว</b> · '+esc(r.refund.slipAt||'')+(i?' <button class="btn sm" onclick="viewFile(\''+r.id+'\','+i[1]+')">👁 ดูสลิป</button>':'')+'</div>'}
   return b}
 
