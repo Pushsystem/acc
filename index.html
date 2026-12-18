@@ -937,9 +937,9 @@ function showDoc(id,kind){
   else if(kind==='cert')h+='<p>ข้าพเจ้า <b>'+esc(r.by)+'</b> แผนก '+esc(r.dept)+' ขอรับรองว่าได้จ่ายเงินตามรายการด้านล่าง ซึ่งไม่อาจเรียกใบเสร็จรับเงินจากผู้รับได้</p>';
   else h+='<p>ผู้ขอเบิก <b>'+esc(r.by)+'</b> · แผนก '+esc(r.dept)+'<br>โอนเข้า '+esc(r.payee.bank)+' เลขที่ '+esc(r.payee.bankNo)+' ชื่อบัญชี '+esc(r.payee.name)+(r.startDate?'<br>ระยะเวลาเดินทาง '+esc(r.startDate)+' ถึง '+esc(r.endDate)+' ('+advDays(r.startDate,r.endDate)+' วัน)'+(kind!=='adv'&&r.workers&&r.workers.length?'<br>ผู้เข้าหน้างาน ('+r.workers.length+' คน): '+esc(r.workers.join(', ')):''):'')+'</p>';
   var isPV=kind==='pv'&&K.t==='pc',isC=kind==='clr';
-  h+='<table style="min-width:0;width:100%;border-collapse:collapse'+(kind==='clr'?';font-size:11.5px':'')+'" border="1" cellpadding="'+(kind==='clr'?3:5)+'"><tr style="background:#f2f2f2">'+(isC?'<th style="width:5%">No.</th><th style="width:50%">ประเภท / รายละเอียด</th><th style="width:32%">Project</th>':'<th>No.</th><th>วันที่</th><th>ประเภท / รายละเอียด</th><th>Project</th>')+'<th style="text-align:right;white-space:nowrap">จำนวนเงิน</th></tr>';
+  h+='<table style="min-width:0;width:100%;border-collapse:collapse'+(isC?';table-layout:fixed':'')+(kind==='clr'?';font-size:11.5px':'')+'" border="1" cellpadding="'+(kind==='clr'?3:5)+'"><tr style="background:#f2f2f2">'+(isC?'<th style="width:5%">No.</th><th style="width:'+(kind==='clr'?60:51)+'%">ประเภท / รายละเอียด</th><th style="width:'+(kind==='clr'?22:30)+'%">Project</th>':'<th>No.</th><th>วันที่</th><th>ประเภท / รายละเอียด</th><th>Project</th>')+'<th style="text-align:right;white-space:nowrap'+(isC?';width:14%':'')+'">จำนวนเงิน</th></tr>';
   var SC={cert:['#fff0c2','#8a5a00'],rv:['#dcebff','#1a4f9c']},scOf=function(i){return isPV?SC[i.src]:null};
-  items.forEach(function(i,n){var c=scOf(i),t='<tr><td>'+(n+1)+'</td>'+(isC?'':'<td style="white-space:nowrap;font-size:12px">'+esc(i.date)+'</td>')+'<td><div style="overflow-wrap:anywhere;min-width:130px">'+docDesc(i,kind)+'</div>'+(c?'<div style="font-size:11px;font-weight:600;color:'+c[1]+'">'+(i.src==='cert'?'ใบรับรองแทนใบเสร็จรับเงิน':'ใบสำคัญรับเงิน ใบที่ '+(i.rv+1))+'</div>':'')+'</td><td>'+(isC?projShort(i):projCell(i,1))+'</td><td style="text-align:right;white-space:nowrap">'+money(i.amount)+'</td></tr>';
+  items.forEach(function(i,n){var c=scOf(i),t='<tr><td>'+(n+1)+'</td>'+(isC?'':'<td style="white-space:nowrap;font-size:12px">'+esc(i.date)+'</td>')+'<td><div style="overflow-wrap:anywhere;min-width:0">'+docDesc(i,kind)+'</div>'+(c?'<div style="font-size:11px;font-weight:600;color:'+c[1]+'">'+(i.src==='cert'?'ใบรับรองแทนใบเสร็จรับเงิน':'ใบสำคัญรับเงิน ใบที่ '+(i.rv+1))+'</div>':'')+'</td><td>'+(isC?projShort(i):projCell(i,1))+'</td><td style="text-align:right;white-space:nowrap">'+money(i.amount)+'</td></tr>';
     if(c)t=t.replace(/<td( style=")?/g,function(m,s){return s?'<td style="background:'+c[0]+';':'<td style="background:'+c[0]+'"'});h+=t});
   h+='<tr><td colspan="'+(isC?3:4)+'"><b>รวม</b> ('+bahtText(tot)+')</td><td style="text-align:right"><b>'+money(tot)+'</b></td></tr></table>';
   if(kind==='clr')h+=clrSummaryHtml(r,1);
@@ -951,7 +951,7 @@ function showDoc(id,kind){
   for(var s=0;s<3;s++){var x=sigOf(r,s);h+=sig(STEP_NAME[s],x?x.by:'',x?x.at:'',x?x.sign:0)}
   h+='</div></div><p class="muted small">'+(ME?'คนที่ยังไม่ได้ตั้งลายเซ็นจะแสดงเป็นชื่อ · ตั้งได้ที่ปุ่ม “✍️ ลายเซ็นของฉัน” ในหน้าคำขอเบิกเงิน'+(V?' · ช่องผู้รับเงินเว้นว่างไว้ให้เซ็นเอง':'')+'':'ลายเซ็นเป็นรูปภาพของผู้อนุมัติแต่ละคน ใส่ลงเอกสารอัตโนมัติเมื่ออนุมัติขั้นนั้น (ต้นแบบใช้ตัวอักษรแทนรูป)')+'</p>';
   h+='<div class="row"><button class="btn" onclick="showReq(\''+r.id+'\')">← กลับ</button><span class="sp"></span>'+(ME?'<button class="btn" onclick="docPrint(this)">🖨️ พิมพ์ / บันทึก PDF</button>':'<button class="btn" onclick="toast(\'ดาวน์โหลด PDF (จำลอง)\')">ดาวน์โหลด PDF</button>')+'</div>';
-  openModal(h);
+  openModal(h);$('modalBox').style.maxWidth='900px';
 }
 
 /* ---- detail / actions ---- */
@@ -1114,8 +1114,8 @@ function balBox(recv,tot){var bal=Math.round((recv-tot)*100)/100,c=bal>0?['#E8F6
 function cut(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t}
 function docDesc(i,kind){
   if(kind!=='clr')return esc(i.type)+' — '+esc(i.detail);
-  var s='';if(i.people){var d=i.people.reduce(function(a,p){return a+Number(p[1]||0)},0),rt=i.grp==='hd'?700:300;return '<b>'+esc(i.type)+'</b> — '+i.people.length+' คน รวม '+d+' วัน × '+rt+'<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:14px;font-size:11px;color:#444">'+i.people.map(function(p){return '<div style="display:flex;gap:8px;justify-content:space-between"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">• '+esc(p[0])+' '+p[1]+' วัน</span><span style="white-space:nowrap">'+money(p[1]*rt)+'</span></div>'}).join('')+'</div>'+docWht(i)}
-  else if(i.subs&&i.subs.length>1)return '<b>'+esc(i.type)+'</b>'+i.subs.map(function(x){return '<div style="font-size:11px;color:#444;display:flex;gap:12px;justify-content:space-between"><span>• '+(x[2]?dmy(x[2])+' ':'')+esc(cut(x[0],50))+'</span><span style="white-space:nowrap">'+money(x[1])+'</span></div>'}).join('')+docWht(i);
+  var s='';if(i.people){var d=i.people.reduce(function(a,p){return a+Number(p[1]||0)},0),rt=i.grp==='hd'?700:300;return '<b>'+esc(i.type)+'</b> — '+i.people.length+' คน รวม '+d+' วัน × '+rt+'<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;font-size:11px;color:#444">'+i.people.map(function(p){return '<div style="display:flex;gap:6px;justify-content:space-between;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1" title="'+esc(p[0])+'">• '+esc(p[0])+'</span><span style="white-space:nowrap">'+p[1]+' วัน</span><span style="white-space:nowrap;min-width:50px;text-align:right">'+money(p[1]*rt)+'</span></div>'}).join('')+'</div>'+docWht(i)}
+  else if(i.subs&&i.subs.length>1)return '<b>'+esc(i.type)+'</b>'+i.subs.map(function(x){return '<div style="font-size:11px;color:#444;display:flex;gap:12px;justify-content:space-between"><span style="min-width:0;overflow-wrap:anywhere">• '+(x[2]?dmy(x[2])+' ':'')+esc(cut(x[0],50))+'</span><span style="white-space:nowrap">'+money(x[1])+'</span></div>'}).join('')+docWht(i);
   else if(i.subs&&i.subs.length)s=(i.subs[0][2]?dmy(i.subs[0][2])+' ':'')+cut(i.subs[0][0],44);
   else if(i.src!=='rc'||!i.subs)s=cut(i.detail&&i.detail!=='-'?i.detail:'',44);
   return '<b>'+esc(i.type)+'</b>'+(s?' — '+esc(s):'')+docWht(i);
@@ -1123,7 +1123,7 @@ function docDesc(i,kind){
 function docWht(i){return i.wht?'<div style="font-size:11px;color:#555">หัก '+esc(i.wht)+' ฿'+money(whtAmt(i))+' · สุทธิ ฿'+money(i.amount-whtAmt(i))+(i.whtName?' · '+esc(cut(i.whtName,28))+' '+esc(fmtId(i.whtTax)):'')+'</div>':''}
 /* วันที่สั้น 2026-12-21 → 21/12 */
 function dmy(d){var m=/^\d{4}-(\d\d)-(\d\d)$/.exec(d||'');return m?+m[2]+'/'+m[1]:''}
-function projShort(i){var L=i.alloc?i.alloc.map(function(a){return a[0]}):[i.pno];return L.map(function(p){return '<div style="white-space:nowrap;font-size:11px;line-height:1.35"><b>'+esc(p)+'</b> '+esc(cut(pname(p)===p?'':pname(p),26))+'</div>'}).join('')}
+function projShort(i){var L=i.alloc?i.alloc.map(function(a){return a[0]}):[i.pno];return L.map(function(p){return '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:1.35"><b>'+esc(p)+'</b> '+esc(cut(pname(p)===p?'':pname(p),26))+'</div>'}).join('')}
 function clrOf(advId,except){return S.reqs.find(function(x){return KINDS[x.kind].t==='clr'&&x.ref===advId&&x.status!=='rejected'&&x.id!==except})}
 function clrBalOf(r){return Math.round((Number(r.recvAmt||0)-total(r))*100)/100}
 function needsRefund(r){return KINDS[r.kind].t==='clr'&&r.status==='pending'&&r.step===1&&clrBalOf(r)>0&&!r.refundOk}
