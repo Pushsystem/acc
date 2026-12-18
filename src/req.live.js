@@ -131,7 +131,7 @@ function shrink(f){return new Promise(function(ok){if(!/^image\/(jpeg|png|webp)$
   im.onerror=function(){URL.revokeObjectURL(u);ok(f)};im.src=u})}
 function take(inp,each){if(B&&!B.files){inp.value='';toast('ไฟล์แนบยังไม่เปิดใช้ · ส่งคำขอโดยไม่แนบไฟล์ไปก่อน');return Promise.resolve()}var L=[].slice.call(inp.files);inp.value='';return L.reduce(function(p,f){return p.then(function(){return shrink(f)}).then(function(g){if(fileOk(g))each(g)})},Promise.resolve()).then(function(){renderFiles();sumItems()})}
 function add(f,kind,tag){var id=++FSEQ;FILES.push({id:id,u:keepBlob(f),type:f.type||'',name:f.name,kind:kind||'doc',size:f.size||0,tag:tag||''});return id}
-addFiles=function(inp,kind){if(!on())return o.addFiles(inp,kind);take(inp,function(f){add(f,kind,kind==='slip'?'สลิปโอนเงินคืน':'')})};
+addFiles=function(inp,kind,tag){if(!on())return o.addFiles(inp,kind,tag);take(inp,function(f){add(f,kind,tag||(kind==='slip'?'สลิปโอนเงินคืน':''))})};
 /* อ่านใบเสร็จ / บัตรประชาชน (Worker /app/scan → Google Drive OCR) · ได้แค่เติมฟอร์มให้ ผู้ขอตรวจก่อนส่งเสมอ */
 var scanning=0;
 function scanFile(f,kind){var s=store('pmc_auth')||{};return fetch(API+'/app/scan?kind='+kind,{method:'POST',headers:{'Content-Type':'application/octet-stream','Authorization':'Bearer '+s.token},body:f}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw Object.assign(new Error(j.error||'อ่านไฟล์ไม่สำเร็จ'),{status:r.status});return j})})}
