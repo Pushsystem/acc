@@ -4999,15 +4999,20 @@ incExp=function(year){var h=exp0(year),k='<div class="exp-wrap">',i=h.indexOf(k)
 
 /* ---------- 6) Dashboard รายรับ–รายจ่าย (กราฟ SVG + อนิเมชัน) ---------- */
 var MTH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+/* ผังบัญชี: 2xxxxx = หนี้สิน (คืนเงินกู้/ภาษีค้างจ่าย) · 999999 = กรมศุลกากร (อากร/VAT นำเข้า) · 1xxxxx ยกเว้น 1132oo (เงินเดือนรวม) = สินทรัพย์/เงินมัดจำ */
+function npKind(a){a=String(a||'').trim();if(!a)return '';if(a==='999999')return 'tax';if(a.charAt(0)==='2')return 'loan';if(a.charAt(0)==='1'&&a!=='1132oo')return 'asset';return ''}
 function dashData(year){
   var I=incData(),E=expData(),cin=Z(),cout=Z(),bill=Z(),cu={},su={},recv=0,pay=0,ti=todayStr(),last=yr(ti)===year?+ti.slice(5,7):12;
   I.inv.forEach(function(i){if(yr(i.date)===year){var v=invNet(i);bill[+i.date.slice(5,7)-1]+=v;var c=String(i.cust||'').trim()||'(ไม่ระบุ)';cu[c]=(cu[c]||0)+v;if(i.status!=='Y')recv+=v}
     (i.pays||[]).forEach(function(p){if(yr(p.d)===year)cin[+String(p.d).slice(5,7)-1]+=+p.a||0})});
   E.po.forEach(function(o){if(yr(o.date)===year){var s=String(o.sup||'').trim()||'(ไม่ระบุ)';su[s]=(su[s]||0)+o.amount;pay+=Math.max(0,out(o))}
     (o.pays||[]).forEach(function(p){if(yr(p.date)===year)cout[+String(p.date).slice(5,7)-1]+=+p.amount||0})});
-  E.np.forEach(function(e){if(yr(e.date)===year)cout[+e.date.slice(5,7)-1]+=e.amount});
+  /* รายจ่ายไม่มี PO: แยกรายการที่ไม่ใช่ค่าใช้จ่ายดำเนินงาน + ตัดรายการซ้ำ */
+  var pc={},seen={},oth={loan:Z(),tax:Z(),asset:Z()},dup=0,dupN=0;E.po.forEach(function(o){(o.pays||[]).forEach(function(p){if(p.code)pc[p.code]=1})});
+  E.np.forEach(function(e){if(yr(e.date)!==year)return;var m=+e.date.slice(5,7)-1,k=e.code?e.code+'|'+e.amount+'|'+(e.desc||'')+'|'+(e.acc||'')+'|'+e.date:'';
+    if(e.code&&pc[e.code]||k&&seen[k]){dup+=e.amount;dupN++;return}if(k)seen[k]=1;var t=npKind(e.acc);if(t)oth[t][m]+=e.amount;else cout[m]+=e.amount});
   var top=function(m){return Object.keys(m).map(function(k){return [k,m[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,10)};
-  return {n:last,cin:cin.slice(0,last),cout:cout.slice(0,last),bill:bill.slice(0,last),cu:top(cu),su:top(su),recv:recv,pay:pay};
+  return {n:last,cin:cin.slice(0,last),cout:cout.slice(0,last),bill:bill.slice(0,last),cu:top(cu),su:top(su),recv:recv,pay:pay,oth:{loan:oth.loan.slice(0,last),tax:oth.tax.slice(0,last),asset:oth.asset.slice(0,last)},dup:dup,dupN:dupN};
 }
 var nice=function(v){if(v<=0)return 1;var p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p},
   mshort=function(v){var a=Math.abs(v);return (v<0?'−':'')+(a>=1e6?(a/1e6).toFixed(a>=1e7?0:1)+'M':a>=1e3?(a/1e3).toFixed(0)+'K':a.toFixed(0))},
@@ -5111,8 +5116,12 @@ if(!window._dvTip2){window._dvTip2=1;var lastSvg=null;document.addEventListener(
 window.incDash=function(year){
   var d=dashData(year),tin=sum(d.cin),tout=sum(d.cout),net=tin-tout,nm=d.cin.map(function(v,i){return v-d.cout[i]}),cm=[],cc=0;nm.forEach(function(v){cc+=v;cm.push(cc)});
   var kp=function(ic,col,l,v,s,sp,i,vc){return '<div class="card kpi dv-kc" style="--kc:'+col+';--cd:'+(i*70)+'ms"><div class="dv-ic">'+ic+'</div><div class="l">'+l+'</div><div class="v"'+(vc?' style="color:'+vc+'"':'')+'>'+v+'</div><div class="small muted" style="margin-top:2px">'+s+'</div>'+(sp||'')+'</div>'};
-  var h=dashCss()+'<div class="dash-root"><div class="dv-k">'+kp('↓','var(--dv-1)','เงินเข้า ปี '+year,'฿'+money0(tin),'รับชำระจริงตาม Invoice',spark(d.cin,'var(--dv-1)'),0)+kp('↑','var(--dv-2)','เงินออก ปี '+year,'฿'+money0(tout),'จ่ายจริง PO/PX + ไม่มี PO',spark(d.cout,'var(--dv-2)'),1)+
+  var h=dashCss()+'<div class="dash-root"><div class="dv-k">'+kp('↓','var(--dv-1)','เงินเข้า ปี '+year,'฿'+money0(tin),'รับชำระจริงตาม Invoice',spark(d.cin,'var(--dv-1)'),0)+kp('↑','var(--dv-2)','เงินออก ปี '+year,'฿'+money0(tout),'จ่ายจริงจากการดำเนินงาน (PO/PX + ค่าใช้จ่าย)',spark(d.cout,'var(--dv-2)'),1)+
     kp(net<0?'▼':'▲','var(--dv-3)','เงินสดสุทธิ',sgn(net),net<0?'จ่ายมากกว่ารับ':'รับมากกว่าจ่าย',spark(cm,'var(--dv-3)'),2,net<0?'var(--bad)':'var(--ok)')+kp('⏳','#64748b','ค้างรับ (Invoice N)','฿'+money0(d.recv),'วางบิลปี '+year+' ยังไม่ได้รับ','',3)+kp('🧾','#64748b','ค้างจ่าย (PO/PX)','฿'+money0(d.pay),'PO/PX ปี '+year+' ยังจ่ายไม่ครบ','',4)+'</div>';
+  var oL=sum(d.oth.loan),oT=sum(d.oth.tax),oA=sum(d.oth.asset),oR=function(l,v,n){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:3px 0"><span>'+l+'<span class="small muted"> · '+n+'</span></span><b class="num">฿'+money0(v)+'</b></div>'};
+  if(oL||oT||oA||d.dup)h+='<div class="card section" style="--cd:200ms;padding:12px 16px"><div class="row" style="align-items:baseline;gap:10px;margin-bottom:4px"><h3 style="margin:0">เงินจ่ายอื่น ๆ ที่ไม่นับในเงินออก · ปี '+year+'</h3><span class="small muted">ไม่ใช่ค่าใช้จ่ายดำเนินงาน จึงแยกไว้ ไม่ให้เทียบกับเงินเข้า (ซึ่งไม่รวม VAT/เงินกู้รับ)</span></div>'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px">'+oR('ชำระหนี้สิน',oL,'คืนเงินกู้ · ภาษี/ประกันสังคมค้างจ่าย (บัญชี 2xxxxx)')+oR('กรมศุลกากร',oT,'อากร + VAT นำเข้า (999999)')+oR('สินทรัพย์ / เงินมัดจำ',oA,'บัญชี 1xxxxx')+oR('รวม',oL+oT+oA,'ไม่นับในเงินออก')+'</div>'+
+    (d.dup?'<div class="small muted" style="margin-top:4px">ตัดรายการซ้ำออกแล้ว '+d.dupN+' บรรทัด ฿'+money0(d.dup)+' (บรรทัดเหมือนกันทุกช่อง หรือเอกสารที่นับแล้วในการจ่าย PO)</div>':'')+'</div>';
   h+='<div class="dv-g">';
   h+='<div class="card section" style="--cd:250ms"><div class="row" style="align-items:center;gap:10px;margin-bottom:6px"><h3 style="margin:0">เงินเข้า – เงินออก รายเดือน · ปี '+year+'</h3><span class="sp"></span><span class="dv-leg"><span><i style="background:var(--dv-1)"></i>เงินเข้า</span><span><i style="background:var(--dv-2)"></i>เงินออก</span><span><i style="background:var(--ink);height:2px;width:14px;vertical-align:3px;border-radius:1px"></i>สุทธิ</span></span><button class="btn sm" onclick="SUB.dvt=!SUB.dvt;render()">'+(SUB.dvt?'ดูเป็นกราฟ':'ดูเป็นตาราง')+'</button></div><div class="small muted" style="margin:-2px 0 6px">ตามวันที่รับ/จ่ายเงินจริง · ชี้ที่เดือนเพื่อดูตัวเลข</div>';
   if(SUB.dvt){var cum=0;h+='<div class="tbl-wrap"><table class="pj-t" style="width:100%"><thead><tr><th>เดือน</th><th class="num">เงินเข้า</th><th class="num">เงินออก</th><th class="num">สุทธิ</th><th class="num">สะสม</th><th class="num">วางบิล (หลัง C/N, Ex VAT)</th></tr></thead><tbody>'+
