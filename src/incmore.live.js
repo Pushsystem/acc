@@ -63,6 +63,6 @@ window.incCnFixOpen=function(year){var D=incLiveD();if(!D)return;var z=D.cn.filt
 window.incCnFixSave=function(code){var who=ME,p=$('cf_p_'+code).value.trim(),i=$('cf_i_'+code).value.trim();
   apiCall('/app/income/cnfix',{method:'POST',body:{code:code,preTax:p,inv:i}}).then(function(r){if(ME!==who)return;toast(r.same?'ไม่มีอะไรเปลี่ยน':'บันทึกแล้ว · '+code+' — กำลังคำนวณหน้ารายรับใหม่');closeModal();incLiveReload()})
     .catch(function(e){if(ME!==who)return;if(e.status===401)return out();toast('บันทึกไม่สำเร็จ: '+(e.status?e.message:'เชื่อมต่อระบบไม่ได้'))})};
-VIEWS.income.after=function(){if(o.after)o.after.apply(this,arguments);if(ME&&live()&&can('inc_view'))load()};
+VIEWS.income.after=function(){if(o.after)o.after.apply(this,arguments);try{incSticky()}catch(e){}if(ME&&live()&&can('inc_view'))load()};
 var lo=logout;logout=function(){RT=null;pend=0;at=0;msg='';lo()};
 })();

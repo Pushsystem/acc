@@ -1827,6 +1827,11 @@ function incAutoSide(){var b=document.body;if(typeof isMobile==='function'&&isMo
 function incLive(){return false} // true = ข้อมูลจริง (src/income.live.js)
 /* หน้ารายรับ (ผู้ใช้ขอ 19/12/2026): การ์ดสรุป · เทียบปีก่อน · Export Excel · (ระบบจริง: ใบลดหนี้กรอกเอง / เทียบเว็บเดิม ใน src/incmore.live.js) */
 function incRtHide(){return false}
+function incStickyTop(){var tb=document.querySelector('.top'),h=tb?Math.round(tb.getBoundingClientRect().height):0;document.documentElement.style.setProperty('--inct',h+'px')}
+function incSticky(){if(!window._incStk){window._incStk=1;var f=function(){incStickyTop();clearTimeout(window._incStkT);window._incStkT=setTimeout(incStickyTop,350)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);document.addEventListener('transitionend',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('top'))incStickyTop()})}incStickyTop();var h=0;document.querySelectorAll('table.inc-t').forEach(function(t){var w=t.parentElement;if(!w||!w.classList.contains('tbl-wrap'))return;
+  var ov=t.scrollWidth>w.clientWidth+2;if(ov)t.querySelectorAll('tr').forEach(function(r){var c=r.firstElementChild;if(c){c.style.position='sticky';c.style.left='0';c.style.zIndex=c.tagName==='TH'?4:2;if(!getComputedStyle(c).backgroundImage.match(/gradient/)&&/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(c).backgroundColor))c.style.background='var(--card)'}});
+  if(ov||t.closest('.modal')||w.style.maxHeight||getComputedStyle(w).maxHeight!=='none')return;w.style.overflow='visible';var y=h;
+  t.querySelectorAll('thead tr').forEach(function(r){r.querySelectorAll('th').forEach(function(c){c.style.position='sticky';c.style.top='calc(var(--inct,0px) + '+y+'px)';c.style.zIndex=c===r.firstElementChild?5:3;if(/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(c).backgroundColor))c.style.background='var(--head)'});y+=r.getBoundingClientRect().height})})}
 function incCnFix(){return ''}
 function incTools(t,year){return '<button class="btn sm" onclick="incXls('+year+')" title="ดาวน์โหลดทุกตารางในหน้านี้ เปิดด้วย Excel ได้">⬇ Excel</button>'}
 function incYoy(year,M){var P=incCalc(year-1),sp=P.reduce(function(a,x){return a+x.after},0);if(!(sp>0))return [];
@@ -1866,8 +1871,8 @@ VIEWS.income=function(){
       {label:'ยอดใบลดหนี้ (C/N) (Ex VAT)',v:M.map(function(x){return x.cn}),key:'invcn'},
       {label:'ยอดหลังหัก C/N (Ex VAT)',v:M.map(function(x){return x.after}),key:'inv',cls:'b-y'},
       {label:'จำนวนเงิน - ตัดชำระแล้ว (Y) EX VAT',v:M.map(function(x){return x.y}),key:'invY',cls:'b-g'},
-      {label:'จำนวนเงิน - ยังไม่ได้ตัดชำระ (N) EX VAT',v:M.map(function(x){return x.n}),key:'invN',cls:'b-r'},incRtHide()?0:{label:'&nbsp;&nbsp;↳ ในนั้นเป็น Retention ที่ลูกค้าหักไว้',v:RW,cls:'b-r rt-sub'},incRtHide()?0:{label:'&nbsp;&nbsp;↳ คงค้างจริง (ไม่รวม Retention)',v:M.map(function(x,m){return x.n-RW[m]}),cls:'b-r rt-sub'},
-      {label:'% คงค้างรับชำระ',v:M.map(function(x){return x.pct}),tot:tAfter?tN/tAfter*100:0,cls:'b-pct',fmt:function(v){return v.toFixed(2)+'%'}},incRtHide()?0:{label:'% คงค้าง (ไม่รวม Retention)',v:M.map(function(x,m){return x.after?(x.n-RW[m])/x.after*100:0}),tot:tAfter?(tN-RW.reduce(function(a,v){return a+v},0))/tAfter*100:0,cls:'b-pct rt-sub',fmt:function(v){return v.toFixed(2)+'%'}}].filter(Boolean));
+      {label:'จำนวนเงิน - ยังไม่ได้ตัดชำระ (N) EX VAT',v:M.map(function(x){return x.n}),key:'invN',cls:'b-r'},incRtHide()||!RW.some(Boolean)?0:{label:'&nbsp;&nbsp;↳ ในนั้นเป็น Retention ที่ลูกค้าหักไว้',v:RW,cls:'b-r rt-sub'},incRtHide()||!RW.some(Boolean)?0:{label:'&nbsp;&nbsp;↳ คงค้างจริง (ไม่รวม Retention)',v:M.map(function(x,m){return x.n-RW[m]}),cls:'b-r rt-sub'},
+      {label:'% คงค้างรับชำระ',v:M.map(function(x){return x.pct}),tot:tAfter?tN/tAfter*100:0,cls:'b-pct',fmt:function(v){return v.toFixed(2)+'%'}},incRtHide()||!RW.some(Boolean)?0:{label:'% คงค้าง (ไม่รวม Retention)',v:M.map(function(x,m){return x.after?(x.n-RW[m])/x.after*100:0}),tot:tAfter?(tN-RW.reduce(function(a,v){return a+v},0))/tAfter*100:0,cls:'b-pct rt-sub',fmt:function(v){return v.toFixed(2)+'%'}}].filter(Boolean));
     h+=incTable('ลดหนี้ (C/N) — ปี '+year+' (Ex VAT)',MN,[{label:'ยอดใบลดหนี้ (C/N) Ex VAT',v:M.map(function(x){return x.cnAll}),key:'cn'}]);if(incLive())h+=incLiveNote(year,!!T)+incCnFix(year);if(!T)return h;
     var yy=String(year).slice(2),has2=T.target.slice(12).some(function(x){return x>0}),cnPrev=M.map(function(x,m){return incData().cn.filter(function(c){return +c.date.slice(0,4)===year&&+c.date.slice(5,7)-1===m&&c.inv.slice(0,4)!=='IV'+(year+543-2500)}).reduce(function(a,c){return a+c.amount},0)}),rows=[{label:'ความสามารถในการรับบิล/เดือน',v:cap.concat(Array(12).fill(0)),cls:'pt-cap'},{label:'↳ ในนั้นหัก C/N ของ Invoice ปีก่อน',v:cnPrev.concat(Array(12).fill(0)),cls:'pt-note',key:'cnp'}];
     var BK=T.blocks||tlBlocks();BK.forEach(function(by){rows.push({label:'Project Tracklist '+by,v:T.tl[by],cls:'pt-tl',key:'tl:'+by})});
@@ -4853,7 +4858,7 @@ window.incCnFixOpen=function(year){var D=incLiveD();if(!D)return;var z=D.cn.filt
 window.incCnFixSave=function(code){var who=ME,p=$('cf_p_'+code).value.trim(),i=$('cf_i_'+code).value.trim();
   apiCall('/app/income/cnfix',{method:'POST',body:{code:code,preTax:p,inv:i}}).then(function(r){if(ME!==who)return;toast(r.same?'ไม่มีอะไรเปลี่ยน':'บันทึกแล้ว · '+code+' — กำลังคำนวณหน้ารายรับใหม่');closeModal();incLiveReload()})
     .catch(function(e){if(ME!==who)return;if(e.status===401)return out();toast('บันทึกไม่สำเร็จ: '+(e.status?e.message:'เชื่อมต่อระบบไม่ได้'))})};
-VIEWS.income.after=function(){if(o.after)o.after.apply(this,arguments);if(ME&&live()&&can('inc_view'))load()};
+VIEWS.income.after=function(){if(o.after)o.after.apply(this,arguments);try{incSticky()}catch(e){}if(ME&&live()&&can('inc_view'))load()};
 var lo=logout;logout=function(){RT=null;pend=0;at=0;msg='';lo()};
 })();
 
