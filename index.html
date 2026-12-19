@@ -1868,7 +1868,7 @@ VIEWS.income=function(){
       {label:'ยอดหลังหัก C/N (Ex VAT)',v:M.map(function(x){return x.after}),key:'inv',cls:'b-y'},
       {label:'จำนวนเงิน - ตัดชำระแล้ว (Y) EX VAT',v:M.map(function(x){return x.y}),key:'invY',cls:'b-g'},
       {label:'จำนวนเงิน - ยังไม่ได้ตัดชำระ (N) EX VAT',v:M.map(function(x){return x.n}),key:'invN',cls:'b-r'},incRtHide()?0:{label:'&nbsp;&nbsp;↳ ในนั้นเป็น Retention ที่ลูกค้าหักไว้',v:RW,cls:'b-r rt-sub'},incRtHide()?0:{label:'&nbsp;&nbsp;↳ คงค้างจริง (ไม่รวม Retention)',v:M.map(function(x,m){return x.n-RW[m]}),cls:'b-r rt-sub'},
-      {label:'% คงค้างรับชำระ',v:M.map(function(x){return x.pct}),tot:tAfter?tN/tAfter*100:0,cls:'b-pct',fmt:function(v){return v.toFixed(2)+'%'}},incRtHide()?0:{label:'% คงค้าง (ไม่รวม Retention)',v:M.map(function(x,m){return x.after?(x.n-RW[m])/x.after*100:0}),tot:tAfter?(tN-RW.reduce(function(a,v){return a+v},0))/tAfter*100:0,cls:'b-pct rt-sub',fmt:function(v){return v.toFixed(2)+'%'}}].concat(incYoy(year,M)).filter(Boolean));
+      {label:'% คงค้างรับชำระ',v:M.map(function(x){return x.pct}),tot:tAfter?tN/tAfter*100:0,cls:'b-pct',fmt:function(v){return v.toFixed(2)+'%'}},incRtHide()?0:{label:'% คงค้าง (ไม่รวม Retention)',v:M.map(function(x,m){return x.after?(x.n-RW[m])/x.after*100:0}),tot:tAfter?(tN-RW.reduce(function(a,v){return a+v},0))/tAfter*100:0,cls:'b-pct rt-sub',fmt:function(v){return v.toFixed(2)+'%'}}].filter(Boolean));
     h+=incTable('ลดหนี้ (C/N) — ปี '+year+' (Ex VAT)',MN,[{label:'ยอดใบลดหนี้ (C/N) Ex VAT',v:M.map(function(x){return x.cnAll}),key:'cn'}]);if(incLive())h+=incLiveNote(year,!!T)+incCnFix(year);if(!T)return h;
     var yy=String(year).slice(2),has2=T.target.slice(12).some(function(x){return x>0}),cnPrev=M.map(function(x,m){return incData().cn.filter(function(c){return +c.date.slice(0,4)===year&&+c.date.slice(5,7)-1===m&&c.inv.slice(0,4)!=='IV'+(year+543-2500)}).reduce(function(a,c){return a+c.amount},0)}),rows=[{label:'ความสามารถในการรับบิล/เดือน',v:cap.concat(Array(12).fill(0)),cls:'pt-cap'},{label:'↳ ในนั้นหัก C/N ของ Invoice ปีก่อน',v:cnPrev.concat(Array(12).fill(0)),cls:'pt-note',key:'cnp'}];
     var BK=T.blocks||tlBlocks();BK.forEach(function(by){rows.push({label:'Project Tracklist '+by,v:T.tl[by],cls:'pt-tl',key:'tl:'+by})});
@@ -1891,7 +1891,8 @@ VIEWS.income=function(){
   if(t==='due')return h+incDue();
   return h+incRet();
 };
-function incPop(id){
+function incPop(id){var r=incPop0(id),k=(INC_POP[id]||'').split('|')[0];if(!/^(x:|col$|inv)/.test(k)){var b=$('modalBox');if(b)b.style.maxWidth='1250px'}return r}
+function incPop0(id){
   var key=INC_POP[id],p=key.split('|'),k=p[0],m=p[1];if(k.slice(0,2)==='x:')return expPop(k.slice(2),m);var D=incData(),inM=function(d){return +d.slice(0,4)===INC_Y&&(m==='all'||+d.slice(5,7)-1===+m)},title,list;
   if(k==='col'){var pm=p[2];if(incLive())return incLiveCol(m,pm);list=D.inv.filter(function(i){return i.date.slice(0,7)===m&&i.status==='Y'&&i.paidDate&&i.paidDate.slice(0,7)===pm});var L=function(ym){return MONTHS[+ym.slice(5)-1]+' '+ym.slice(0,4)};return incInvModal('Invoice เดือน '+L(m)+' · รับชำระใน '+L(pm),list)}
   if(k==='inv'||k==='invY'||k==='invN'||k==='invcn'){list=D.inv.filter(function(i){return inM(i.date)&&(k!=='invY'||i.status==='Y')&&(k!=='invN'||i.status==='N')&&(k!=='invcn'||i.cn)});title={inv:'Invoice',invY:'Invoice ตัดชำระแล้ว (Y)',invN:'Invoice ยังไม่ได้ตัดชำระ (N)',invcn:'Invoice ที่มีใบลดหนี้'}[k];return incInvModal(title+' · '+(m==='all'?'ทั้งปี':MONTHS[+m]),list)}
