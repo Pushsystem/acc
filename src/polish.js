@@ -60,7 +60,7 @@ tw.className='pg-tw';sub.className='pg-sub';act.className='pg-act';h1.parentNode
 var who=top.querySelector('.who');who.insertBefore(act,who.firstChild);
 function head(){sub.textContent=DESC[VIEW]||'';var a='<button class="pg-theme" title="สลับโหมดมืด / สว่าง" onclick="pmTheme()">'+svg(dark()?'sun':'moon')+'</button>';if(act.innerHTML!==a)act.innerHTML=a}
 // 6 ตารางยาว: กรอบสูงพอดีจอ หัวตารางติดบน (ไม่เบลอ เพื่อให้เลื่อนลื่น)
-function tables(){document.querySelectorAll('.page .tbl-wrap').forEach(function(w){var n=w.querySelectorAll('tbody tr').length;w.classList.toggle('tall',n>15)})}
+function tables(){document.querySelectorAll('.page .tbl-wrap').forEach(function(w){var n=w.querySelectorAll('tbody tr').length;w.classList.toggle('tall',n>15&&w.id!=='tlWrap')})}
 // 7 โหมดมืด
 function dark(){return document.documentElement.classList.contains('pm-dark')}
 window.pmTheme=function(){var d=!dark();document.documentElement.classList.toggle('pm-dark',d);store('pmc_theme',d?'dark':'light');render()};
