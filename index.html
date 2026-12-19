@@ -4959,7 +4959,7 @@ window.expUaPop=function(year){var U=uaLists(year),x='';
   expListPop('เอกสารที่ไม่ระบุโปรเจกต์ใน PEAK · ปี '+year+' (แก้เลขโปรเจกต์ใน PEAK แล้วจะเข้าตารางต้นทุนเอง)',U.po,x)};
 
 /* ---------- 4+5) ต้นทุนตามโปรเจกต์ ---------- */
-function planMap(){var P=window.TL_PL;if(!P||!P.length)return null;var m={};P.forEach(function(p){m[p.code]=(m[p.code]||0)+sum(p.plan||[],function(v){return +String(v).replace(/,/g,'')||0})});return m}
+function planMap(){var P=window.TL_PL;if(!P||!P.length)return null;var m={};P.forEach(function(p){var v=sum(p.inst||[],function(v){return +String(v).replace(/,/g,'')||0});if(v>(m[p.code]||0))m[p.code]=v});return m}/* แผน = ผลรวมยอดงวดวางบิล (Ex VAT) · โปรเจกต์ที่อยู่หลายชีต/ปี ใช้ค่าสูงสุด ไม่บวกซ้ำ */
 function planOf(m,p){if(!m)return null;if(m[p])return m[p];var b=String(p).split('-')[0];return m[b]||null}
 expProj=function(year){
   var A=expProjData(year).filter(function(x){return x.pno&&x.pno!=='-'}),PM=planMap(),so=SUB.pjs||'cost',f=SUB.pjf||'',q=String(SUB.pjq||'').trim().toLowerCase(),U=uaLists(year);
