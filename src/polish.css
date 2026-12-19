@@ -94,3 +94,5 @@ html.pm-dark,html.pm-dark[data-theme]{--ty1:rgba(242,190,60,.13);--ty2:rgba(242,
 .page .card:has(.card[style*="position:absolute"]),.page .card:has(.card[style*="position: absolute"]){position:relative;z-index:60;overflow:visible!important}
 .page .card .card[style*="position:absolute"],.page .card .card[style*="position: absolute"]{background:var(--card,#fff)!important;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 14px 36px rgba(20,55,90,.22)!important;border:1px solid var(--line,#E3EBF3)!important}
 html.pm-dark .page .card .card[style*="position:absolute"],html.pm-dark .page .card .card[style*="position: absolute"]{background:#1B2938!important}
+/* แท่งแบบแคปซูล ทั้งระบบ */
+.pj-bar,.ry-bar,.tl-bar,.hl-hb em{border-radius:99px!important}.pj-bar>i,.tl-bar>i,.hl-hb em i{border-radius:99px!important}

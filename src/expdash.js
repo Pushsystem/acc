@@ -168,8 +168,8 @@ function chartCum(d,year){
 function chartTop(list,col,gid,lab){
   if(!list.length)return '<div class="muted" style="padding:20px 0">ไม่มีข้อมูล</div>';
   var W=600,rh=32,H=list.length*rh+6,lw=190,vw=105,iw=W-lw-vw,mx=Math.max.apply(null,list.map(function(x){return x[1]}).concat([1]));
-  var s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(lab)+'"><defs>'+glassDefs(gid,col)+GL_HI+'</defs>';
-  list.forEach(function(x,i){var yy=i*rh+4,w=iw*x[1]/mx;s+='<g class="dv-row" data-m="'+i+'"><text x="'+(lw-10)+'" y="'+(yy+17)+'" text-anchor="end" class="dv-lb2">'+esc(cut(x[0],26))+'</text><rect x="'+lw+'" y="'+(yy+5)+'" width="'+iw+'" height="'+(rh-12)+'" rx="3" class="dv-track"/><g class="dv-h" style="--d:'+(i*60)+'ms">'+bar3h(lw,yy+5,w,rh-12,col,gid)+'</g><text x="'+(lw+w+12)+'" y="'+(yy+17)+'" class="dv-lb dv-fade" style="--d:'+(500+i*60)+'ms">฿'+money0(x[1])+'</text></g>'+
+  var s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(lab)+'">';
+  list.forEach(function(x,i){var yy=i*rh+4,w=iw*x[1]/mx;s+='<g class="dv-row" data-m="'+i+'"><text x="'+(lw-10)+'" y="'+(yy+17)+'" text-anchor="end" class="dv-lb2">'+esc(cut(x[0],26))+'</text><rect x="'+lw+'" y="'+(yy+10)+'" width="'+iw+'" height="10" rx="5" fill="'+col+'" fill-opacity=".1"/>'+(w>.5?'<rect class="dv-h" style="--d:'+(i*60)+'ms" x="'+lw+'" y="'+(yy+10)+'" width="'+w+'" height="10" rx="'+Math.min(5,w/2)+'" fill="'+col+'"/>':'')+'<text x="'+(lw+w+10)+'" y="'+(yy+17)+'" class="dv-lb dv-fade" style="--d:'+(500+i*60)+'ms">฿'+money0(x[1])+'</text></g>'+
     '<rect x="0" y="'+yy+'" width="'+W+'" height="'+rh+'" fill="transparent" class="dv-hit" data-m="'+i+'"'+tip((i+1)+'. '+x[0]+'|'+lab+'|฿'+money0(x[1]))+'/>'});
   return s+'</svg>';
 }
