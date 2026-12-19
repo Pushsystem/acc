@@ -5028,7 +5028,7 @@ function bar3h(x,y,w,h,col,id){if(w<=0.5)return '';var d=Math.min(6,h*.32),e=d*.
     '<polygon points="'+P([[x,y],[x+d,y-e],[r+d,y-e],[r,y]])+'" fill="'+col+'" fill-opacity=".38" stroke="'+col+'" stroke-opacity=".7" stroke-width=".6"/><polygon points="'+P([[x,y],[x+d,y-e],[r+d,y-e],[r,y]])+'" fill="#fff" fill-opacity=".35"/>'+
     (w>6?'<rect x="'+(x+2)+'" y="'+(y+h*.16)+'" width="'+(w-4)+'" height="'+Math.max(2,h*.2)+'" rx="'+Math.max(1,h*.1)+'" fill="url(#dvhh)"/>':'')}
 function chartInOut(d,year){
-  var W=1000,H=300,pl=56,pr=12,pt=14,pb=28,iw=W-pl-pr,ih=H-pt-pb,mx=4*nice(Math.max.apply(null,d.cin.concat(d.cout,[1]))/4),n=d.n,cw=iw/12,bw=Math.min(28,(cw-14)/2);
+  var W=640,H=320,pl=50,pr=12,pt=14,pb=28,iw=W-pl-pr,ih=H-pt-pb,mx=4*nice(Math.max.apply(null,d.cin.concat(d.cout,[1]))/4),n=d.n,cw=iw/12,bw=Math.min(28,(cw-14)/2);
   var y=function(v){return pt+ih-ih*v/mx},s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="เงินเข้าและเงินออกรายเดือน ปี '+year+'"><defs>'+glassDefs('dvg1','var(--dv-1)')+glassDefs('dvg2','var(--dv-2)')+GL_HI+'</defs>';
   for(var k=0;k<=4;k++){var v=mx*k/4;s+='<line class="dv-gl" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--dv-grid)" stroke-width="1"/><text x="'+(pl-8)+'" y="'+(y(v)+4)+'" text-anchor="end" class="dv-ax">'+mshort(v)+'</text>'}
   MTH.forEach(function(m,i){var cx=pl+cw*i+cw/2;s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" class="dv-ax dv-mx" data-m="'+i+'">'+m+'</text>';if(i>=n)return;
@@ -5039,17 +5039,20 @@ function chartInOut(d,year){
 }
 function chartCum(d,year){
   var c=[],t=0;d.cin.forEach(function(v,i){t+=v-d.cout[i];c.push(t)});
-  var W=1000,H=240,pl=56,pr=12,pt=18,pb=28,iw=W-pl-pr,ih=H-pt-pb,lo=Math.min(0,Math.min.apply(null,c.concat([0]))),hi=Math.max(0,Math.max.apply(null,c.concat([1])));
+  var W=640,H=320,pl=50,pr=12,pt=18,pb=28,iw=W-pl-pr,ih=H-pt-pb,lo=Math.min(0,Math.min.apply(null,c.concat([0]))),hi=Math.max(0,Math.max.apply(null,c.concat([1])));
   var st=nice(Math.max(hi-lo,1)/4),mn=Math.floor(lo/st)*st,mxx=Math.ceil(hi/st)*st||st,y=function(v){return pt+ih-ih*(v-mn)/(mxx-mn)},cw=iw/12,x=function(i){return pl+cw*i+cw/2};
-  var s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="เงินสดสุทธิสะสม ปี '+year+'"><defs>'+grad('dvg3','var(--dv-3)',.28,0,1)+'</defs>';
+  var s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="เงินสดสุทธิสะสม ปี '+year+'"><defs>'+grad('dvg3','var(--dv-3)',.30,0,1)+'<radialGradient id="dvbead" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" style="stop-color:var(--dv-3);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--dv-3);stop-opacity:.95"/></radialGradient></defs>';
   for(var v=mn;v<=mxx+1e-6;v+=st)s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(Math.abs(v)<1e-6?'var(--dv-axis)':'var(--dv-grid)')+'"/><text x="'+(pl-8)+'" y="'+(y(v)+4)+'" text-anchor="end" class="dv-ax">'+mshort(v)+'</text>';
   MTH.forEach(function(m,i){s+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle" class="dv-ax">'+m+'</text>'});
   if(c.length){var pts=c.map(function(v,i){return [x(i),y(v)]}),ln='',z=y(Math.max(mn,Math.min(0,mxx)));
     pts.forEach(function(p,i){if(!i){ln='M'+p[0]+','+p[1];return}var q=pts[i-1],mx2=(q[0]+p[0])/2;ln+='C'+mx2+','+q[1]+' '+mx2+','+p[1]+' '+p[0]+','+p[1]});
     s+='<path class="dv-area" d="'+ln+'L'+pts[pts.length-1][0]+','+z+'L'+pts[0][0]+','+z+'Z" fill="url(#dvg3)"/>';
-    s+='<path class="dv-line" pathLength="1" d="'+ln+'" fill="none" stroke="var(--dv-3)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
-    pts.forEach(function(p,i){s+='<circle class="dv-pt" data-m="'+i+'" cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="var(--dv-3)" stroke="var(--card)" stroke-width="2"/>'});
-    var li=pts.length-1,lp=pts[li];s+='<circle class="dv-pulse" cx="'+lp[0]+'" cy="'+lp[1]+'" r="5" fill="var(--dv-3)"/><circle cx="'+lp[0]+'" cy="'+lp[1]+'" r="5" fill="var(--dv-3)" stroke="var(--card)" stroke-width="2"/>'+
+    s+='<path class="dv-line" pathLength="1" d="'+ln+'" fill="none" stroke="var(--dv-3)" stroke-opacity=".16" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>'+
+      '<path class="dv-line" pathLength="1" d="'+ln+'" fill="none" stroke="var(--dv-3)" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'+
+      '<path class="dv-line" pathLength="1" d="'+ln+'" fill="none" stroke="var(--dv-3)" stroke-opacity=".95" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,1.4)"/>'+
+      '<path class="dv-line" pathLength="1" d="'+ln+'" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-1.8)"/>';
+    pts.forEach(function(p,i){s+='<circle class="dv-pt" data-m="'+i+'" cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="url(#dvbead)" stroke="var(--dv-3)" stroke-opacity=".8" stroke-width="1.2"/>'});
+    var li=pts.length-1,lp=pts[li];s+='<circle class="dv-pulse" cx="'+lp[0]+'" cy="'+lp[1]+'" r="5" fill="var(--dv-3)"/><circle cx="'+lp[0]+'" cy="'+lp[1]+'" r="7" fill="url(#dvbead)" stroke="var(--dv-3)" stroke-width="1.4"/>'+
       '<g class="dv-fade" style="--d:1100ms"><rect x="'+(lp[0]+(li>9?-150:10))+'" y="'+(lp[1]-44)+'" width="140" height="24" rx="12" fill="var(--card)" stroke="var(--dv-grid)"/><text x="'+(lp[0]+(li>9?-80:80))+'" y="'+(lp[1]-27)+'" text-anchor="middle" class="dv-lb">'+sgn(c[li])+'</text></g>';
     c.forEach(function(v,i){s+='<rect x="'+(pl+cw*i)+'" y="'+pt+'" width="'+cw+'" height="'+ih+'" fill="transparent" class="dv-hit" data-m="'+i+'"'+tip(MTH[i]+' '+year+'|สุทธิเดือนนี้|'+sgn(d.cin[i]-d.cout[i])+'|สะสมถึงเดือนนี้|'+sgn(v))+'/>'})}
   return s+'</svg>';
@@ -5067,19 +5070,19 @@ function spark(a,col){if(!a||a.length<2)return '';var W=120,H=34,mx=Math.max.app
   return '<svg class="dv-spark" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><path d="'+d+'L'+x(a.length-1)+','+H+'L2,'+H+'Z" fill="'+col+'" opacity=".12"/><path class="dv-line" pathLength="1" d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 function dashCss(){return '<style>.dash-root{--dv-1:#257de0;--dv-2:#f47230;--dv-3:#6a4ce2;--dv-grid:rgba(120,130,150,.18);--dv-axis:rgba(120,130,150,.55)}html.pm-dark #dvTip,html.pm-dark .dash-root,:root[data-theme="dark"] .dash-root{--dv-1:#338ced;--dv-2:#e76624;--dv-3:#9887ef;--dv-grid:rgba(200,210,230,.12);--dv-axis:rgba(200,210,230,.4)}'+
   '.dash-root .dv-ax{font-size:12px;fill:var(--muted);transition:fill .2s,font-weight .2s}.dash-root .dv-lb{font-size:13px;fill:var(--ink);font-weight:700}.dash-root .dv-lb2{font-size:13px;fill:var(--ink)}.dash-root .dv-hit{cursor:default}'+
-  '.dv-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.dv-g>.card{margin:0}@media(max-width:1100px){.dv-g{grid-template-columns:1fr}}.dv-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}'+
+  '.dv-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.dv-g{margin-bottom:14px}.dv-g>.card{margin:0;min-width:0}@media(max-width:1100px){.dv-g{grid-template-columns:1fr}}.dv-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}'+
   '.dv-leg{display:flex;gap:14px;font-size:12.5px;color:var(--muted)}.dv-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}'+
   /* การ์ด */
   '.dash-root .card{animation:dvUp .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--cd,0ms)}.dash-root .dv-kc{position:relative;overflow:hidden;padding:14px 16px!important}.dv-kc .dv-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;margin-bottom:8px;background:color-mix(in srgb,var(--kc) 14%,transparent);color:var(--kc)}'+
   '.dv-kc:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--kc),transparent)}.dv-kc .dv-spark{position:absolute;right:14px;top:14px;opacity:.95}.dv-kc .v{position:relative}'+
   /* แท่ง */
-  '.dv-b{transform-box:fill-box;transform-origin:50% 100%;animation:dvGrow .9s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:var(--d,0ms);transition:opacity .2s,filter .2s}'+
-  '.dv-b,.dv-h{will-change:transform}.dv-svg.hl .dv-b.on{filter:drop-shadow(0 6px 10px rgba(30,60,120,.3)) brightness(1.08)}.dv-col{fill:var(--dv-grid);opacity:0;transition:opacity .2s}.dv-svg.hl .dv-b{opacity:.5}.dv-svg.hl .dv-b.on{opacity:1;filter:drop-shadow(0 4px 8px rgba(30,60,120,.25))}.dv-svg.hl .dv-col.on{opacity:.55}.dv-svg .dv-mx.on{fill:var(--ink);font-weight:700}'+
+  '.dv-b{transform-box:fill-box;transform-origin:50% 100%;animation:dvGrow .9s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:var(--d,0ms)}'+
+  '.dv-col{fill:var(--dv-grid);opacity:0}.dv-svg.hl .dv-col.on{opacity:.45}.dv-svg .dv-mx.on{fill:var(--ink);font-weight:700}.dash-root .card,.dash-root .card:hover{transform:none!important}.dash-root .card.kpi:hover{box-shadow:none}'+
   /* เส้น */
   '.dv-line{stroke-dasharray:1;stroke-dashoffset:1;animation:dvDraw 1.4s cubic-bezier(.4,0,.2,1) .15s forwards}.dv-area{opacity:0;animation:dvFade 1s ease .7s forwards}.dv-pt{opacity:0;transform-box:fill-box;transform-origin:center;animation:dvPop .4s ease both;animation-delay:calc(.3s + var(--i,0) * 90ms)}'+
-  '.dv-svg.hl .dv-pt.on{r:7}.dv-pulse{transform-box:fill-box;transform-origin:center;animation:dvPulse 2s ease-out 1.5s infinite;opacity:0}'+
+  '.dv-pulse{transform-box:fill-box;transform-origin:center;animation:dvPulse 2s ease-out 1.5s infinite;opacity:0}'+
   '.dv-h{transform-box:fill-box;transform-origin:0 50%;animation:dvGrowX .9s cubic-bezier(.2,.9,.25,1.1) both;animation-delay:var(--d,0ms)}.dv-track{fill:var(--dv-grid);opacity:.45}.dv-fade{opacity:0;animation:dvFade .5s ease forwards;animation-delay:var(--d,0ms)}'+
-  '.dv-svg.hl .dv-row{opacity:.4;transition:opacity .2s}.dv-svg.hl .dv-row.on{opacity:1}'+
+  ''+
   '@keyframes dvGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes dvGrowX{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes dvDraw{to{stroke-dashoffset:0}}@keyframes dvFade{to{opacity:1}}@keyframes dvPop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}'+
   '@keyframes dvPulse{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}@keyframes dvUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}'+
   '@media (prefers-reduced-motion:reduce){.dash-root *,.dash-root .card{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}.dv-pulse{display:none}}'+
@@ -5097,12 +5100,13 @@ window.incDash=function(year){
   var kp=function(ic,col,l,v,s,sp,i,vc){return '<div class="card kpi dv-kc" style="--kc:'+col+';--cd:'+(i*70)+'ms"><div class="dv-ic">'+ic+'</div><div class="l">'+l+'</div><div class="v"'+(vc?' style="color:'+vc+'"':'')+'>'+v+'</div><div class="small muted" style="margin-top:2px">'+s+'</div>'+(sp||'')+'</div>'};
   var h=dashCss()+'<div class="dash-root"><div class="dv-k">'+kp('↓','var(--dv-1)','เงินเข้า ปี '+year,'฿'+money0(tin),'รับชำระจริงตาม Invoice',spark(d.cin,'var(--dv-1)'),0)+kp('↑','var(--dv-2)','เงินออก ปี '+year,'฿'+money0(tout),'จ่ายจริง PO/PX + ไม่มี PO',spark(d.cout,'var(--dv-2)'),1)+
     kp(net<0?'▼':'▲','var(--dv-3)','เงินสดสุทธิ',sgn(net),net<0?'จ่ายมากกว่ารับ':'รับมากกว่าจ่าย',spark(cm,'var(--dv-3)'),2,net<0?'var(--bad)':'var(--ok)')+kp('⏳','#64748b','ค้างรับ (Invoice N)','฿'+money0(d.recv),'วางบิลปี '+year+' ยังไม่ได้รับ','',3)+kp('🧾','#64748b','ค้างจ่าย (PO/PX)','฿'+money0(d.pay),'PO/PX ปี '+year+' ยังจ่ายไม่ครบ','',4)+'</div>';
+  h+='<div class="dv-g">';
   h+='<div class="card section" style="--cd:250ms"><div class="row" style="align-items:center;gap:10px;margin-bottom:6px"><h3 style="margin:0">เงินเข้า – เงินออก รายเดือน · ปี '+year+'</h3><span class="sp"></span><span class="dv-leg"><span><i style="background:var(--dv-1)"></i>เงินเข้า</span><span><i style="background:var(--dv-2)"></i>เงินออก</span></span><button class="btn sm" onclick="SUB.dvt=!SUB.dvt;render()">'+(SUB.dvt?'ดูเป็นกราฟ':'ดูเป็นตาราง')+'</button></div><div class="small muted" style="margin:-2px 0 6px">ตามวันที่รับ/จ่ายเงินจริง · ชี้ที่เดือนเพื่อดูตัวเลข</div>';
   if(SUB.dvt){var cum=0;h+='<div class="tbl-wrap"><table class="pj-t" style="width:100%"><thead><tr><th>เดือน</th><th class="num">เงินเข้า</th><th class="num">เงินออก</th><th class="num">สุทธิ</th><th class="num">สะสม</th><th class="num">วางบิล (หลัง C/N, Ex VAT)</th></tr></thead><tbody>'+
     d.cin.map(function(v,i){var n2=v-d.cout[i];cum+=n2;return '<tr><td>'+MTH[i]+'</td><td class="num">'+money(v)+'</td><td class="num">'+money(d.cout[i])+'</td><td class="num" style="color:'+(n2<0?'var(--bad)':'inherit')+'">'+money(n2)+'</td><td class="num" style="color:'+(cum<0?'var(--bad)':'inherit')+'">'+money(cum)+'</td><td class="num">'+money(d.bill[i])+'</td></tr>'}).join('')+
     '<tr style="font-weight:700"><td>รวม</td><td class="num">'+money(tin)+'</td><td class="num">'+money(tout)+'</td><td class="num">'+money(net)+'</td><td></td><td class="num">'+money(sum(d.bill))+'</td></tr></tbody></table></div></div>'}
   else h+=chartInOut(d,year)+'</div>';
-  h+='<div class="card section" style="--cd:350ms"><h3 style="margin:0 0 2px">เงินสดสุทธิสะสม · ปี '+year+'</h3><div class="small muted" style="margin-bottom:6px">เงินเข้า − เงินออก สะสมตั้งแต่ ม.ค. · ต่ำกว่าเส้น 0 = จ่ายมากกว่ารับ</div>'+chartCum(d,year)+'</div>';
+  h+='<div class="card section" style="--cd:350ms"><h3 style="margin:0 0 2px">เงินสดสุทธิสะสม · ปี '+year+'</h3><div class="small muted" style="margin-bottom:6px">เงินเข้า − เงินออก สะสมตั้งแต่ ม.ค. · ต่ำกว่าเส้น 0 = จ่ายมากกว่ารับ</div>'+chartCum(d,year)+'</div></div>';
   h+='<div class="dv-g"><div class="card section" style="--cd:450ms"><h3 style="margin:0 0 2px">ลูกค้า 10 อันดับ (ยอดวางบิล)</h3><div class="small muted" style="margin-bottom:6px">Invoice ปี '+year+' หลัง C/N, Ex VAT</div>'+chartTop(d.cu,'var(--dv-1)','dvg4','ยอดวางบิล')+'</div>'+
     '<div class="card section" style="--cd:520ms"><h3 style="margin:0 0 2px">ผู้ขาย 10 อันดับ (ยอด PO/PX)</h3><div class="small muted" style="margin-bottom:6px">PO/PX ปี '+year+'</div>'+chartTop(d.su,'var(--dv-2)','dvg5','ยอด PO/PX')+'</div></div></div>';
   return h.replace(/class="dv-pt" data-m="(\d+)"/g,function(m0,i){return 'class="dv-pt" data-m="'+i+'" style="--i:'+i+'"'});
