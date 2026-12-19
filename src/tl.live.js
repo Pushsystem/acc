@@ -4,7 +4,7 @@
  * การแก้ไข: ทุกครั้งที่หน้าเว็บเรียก save() จะเทียบแต่ละงานกับค่าตอนโหลด แล้วส่งเฉพาะช่องที่เปลี่ยนไป /app/tl/save
  * เพิ่มงาน / แยกสาขา / ลบ ยังทำที่เว็บรายรับเดิม (ระบบใหม่ยังไม่รองรับ) */
 (function(){
-var LV=null,at=0,seq=0,msg='',busy=0,q=null,o={data:tlData,view:VIEWS.tracklist,inst:tlInstAmt,log:tlLog,save:save};
+var LV=null,at=0,seq=0,msg='',busy=0,q=null,pend=0,o={data:tlData,view:VIEWS.tracklist,inst:tlInstAmt,log:tlLog,save:save};
 var SHEETS=['2027','2027 MA','2026','2026 MA','2025','2025 MA','2024','2024 MA'];
 function on(){return !!ME}
 function cl(v){return String(v==null?'':v).replace(/[<>"'&\\`]/g,'')}
@@ -35,12 +35,12 @@ function diff(x){var b=JSON.parse(x._f),f=form(x),d={},n=0;if(JSON.stringify(f)=
   return n?d:null}
 function out(){logout();$('authMsg').textContent='หมดเวลาใช้งาน กรุณาล็อกอินใหม่'}
 function idle(){var a=document.activeElement;return VIEW==='tracklist'&&!$('modal').classList.contains('show')&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))}
-function load(){var n=++seq,who=ME;msg='';
-  Promise.all(SHEETS.map(function(s){return apiCall('/app/tl/sheet?sheet='+encodeURIComponent(s))})).then(function(R){if(n!==seq||ME!==who)return;var rows=[];
+function load(){if(pend)return;pend=1;var n=++seq,who=ME;msg='';
+  Promise.all(SHEETS.map(function(s){return apiCall('/app/tl/sheet?sheet='+encodeURIComponent(s))})).then(function(R){pend=0;if(n!==seq||ME!==who)return;var rows=[];
     R.forEach(function(r,i){var d=defOf(SHEETS[i]);(r.rows||[]).forEach(function(a){var x=conv(a,d);snap(x);rows.push(x)})});
     LV={v:1,rows:rows,snap:{},maV:1,cnV:1,yrV:1,docV:1,money:R[0]&&R[0].money,canEdit:R[0]&&R[0].canEdit,src:R[0]&&R[0].sourceActive};at=Date.now();
     if(VIEW==='tracklist'&&idle())render()})
-  .catch(function(e){if(n!==seq||ME!==who)return;if(e.status===401)return out();msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง';if(LV)toast('โหลดข้อมูลล่าสุดไม่สำเร็จ: '+msg);else if(VIEW==='tracklist')render()})}
+  .catch(function(e){pend=0;if(n!==seq||ME!==who)return;if(e.status===401)return out();msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง';if(LV)toast('โหลดข้อมูลล่าสุดไม่สำเร็จ: '+msg);else if(VIEW==='tracklist')render()})}
 /* ส่งการแก้ไข: ทีละงาน ตามลำดับ · ผิดพลาด → แจ้งแล้วโหลดใหม่ทั้งหมด (คืนค่าที่บันทึกจริง) */
 function push(){if(!LV||busy)return;var who=ME,keys={},bad=0;
   LV.rows.forEach(function(x){if(!x._f)bad=1;else keys[x._s+'|'+x._k]=1});
@@ -60,5 +60,5 @@ VIEWS.tracklist=function(){if(!ME)return o.view();
   return '<div class="row small muted" style="justify-content:flex-end;gap:8px;margin-bottom:4px;flex-wrap:wrap">ข้อมูลจริงจาก Target วางบิล (ใช้ร่วมกับเว็บรายรับเดิม) · ณ '+new Date(at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น. <button class="btn sm" data-tl="reload">🔄 โหลดใหม่</button></div>'+o.view()};
 VIEWS.tracklist.after=function(){if(ME&&(LV?Date.now()-at>3e5&&idle()&&!busy:!msg))load()};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tl]');if(b&&ME){load();toast('กำลังโหลดข้อมูลล่าสุด…')}});
-var lo=logout;logout=function(){seq++;LV=null;msg='';busy=0;lo()};
+var lo=logout;logout=function(){seq++;LV=null;msg='';busy=0;pend=0;lo()};
 })();
