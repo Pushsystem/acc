@@ -1830,7 +1830,7 @@ function incRtHide(){return false}
 function incStickyTop(){var tb=document.querySelector('.top'),h=tb?Math.round(tb.getBoundingClientRect().height):0;document.documentElement.style.setProperty('--inct',h+'px')}
 function incSticky(){if(!window._incStk){window._incStk=1;var f=function(){incStickyTop();clearTimeout(window._incStkT);window._incStkT=setTimeout(incStickyTop,350)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);document.addEventListener('transitionend',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('top'))incStickyTop()})}incStickyTop();var h=0;document.querySelectorAll('table.inc-t').forEach(function(t){var w=t.parentElement;if(!w||!w.classList.contains('tbl-wrap'))return;
   var ov=t.scrollWidth>w.clientWidth+2;if(ov)t.querySelectorAll('tr').forEach(function(r){var c=r.firstElementChild;if(c){c.style.position='sticky';c.style.left='0';c.style.zIndex=c.tagName==='TH'?4:2;if(!getComputedStyle(c).backgroundImage.match(/gradient/)&&/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(c).backgroundColor))c.style.background='var(--card)'}});
-  if(ov||t.closest('.modal')||w.style.maxHeight||getComputedStyle(w).maxHeight!=='none')return;w.style.overflow='visible';var y=h;
+  if(ov||t.closest('.modal')||w.style.maxHeight)return;var hadT=w.classList.contains('tall');w.classList.remove('tall');if(getComputedStyle(w).maxHeight!=='none'){if(hadT)w.classList.add('tall');return}w.dataset.stk=1;w.style.overflow='visible';var y=h;
   t.querySelectorAll('thead tr').forEach(function(r){r.querySelectorAll('th').forEach(function(c){c.style.position='sticky';c.style.top='calc(var(--inct,0px) + '+y+'px)';c.style.zIndex=c===r.firstElementChild?5:3;if(/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(c).backgroundColor))c.style.background='var(--head)'});y+=r.getBoundingClientRect().height})})}
 function incCnFix(){return ''}
 function incTools(t,year){return '<button class="btn sm" onclick="incXls('+year+')" title="ดาวน์โหลดทุกตารางในหน้านี้ เปิดด้วย Excel ได้">⬇ Excel</button>'}
@@ -5580,7 +5580,7 @@ tw.className='pg-tw';sub.className='pg-sub';act.className='pg-act';h1.parentNode
 var who=top.querySelector('.who');who.insertBefore(act,who.firstChild);
 function head(){sub.textContent=DESC[VIEW]||'';var a='<button class="pg-theme" title="สลับโหมดมืด / สว่าง" onclick="pmTheme()">'+svg(dark()?'sun':'moon')+'</button>';if(act.innerHTML!==a)act.innerHTML=a}
 // 6 ตารางยาว: กรอบสูงพอดีจอ หัวตารางติดบน (ไม่เบลอ เพื่อให้เลื่อนลื่น)
-function tables(){document.querySelectorAll('.page .tbl-wrap').forEach(function(w){var n=w.querySelectorAll('tbody tr').length;w.classList.toggle('tall',n>15&&w.id!=='tlWrap')})}
+function tables(){document.querySelectorAll('.page .tbl-wrap').forEach(function(w){var n=w.querySelectorAll('tbody tr').length;w.classList.toggle('tall',n>15&&w.id!=='tlWrap'&&!w.dataset.stk)})}
 // 7 โหมดมืด
 function dark(){return document.documentElement.classList.contains('pm-dark')}
 window.pmTheme=function(){var d=!dark();document.documentElement.classList.toggle('pm-dark',d);store('pmc_theme',d?'dark':'light');render()};
