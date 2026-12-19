@@ -69,7 +69,7 @@ window.rtFit=function(){var t=document.querySelector('table.rt-t');if(!t||!t.que
   t.classList.toggle('rt-nopn',v.pw<20);t.classList.toggle('rt-notx',v.tw<20)};
 addEventListener('resize',function(){clearTimeout(window._rtFitT);window._rtFitT=setTimeout(function(){try{rtFit()}catch(e){}},120)});
 /* Dashboard: Retention ที่จะได้รับ */
-if(window.incDash){var dash0=window.incDash;window.incDash=function(year){var h=dash0(year);try{h=h.replace(/<\/div>\s*$/,rtDashCard()+'</div>')}catch(e){}return h}}
+if(window.incDash){var dash0=window.incDash;window.incDash=function(year){var h=dash0(year);try{h=h.indexOf('<!--dvoth-->')>=0?h.replace('<!--dvoth-->',rtDashCard()):h.replace(/<\/div>\s*$/,rtDashCard()+'</div>')}catch(e){}return h}}
 function rtDashCard(){var D=retData();if(incLive()&&(!D.rows||!D.rows.length)){if(!window._rtAsk&&window.incRtReload){window._rtAsk=1;incRtReload()}return '<div class="card section" style="margin-top:14px"><h3 style="margin:0">Retention ที่จะได้รับ</h3><div class="muted" style="padding:10px 0">กำลังโหลด…</div></div>'}
   var td=todayStr(),G={},ord=[];var add=function(k,lab,r){var x=G[k];if(!x){x=G[k]={k:k,l:lab,n:0,un:0,bl:0};ord.push(k)}x.n++;if(r.status==='')x.un+=rtOut(r);else x.bl+=rtOut(r)};
   D.rows.filter(rtOpen).forEach(function(r){if(!r.dueDate)add('x','ไม่ระบุวันครบกำหนด',r);else if(r.dueDate<=td)add('0','ครบกำหนดแล้ว',r);else add(r.dueDate.slice(0,4),'ครบกำหนดปี '+r.dueDate.slice(0,4),r)});
