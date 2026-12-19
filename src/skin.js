@@ -46,14 +46,12 @@ function decorate(){
     if(tabs){var ft=tabs.querySelector('.tab');form=ft&&ft.classList.contains('on');if(ft)ft.remove();
       if(form){var bk=document.createElement('div');bk.className='rq-back';bk.textContent='← กลับไปรายการ';bk.onclick=function(){SUB={tab:'list'};render()};tabs.replaceWith(bk)}}
     var r=document.createElement('div');r.className='rq-row';
-    r.innerHTML='<div class="rq-ty">'+RQ[co].map(function(k,i){return '<b class="'+(i===ty?'on':'')+'" onclick="go(\''+k+'\')">'+RQT[i]+B(pend(k))+'</b>'}).join('')+'</div><button class="rq-new'+(form?' on':'')+'" onclick="SUB={tab:\'form\'};render()">+ ยื่นคำขอใหม่</button>';
+    r.innerHTML='<span style="flex:1"></span><button class="rq-new'+(form?' on':'')+'" onclick="SUB={tab:\'form\'};render()">+ ยื่นคำขอใหม่</button>';
     page.prepend(r);return;
   }
   var its=grpItems(g);if(its.length<2)return;
   $('pageTitle').textContent=G[g.k]?G[g.k][1]:g.g;
-  var r2=document.createElement('div');r2.className='rq-row';
-  r2.innerHTML='<div class="rq-ty">'+its.map(function(i){return '<b class="'+(i[0]===VIEW?'on':'')+'" onclick="go(\''+i[0]+'\')">'+i[1]+' '+esc(i[2])+'</b>'}).join('')+'</div>';
-  page.prepend(r2);
+  // แถบเลือกหน้าในกลุ่มด้านบนเอาออก: เลือกจากเมนูย่อยในแถบซ้ายแทน (ผู้ใช้ขอ 19/12/2026 · เห็นข้อมูลได้มากขึ้น)
 }
 // ล็อกอินจริง: สิทธิ์มาจากระบบ (perm_admin เห็นทุกเมนู) แทนตารางสิทธิ์ตัวอย่างที่จับคู่ด้วยชื่อ
 var _can=can;can=function(p){if(ME&&ME.perms){return ME.perms.indexOf('perm_admin')>=0||ME.perms.indexOf(p)>=0}return _can(p)};

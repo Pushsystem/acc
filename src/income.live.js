@@ -71,7 +71,7 @@ function load(){if(pend)return;pend=1;var n=++seq,who=ME;at=Date.now();msg='';lo
 VIEWS.income=function(){if(!ME)return o.view();
   if(!can('inc_view'))return '<div class="card empty">ไม่มีสิทธิ์ใช้งานส่วนนี้</div>';
   if(!D)return '<div class="card empty">'+(msg?esc(msg)+'<br><br><button class="btn sm" data-in="reload">ลองใหม่</button>':'กำลังโหลดข้อมูลจาก PEAK…')+'</div>';
-  return (S.incCo==='pl'?'':'<div class="row small muted" style="justify-content:flex-end;gap:8px;margin-bottom:4px">ข้อมูล ณ '+new Date(at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น. <button class="btn sm" data-in="reload">🔄 โหลดใหม่</button></div>')+o.view()};
+  return o.view()};   // แถว "ข้อมูล ณ … โหลดใหม่" เอาออก (ผู้ใช้ขอ) · โหลดใหม่อัตโนมัติทุก 5 นาที
 VIEWS.income.after=function(){if(ME&&can('inc_view')&&(D?Date.now()-at>3e5:!msg))load()};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-in]');if(b&&ME){plAt=0;load();toast('กำลังโหลดข้อมูลล่าสุด…')}});
 var lo=logout;logout=function(){seq++;D=null;fcC=null;PL=null;tlC=null;plMsg='';msg='';pend=0;plPend=0;plAt=0;lo()};

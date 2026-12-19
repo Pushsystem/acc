@@ -57,7 +57,7 @@ VIEWS.tracklist=function(){if(!ME)return o.view();
   if(!can('tl_view')&&!can('tl_all')&&!can('tl_edit'))return '<div class="card empty">ไม่มีสิทธิ์ใช้งานส่วนนี้</div>';
   if(!LV)return '<div class="card empty">'+(msg?esc(msg)+'<br><br><button class="btn sm" data-tl="reload">ลองใหม่</button>':'กำลังโหลด Project Tracklist จากฐานข้อมูลจริง…')+'</div>';
   LV.n=LV.rows.length;
-  return '<div class="row small muted" style="justify-content:flex-end;gap:8px;margin-bottom:4px;flex-wrap:wrap">ข้อมูลจริงจาก Target วางบิล (ใช้ร่วมกับเว็บรายรับเดิม) · ณ '+new Date(at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น. <button class="btn sm" data-tl="reload">🔄 โหลดใหม่</button></div>'+o.view()};
+  return o.view()};
 VIEWS.tracklist.after=function(){if(ME&&(LV?Date.now()-at>3e5&&idle()&&!busy:!msg))load()};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tl]');if(b&&ME){load();toast('กำลังโหลดข้อมูลล่าสุด…')}});
 var lo=logout;logout=function(){seq++;LV=null;msg='';busy=0;pend=0;lo()};

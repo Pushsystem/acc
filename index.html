@@ -4537,14 +4537,12 @@ function decorate(){
     if(tabs){var ft=tabs.querySelector('.tab');form=ft&&ft.classList.contains('on');if(ft)ft.remove();
       if(form){var bk=document.createElement('div');bk.className='rq-back';bk.textContent='← กลับไปรายการ';bk.onclick=function(){SUB={tab:'list'};render()};tabs.replaceWith(bk)}}
     var r=document.createElement('div');r.className='rq-row';
-    r.innerHTML='<div class="rq-ty">'+RQ[co].map(function(k,i){return '<b class="'+(i===ty?'on':'')+'" onclick="go(\''+k+'\')">'+RQT[i]+B(pend(k))+'</b>'}).join('')+'</div><button class="rq-new'+(form?' on':'')+'" onclick="SUB={tab:\'form\'};render()">+ ยื่นคำขอใหม่</button>';
+    r.innerHTML='<span style="flex:1"></span><button class="rq-new'+(form?' on':'')+'" onclick="SUB={tab:\'form\'};render()">+ ยื่นคำขอใหม่</button>';
     page.prepend(r);return;
   }
   var its=grpItems(g);if(its.length<2)return;
   $('pageTitle').textContent=G[g.k]?G[g.k][1]:g.g;
-  var r2=document.createElement('div');r2.className='rq-row';
-  r2.innerHTML='<div class="rq-ty">'+its.map(function(i){return '<b class="'+(i[0]===VIEW?'on':'')+'" onclick="go(\''+i[0]+'\')">'+i[1]+' '+esc(i[2])+'</b>'}).join('')+'</div>';
-  page.prepend(r2);
+  // แถบเลือกหน้าในกลุ่มด้านบนเอาออก: เลือกจากเมนูย่อยในแถบซ้ายแทน (ผู้ใช้ขอ 19/12/2026 · เห็นข้อมูลได้มากขึ้น)
 }
 // ล็อกอินจริง: สิทธิ์มาจากระบบ (perm_admin เห็นทุกเมนู) แทนตารางสิทธิ์ตัวอย่างที่จับคู่ด้วยชื่อ
 var _can=can;can=function(p){if(ME&&ME.perms){return ME.perms.indexOf('perm_admin')>=0||ME.perms.indexOf(p)>=0}return _can(p)};
@@ -4761,7 +4759,7 @@ function load(){if(pend)return;pend=1;var n=++seq,who=ME;at=Date.now();msg='';lo
 VIEWS.income=function(){if(!ME)return o.view();
   if(!can('inc_view'))return '<div class="card empty">ไม่มีสิทธิ์ใช้งานส่วนนี้</div>';
   if(!D)return '<div class="card empty">'+(msg?esc(msg)+'<br><br><button class="btn sm" data-in="reload">ลองใหม่</button>':'กำลังโหลดข้อมูลจาก PEAK…')+'</div>';
-  return (S.incCo==='pl'?'':'<div class="row small muted" style="justify-content:flex-end;gap:8px;margin-bottom:4px">ข้อมูล ณ '+new Date(at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น. <button class="btn sm" data-in="reload">🔄 โหลดใหม่</button></div>')+o.view()};
+  return o.view()};   // แถว "ข้อมูล ณ … โหลดใหม่" เอาออก (ผู้ใช้ขอ) · โหลดใหม่อัตโนมัติทุก 5 นาที
 VIEWS.income.after=function(){if(ME&&can('inc_view')&&(D?Date.now()-at>3e5:!msg))load()};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-in]');if(b&&ME){plAt=0;load();toast('กำลังโหลดข้อมูลล่าสุด…')}});
 var lo=logout;logout=function(){seq++;D=null;fcC=null;PL=null;tlC=null;plMsg='';msg='';pend=0;plPend=0;plAt=0;lo()};
@@ -4826,7 +4824,7 @@ VIEWS.tracklist=function(){if(!ME)return o.view();
   if(!can('tl_view')&&!can('tl_all')&&!can('tl_edit'))return '<div class="card empty">ไม่มีสิทธิ์ใช้งานส่วนนี้</div>';
   if(!LV)return '<div class="card empty">'+(msg?esc(msg)+'<br><br><button class="btn sm" data-tl="reload">ลองใหม่</button>':'กำลังโหลด Project Tracklist จากฐานข้อมูลจริง…')+'</div>';
   LV.n=LV.rows.length;
-  return '<div class="row small muted" style="justify-content:flex-end;gap:8px;margin-bottom:4px;flex-wrap:wrap">ข้อมูลจริงจาก Target วางบิล (ใช้ร่วมกับเว็บรายรับเดิม) · ณ '+new Date(at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น. <button class="btn sm" data-tl="reload">🔄 โหลดใหม่</button></div>'+o.view()};
+  return o.view()};
 VIEWS.tracklist.after=function(){if(ME&&(LV?Date.now()-at>3e5&&idle()&&!busy:!msg))load()};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tl]');if(b&&ME){load();toast('กำลังโหลดข้อมูลล่าสุด…')}});
 var lo=logout;logout=function(){seq++;LV=null;msg='';busy=0;pend=0;lo()};
