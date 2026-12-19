@@ -132,8 +132,9 @@ function chartInOut(d,year){
   var y=function(v){return pt+ih-ih*v/mx},s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="เงินเข้าและเงินออกรายเดือน ปี '+year+'"><defs>'+glassDefs('dvg1','var(--dv-1)')+glassDefs('dvg2','var(--dv-2)')+GL_HI+'</defs>';
   for(var k=0;k<=4;k++){var v=mx*k/4;s+='<line class="dv-gl" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--dv-grid)" stroke-width="1"/><text x="'+(pl-8)+'" y="'+(y(v)+4)+'" text-anchor="end" class="dv-ax">'+mshort(v)+'</text>'}
   MTH.forEach(function(m,i){var cx=pl+cw*i+cw/2;s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" class="dv-ax dv-mx" data-m="'+i+'">'+m+'</text>';if(i>=n)return;
-    var a=d.cin[i],b=d.cout[i];s+='<rect class="dv-col" data-m="'+i+'" x="'+(pl+cw*i+3)+'" y="'+pt+'" width="'+(cw-6)+'" height="'+ih+'" rx="8"/>'+
-      '<g class="dv-b" data-m="'+i+'" style="--d:'+(i*55)+'ms">'+bar3v(cx-bw-5,y(a),bw,pt+ih-y(a),'var(--dv-1)','dvg1')+'</g><g class="dv-b" data-m="'+i+'" style="--d:'+(i*55+90)+'ms">'+bar3v(cx+1,y(b),bw,pt+ih-y(b),'var(--dv-2)','dvg2')+'</g>'+
+    var a=d.cin[i],b=d.cout[i],wa=Math.min(30,cw*.56),wb=wa*.72,xa=cx-wa*.62,xb=xa+wa*.46;s+='<rect class="dv-col" data-m="'+i+'" x="'+(pl+cw*i+3)+'" y="'+pt+'" width="'+(cw-6)+'" height="'+ih+'" rx="8"/>'+
+      '<g class="dv-b" data-m="'+i+'" style="--d:'+(i*55)+'ms">'+bar3v(xa,y(a),wa,pt+ih-y(a),'var(--dv-1)','dvg1')+'</g><g class="dv-b" data-m="'+i+'" style="--d:'+(i*55+90)+'ms">'+bar3v(xb,y(b),wb,pt+ih-y(b),'var(--dv-2)','dvg2')+'</g>'+
+      (a||b?'<text class="dv-net dv-fade" data-m="'+i+'" style="--d:'+(900+i*55)+'ms" x="'+(cx+1)+'" y="'+(Math.min(y(a),y(b))-10)+'" text-anchor="middle" fill="'+(a-b<0?'var(--bad)':'var(--ok)')+'">'+(a-b<0?'':'+')+mshort(a-b)+'</text>':'')+
       '<rect x="'+(pl+cw*i)+'" y="'+pt+'" width="'+cw+'" height="'+ih+'" fill="transparent" class="dv-hit" data-m="'+i+'"'+tip(m+' '+year+'|เงินเข้า|฿'+money0(a)+'|เงินออก|฿'+money0(b)+'|สุทธิ|'+sgn(a-b))+'/>'});
   return s+'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+(pt+ih)+'" y2="'+(pt+ih)+'" stroke="var(--dv-axis)"/></svg>';
 }
@@ -177,7 +178,7 @@ function dashCss(){return '<style>.dash-root{--dv-1:#257de0;--dv-2:#f47230;--dv-
   '.dv-kc:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--kc),transparent)}.dv-kc .dv-spark{position:absolute;right:14px;top:14px;opacity:.95}.dv-kc .v{position:relative}'+
   /* แท่ง */
   '.dv-b{transform-box:fill-box;transform-origin:50% 100%;animation:dvGrow .9s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:var(--d,0ms)}'+
-  '.dv-b,.dv-h{transition:opacity .2s,filter .2s}.dv-col{fill:var(--dv-grid);opacity:0;transition:opacity .2s}.dv-svg.dv-hl .dv-b{opacity:.5}.dv-svg.dv-hl .dv-b.on{opacity:1;filter:drop-shadow(0 6px 10px rgba(30,60,120,.3)) brightness(1.08)}.dv-svg.dv-hl .dv-col.on{opacity:.55}.dv-svg .dv-mx.on{fill:var(--ink);font-weight:700}'+
+  '.dash-root .dv-net{font-size:10.5px;font-weight:700}.dv-b,.dv-h{transition:opacity .2s,filter .2s}.dv-col{fill:var(--dv-grid);opacity:0;transition:opacity .2s}.dv-svg.dv-hl .dv-b{opacity:.5}.dv-svg.dv-hl .dv-b.on{opacity:1;filter:drop-shadow(0 6px 10px rgba(30,60,120,.3)) brightness(1.08)}.dv-svg.dv-hl .dv-col.on{opacity:.55}.dv-svg .dv-mx.on{fill:var(--ink);font-weight:700}'+
   /* เส้น */
   '.dv-line{stroke-dasharray:1;stroke-dashoffset:1;animation:dvDraw 1.4s cubic-bezier(.4,0,.2,1) .15s forwards}.dv-area{opacity:0;animation:dvFade 1s ease .7s forwards}.dv-pt{opacity:0;transform-box:fill-box;transform-origin:center;animation:dvPop .4s ease both;animation-delay:calc(.3s + var(--i,0) * 90ms)}'+
   '.dv-pt{transition:r .2s}.dv-svg.dv-hl .dv-pt.on{r:8}.dv-pulse{transform-box:fill-box;transform-origin:center;animation:dvPulse 2s ease-out 1.5s infinite;opacity:0}'+
