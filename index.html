@@ -1793,6 +1793,7 @@ function seedInvY(year,sd){
 function incData(){if(!S.inc||!S.inc.y25)S.inc=seedInv();return S.inc}
 var INC_Y=2026;function incYear(y){S.incY=y;save();render()}
 function tlBlocks(){return [2025,2026,2027]}
+function incTl(y){return incLive()?null:tlCalc(y)} // ระบบจริง: src/income.live.js (Target วางบิล)
 function incCalc(year){
   var D=incData(),M=[];for(var m=0;m<12;m++)M.push({net:0,cn:0,after:0,y:0,n:0,cnAll:0});
   D.inv.forEach(function(i){if(+i.date.slice(0,4)!==year)return;var k=+i.date.slice(5,7)-1,x=M[k];x.net+=i.amount;x.cn+=i.cn||0;x.after+=invNet(i);if(i.status==='Y')x.y+=invNet(i);else x.n+=invNet(i)});
@@ -1836,7 +1837,7 @@ VIEWS.income=function(){
   if(t==='ret'&&incLive())return h+incRet();if(t==='ret')h+='<div class="small muted" style="margin:-4px 0 12px">ข้อมูล Retention เก็บในตาราง retention ของ pushmedia-acc (ย้ายจากชีต Retention เดิม) · Push Media · ทุกปี · ทุกการแก้ไขเก็บ Log</div>';else
   h+='<div class="small muted" style="margin:-4px 0 12px">ข้อมูลจาก PEAK ('+(t==='exp'?'ใบสั่งซื้อ PO/PX / บันทึกค่าใช้จ่าย / มัดจำ / ใบรับลดหนี้':'Invoice / ใบเสร็จ / ใบลดหนี้')+') ผ่าน pushmedia-acc · Push Media · ปี '+(t==='due'?'ทุกปี (ใบที่ยังไม่ได้รับ)':year)+' · '+(t==='exp'?'PO ในประเทศรวม VAT · PX บันทึกเป็นบาท ไม่มี VAT':'ยอดทั้งหมด Ex VAT')+' · คลิกตัวเลขเพื่อดูรายการ'+(incLive()?'':' · Target วางบิล ย้ายไปอยู่ที่ระบบ <a href="#" onclick="go(\'tracklist\');return false">Project Tracklist</a>')+'</div>';
   if(t==='inc'){
-    var M=incCalc(year),RW=rtWithheld(year),T=incLive()?null:tlCalc(year),cap=M.map(function(x){return x.net-x.cnAll});
+    var M=incCalc(year),RW=rtWithheld(year),T=incTl(year),cap=M.map(function(x){return x.net-x.cnAll});
     var tAfter=M.reduce(function(a,x){return a+x.after},0),tN=M.reduce(function(a,x){return a+x.n},0);
     h+=incTable('Invoices เทียบ Receipts — ยอดคงค้างรับชำระ — ปี '+year,MN,[
       {label:'ยอด Invoice (Ex VAT)',v:M.map(function(x){return x.net}),key:'inv'},
@@ -1845,20 +1846,20 @@ VIEWS.income=function(){
       {label:'จำนวนเงิน - ตัดชำระแล้ว (Y) EX VAT',v:M.map(function(x){return x.y}),key:'invY',cls:'b-g'},
       {label:'จำนวนเงิน - ยังไม่ได้ตัดชำระ (N) EX VAT',v:M.map(function(x){return x.n}),key:'invN',cls:'b-r'},incLive()?0:{label:'&nbsp;&nbsp;↳ ในนั้นเป็น Retention ที่ลูกค้าหักไว้',v:RW,cls:'b-r rt-sub'},incLive()?0:{label:'&nbsp;&nbsp;↳ คงค้างจริง (ไม่รวม Retention)',v:M.map(function(x,m){return x.n-RW[m]}),cls:'b-r rt-sub'},
       {label:'% คงค้างรับชำระ',v:M.map(function(x){return x.pct}),tot:tAfter?tN/tAfter*100:0,cls:'b-pct',fmt:function(v){return v.toFixed(2)+'%'}},incLive()?0:{label:'% คงค้าง (ไม่รวม Retention)',v:M.map(function(x,m){return x.after?(x.n-RW[m])/x.after*100:0}),tot:tAfter?(tN-RW.reduce(function(a,v){return a+v},0))/tAfter*100:0,cls:'b-pct rt-sub',fmt:function(v){return v.toFixed(2)+'%'}}].filter(Boolean));
-    h+=incTable('ลดหนี้ (C/N) — ปี '+year+' (Ex VAT)',MN,[{label:'ยอดใบลดหนี้ (C/N) Ex VAT',v:M.map(function(x){return x.cnAll}),key:'cn'}]);if(incLive())return h+incLiveNote(year);
+    h+=incTable('ลดหนี้ (C/N) — ปี '+year+' (Ex VAT)',MN,[{label:'ยอดใบลดหนี้ (C/N) Ex VAT',v:M.map(function(x){return x.cnAll}),key:'cn'}]);if(incLive())h+=incLiveNote(year,!!T);if(!T)return h;
     var yy=String(year).slice(2),has2=T.target.slice(12).some(function(x){return x>0}),cnPrev=M.map(function(x,m){return incData().cn.filter(function(c){return +c.date.slice(0,4)===year&&+c.date.slice(5,7)-1===m&&c.inv.slice(0,4)!=='IV'+(year+543-2500)}).reduce(function(a,c){return a+c.amount},0)}),rows=[{label:'ความสามารถในการรับบิล/เดือน',v:cap.concat(Array(12).fill(0)),cls:'pt-cap'},{label:'↳ ในนั้นหัก C/N ของ Invoice ปีก่อน',v:cnPrev.concat(Array(12).fill(0)),cls:'pt-note',key:'cnp'}];
-    tlBlocks().forEach(function(by){rows.push({label:'Project Tracklist '+by,v:T.tl[by],cls:'pt-tl',key:'tl:'+by})});
+    var BK=T.blocks||tlBlocks();BK.forEach(function(by){rows.push({label:'Project Tracklist '+by,v:T.tl[by],cls:'pt-tl',key:'tl:'+by})});
     rows.push({label:'Target-วางบิล (Y)+(P)+หลุดแผน',v:T.target,cls:'pt-tg',key:'tg'},{label:'เป้าหมายที่ต้องวางบิลได้ 90% จาก Target',v:T.target.map(function(x){return x*.9}),cls:'pt-t90'});
-    tlBlocks().forEach(function(by){rows.push({label:'ประมาณการวางบิล/เดือน '+by+' (Y)',v:T.yBy[by],cls:'pt-y',key:'y:'+by})});
+    BK.forEach(function(by){rows.push({label:'ประมาณการวางบิล/เดือน '+by+' (Y)',v:T.yBy[by],cls:'pt-y',key:'y:'+by})});
     rows.push({label:'วางบิลแล้ว (Y)',v:T.billedY,cls:'pt-by',key:'y'});
-    tlBlocks().forEach(function(by){rows.push({label:'ประมาณการวางบิล/เดือน '+by+' (P)',v:T.pBy[by],cls:'pt-p',key:'p:'+by})});
+    BK.forEach(function(by){rows.push({label:'ประมาณการวางบิล/เดือน '+by+' (P)',v:T.pBy[by],cls:'pt-p',key:'p:'+by})});
     rows.push({label:'ประมาณการวางบิล (P)',v:T.estP,cls:'pt-bp',key:'p'});
-    tlBlocks().forEach(function(by){rows.push({label:'หลุดแผนวางบิล Tracklist '+by+' (N)',v:T.nBy[by],cls:'pt-n',key:'n:'+by})});
+    BK.forEach(function(by){rows.push({label:'หลุดแผนวางบิล Tracklist '+by+' (N)',v:T.nBy[by],cls:'pt-n',key:'n:'+by})});
     rows.push({label:'รวมหลุดแผนวางบิล (N)',v:T.offN,cls:'pt-bn',key:'n'},{label:'ประมาณการวางบิล (หัก) หลุดแผน',v:T.billedY.map(function(x,m){return x+T.estP[m]}),cls:'pt-f',key:'yp'});
     var G=[{n:12,label:'ปี '+year,tot:'รวม '+year,months:MN.map(function(x){return x+' '+yy})}];
     if(has2)G.push({n:12,label:'ปี '+(year+1)+' (Target วางบิลล่วงหน้า)',tot:'รวม '+(year+1),months:MN.map(function(x){return x+' '+(+yy+1)})});
     else rows.forEach(function(r){r.v=r.v.slice(0,12)});
-    h+=year!==2026?'<div class="card section empty">Project Tracklist (งบวางบิล) ปี '+year+' — ตัวทดลองมีแผนวางบิลเฉพาะปี 2026–2027 · ระบบจริงดึงจาก Project Tracklist ตามปีที่เลือก</div>':incTable('Project Tracklist (งบวางบิล) — ปี '+year+(has2?'–'+(year+1):'')+' (แบบใหม่: 2025–2027)',null,rows,{groups:G,id:'tlWrap',hint:(has2?'มี Target วางบิลปี '+(year+1)+' · เลื่อนตารางไปทางขวาเพื่อดู → · ':'')+'ความสามารถรับบิล = ยอด Invoice − C/N ทั้งหมดที่ออกในเดือนนั้น (รวม C/N ของ Invoice ปีก่อน จึงอาจติดลบได้)'});
+    h+=year!==2026&&!T.live?'<div class="card section empty">Project Tracklist (งบวางบิล) ปี '+year+' — ตัวทดลองมีแผนวางบิลเฉพาะปี 2026–2027 · ระบบจริงดึงจาก Project Tracklist ตามปีที่เลือก</div>':incTable('Project Tracklist (งบวางบิล) — ปี '+year+(has2?'–'+(year+1):'')+' (แบบใหม่: 2025–2027)',null,rows,{groups:G,id:'tlWrap',hint:(has2?'มี Target วางบิลปี '+(year+1)+' · เลื่อนตารางไปทางขวาเพื่อดู → · ':'')+'ความสามารถรับบิล = ยอด Invoice − C/N ทั้งหมดที่ออกในเดือนนั้น (รวม C/N ของ Invoice ปีก่อน จึงอาจติดลบได้)'});
     h+='<div class="small" style="margin:-4px 0 14px"><a href="javascript:void 0" onclick="homeGo(\'tracklist\',{t:\'target\'})">🎯 ดู / แก้ Target วางบิลรายโปรเจกต์ที่ Project Tracklist →</a></div>';
     return h;
   }
@@ -1872,9 +1873,9 @@ function incPop(id){
   if(k==='col'){var pm=p[2];if(incLive())return incLiveCol(m,pm);list=D.inv.filter(function(i){return i.date.slice(0,7)===m&&i.status==='Y'&&i.paidDate&&i.paidDate.slice(0,7)===pm});var L=function(ym){return MONTHS[+ym.slice(5)-1]+' '+ym.slice(0,4)};return incInvModal('Invoice เดือน '+L(m)+' · รับชำระใน '+L(pm),list)}
   if(k==='inv'||k==='invY'||k==='invN'||k==='invcn'){list=D.inv.filter(function(i){return inM(i.date)&&(k!=='invY'||i.status==='Y')&&(k!=='invN'||i.status==='N')&&(k!=='invcn'||i.cn)});title={inv:'Invoice',invY:'Invoice ตัดชำระแล้ว (Y)',invN:'Invoice ยังไม่ได้ตัดชำระ (N)',invcn:'Invoice ที่มีใบลดหนี้'}[k];return incInvModal(title+' · '+(m==='all'?'ทั้งปี':MONTHS[+m]),list)}
   if(k==='cn'||k==='cnp'){list=D.cn.filter(function(c){return inM(c.date)&&(k==='cn'||c.inv.slice(0,4)!=='IV'+(INC_Y-1957))});return openModal('<h2>ใบลดหนี้ (C/N) · '+(m==='all'?'ทั้งปี':MONTHS[+m])+'</h2><div class="tbl-wrap"><table><thead><tr><th>เลขที่</th><th>วันที่</th><th>ลูกค้า</th><th>อ้างอิง Invoice</th><th class="num">ยอด (Ex VAT)</th></tr></thead><tbody>'+list.map(function(c){return '<tr><td>'+c.code+'</td><td>'+c.date+'</td><td>'+esc(c.cust)+'</td><td>'+c.inv+'</td><td class="num">'+money(c.amount)+'</td></tr>'}).join('')+'<tr><td colspan="4"><b>รวม '+list.length+' ใบ</b></td><td class="num"><b>'+money(list.reduce(function(a,c){return a+c.amount},0))+'</b></td></tr></tbody></table></div><div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn" onclick="closeModal()">ปิด</button></div>')}
-  var ml=function(i){return MONTHS[i%12]+' '+(26+Math.floor(i/12))},gy=/^all\d$/.test(m)?+m.slice(3):-1,T=tlCalc(2026),f=k.split(':'),st={y:'Y',p:'P',n:'N'}[f[0]],rows=T.rows.filter(function(r){return (m==='all'||(gy>=0?Math.floor(r.m/12)===gy:r.m===+m))&&(f[0]==='tl'||f[0]==='tg'||f[0]==='yp'?(f[0]!=='yp'||r.st!=='N'):r.st===st)&&(!f[1]||r.by===+f[1])});
+  var Y0=incLive()?INC_Y:2026,ml=function(i){return MONTHS[i%12]+' '+(Y0%100+Math.floor(i/12))},gy=/^all\d$/.test(m)?+m.slice(3):-1,T=incLive()?incTl(Y0):tlCalc(2026),f=k.split(':'),st={y:'Y',p:'P',n:'N'}[f[0]],rows=T.rows.filter(function(r){return (m==='all'||(gy>=0?Math.floor(r.m/12)===gy:r.m===+m))&&(f[0]==='tl'||f[0]==='tg'||f[0]==='yp'?(f[0]!=='yp'||r.st!=='N'):r.st===st)&&(!f[1]||r.by===+f[1])});
   var lbl={tl:'Project Tracklist '+(f[1]||''),tg:'Target (Y+P+N)',y:'วางบิลแล้ว (Y)',p:'ประมาณการ (P)',n:'หลุดแผน (N)',yp:'ประมาณการวางบิล (หัก) หลุดแผน'}[f[0]]+(f[1]&&f[0]!=='tl'?' · Tracklist '+f[1]:'');
-  openModal('<h2>'+esc(lbl)+' · '+(m==='all'?'ทั้งหมด':gy>=0?'ทั้งปี '+(2026+gy):ml(+m))+'</h2><div class="tbl-wrap" style="max-height:60vh;overflow:auto"><table><thead><tr><th>เดือน</th><th>เลขที่โปรเจกต์</th><th>ชื่อโปรเจกต์</th><th>ลูกค้า</th><th>Tracklist</th><th>ช่องแผน</th><th>สถานะ</th><th class="num">ยอดเงิน</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+ml(r.m)+'</td><td>'+r.code+'</td><td>'+esc(r.name)+'</td><td class="small">'+esc(r.cust)+'</td><td>'+r.by+'</td><td>'+r.cell+'</td><td><span class="pill '+(r.st==='Y'?'p-ok':r.st==='P'?'p-wait':'p-bad')+'">'+r.st+'</span></td><td class="num">'+money(r.amt)+'</td></tr>'}).join('')+'<tr><td colspan="7"><b>รวม '+rows.length+' รายการ</b></td><td class="num"><b>'+money(rows.reduce(function(a,r){return a+r.amt},0))+'</b></td></tr></tbody></table></div><div class="row" style="margin-top:10px"><span class="small muted">แก้แผนได้ที่ระบบ Project Tracklist</span><span class="sp"></span><button class="btn" onclick="closeModal()">ปิด</button></div>');
+  openModal('<h2>'+esc(lbl)+' · '+(m==='all'?'ทั้งหมด':gy>=0?'ทั้งปี '+(Y0+gy):ml(+m))+'</h2><div class="tbl-wrap" style="max-height:60vh;overflow:auto"><table><thead><tr><th>เดือน</th><th>เลขที่โปรเจกต์</th><th>ชื่อโปรเจกต์</th><th>ลูกค้า</th><th>Tracklist</th><th>ช่องแผน</th><th>สถานะ</th><th class="num">ยอดเงิน</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+ml(r.m)+'</td><td>'+r.code+'</td><td>'+esc(r.name)+'</td><td class="small">'+esc(r.cust)+'</td><td>'+r.by+'</td><td>'+r.cell+'</td><td><span class="pill '+(r.st==='Y'?'p-ok':r.st==='P'?'p-wait':'p-bad')+'">'+r.st+'</span></td><td class="num">'+money(r.amt)+'</td></tr>'}).join('')+'<tr><td colspan="7"><b>รวม '+rows.length+' รายการ</b></td><td class="num"><b>'+money(rows.reduce(function(a,r){return a+r.amt},0))+'</b></td></tr></tbody></table></div><div class="row" style="margin-top:10px"><span class="small muted">แก้แผนได้ที่ระบบ Project Tracklist</span><span class="sp"></span><button class="btn" onclick="closeModal()">ปิด</button></div>');
 }
 function dueLate(i){return i.status==='N'&&i.dueCollect&&i.dueCollect<todayStr()}
 function dueRowHtml(i,opt){var h=dueRowHtml0(i,opt),rt=rtOnInv(i.code);if(rt)h=h.replace('</b>','</b><div class="small" style="color:var(--blue)" title="มี Retention ที่ลูกค้าหักไว้ในใบนี้">Retention ฿'+money0(rt)+'</div>');return can('due_edit')?h:h.replace(/<input /g,'<input disabled ')}
@@ -4690,7 +4691,7 @@ var lo=logout;logout=function(){seq++;D=null;F={q:'',g:''};lo()};
 /* Push Media Center · เมนู "รายรับ-รายจ่าย" ข้อมูลจริง (Worker /app/income/*) · ใช้เมื่อล็อกอินจริง (ME) · โหมดทดลองยังใช้ข้อมูลตัวอย่าง
  * หน้าตา / ตารางใช้ของเดิมทั้งหมด เปลี่ยนเฉพาะที่มาข้อมูล (incData / expData) · ไม่เก็บข้อมูลจริงลงเครื่อง */
 (function(){
-var D=null,at=0,seq=0,msg='',fcC=null,o={inc:incData,exp:expData,pn:pname,acc:expAcc,accs:expAccs,rd:retData,rw:rtWithheld,ri:rtOnInv,due:dueSave,fc:incFc,pd:expProjData,ep:expProj,yrs:incYears,view:VIEWS.income,fin:VIEWS.finrep,ret:incRet};
+var D=null,at=0,seq=0,msg='',fcC=null,PL=null,plMsg='',tlC=null,o={inc:incData,exp:expData,pn:pname,acc:expAcc,accs:expAccs,rd:retData,rw:rtWithheld,ri:rtOnInv,due:dueSave,fc:incFc,pd:expProjData,ep:expProj,yrs:incYears,view:VIEWS.income,fin:VIEWS.finrep,ret:incRet};
 incLive=function(){return !!ME&&VIEW==='income'};
 function cl(v){return String(v==null?'':v).replace(/[<>"'&\\`]/g,'')}
 function prep(j){
@@ -4726,15 +4727,35 @@ incFc=function(i,cur,k){if(!L())return o.fc(i,cur,k);
   var q=fcC.m[i.date.slice(0,7)];return q&&q.n>0?q.f[k]*invNet(i)/q.n:0};
 incLiveCol=function(ym,pm){var rows=[],t=0,lb=function(x){return MONTHS[+x.slice(5)-1]+' '+x.slice(0,4)};D.inv.forEach(function(i){if(i.date.slice(0,7)===ym)i.pays.forEach(function(p){if(p.d.slice(0,7)===pm){rows.push([p,i]);t+=p.a}})});rows.sort(function(a,b){return a[0].d<b[0].d?-1:1});
   openModal('<h2>Invoice เดือน '+lb(ym)+' · รับชำระใน '+lb(pm)+'</h2><div class="small muted" style="margin:-4px 0 8px">'+rows.length+' รายการ · ฿'+money(t)+' (Ex VAT ตามใบเสร็จ)</div><div class="tbl-wrap" style="max-height:62vh;overflow:auto"><table><thead><tr><th>ใบเสร็จ</th><th>วันที่รับ</th><th>Invoice</th><th>ลูกค้า</th><th class="num">รับชำระ Ex VAT</th><th class="num">ยอด Invoice หลัง C/N</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r[0].c+'</td><td>'+r[0].d+'</td><td><b>'+r[1].code+'</b></td><td class="small">'+esc(r[1].cust)+'</td><td class="num">'+money(r[0].a)+'</td><td class="num">'+money(invNet(r[1]))+'</td></tr>'}).join('')+'</tbody></table></div><div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn" onclick="closeModal()">ปิด</button></div>');$('modalBox').style.maxWidth='1000px'};
-incLiveNote=function(y){var z=D.cn.filter(function(c){return !c.amount&&+c.date.slice(0,4)===y});
-  return (z.length?'<div class="card section" style="border-left:4px solid var(--warn)!important;padding:8px 12px">⚠ ใบลดหนี้ '+z.length+' ใบยังไม่มียอดก่อน VAT / เลข Invoice จาก PEAK จึงยังไม่ถูกหัก: '+z.map(function(c){return c.code}).join(', ')+'</div>':'')+'<div class="small muted" style="margin:-4px 0 14px">งบวางบิลตาม Project Tracklist ยังไม่ได้เชื่อม ตอนนี้ดูที่เว็บรายรับเดิมไปก่อน</div>'};
+incLiveNote=function(y,ok){var z=D.cn.filter(function(c){return !c.amount&&+c.date.slice(0,4)===y});
+  return (z.length?'<div class="card section" style="border-left:4px solid var(--warn)!important;padding:8px 12px">⚠ ใบลดหนี้ '+z.length+' ใบยังไม่มียอดก่อน VAT / เลข Invoice จาก PEAK จึงยังไม่ถูกหัก: '+z.map(function(c){return c.code}).join(', ')+'</div>':'')+(ok?'':'<div class="small muted" style="margin:-4px 0 14px">'+(plMsg?'โหลด Target วางบิลไม่สำเร็จ: '+esc(plMsg):PL?'':'กำลังโหลด Target วางบิล…')+'</div>')};
 dueSave=function(code,f,v){if(!incLive())return o.due(code,f,v);if(!can('due_edit')){toast('ไม่มีสิทธิ์แก้ Due / Note');return}
   if(!D||!D.due){toast('ยังไม่เปิดให้แก้ Due / Note ในระบบใหม่');return}
   var i=D.inv.find(function(x){return x.code===code}),who=ME;if(!i||(i[f]||'')===v)return;
   apiCall('/app/income/due',{method:'POST',body:{code:code,field:f,value:v}}).then(function(){if(ME!==who)return;i[f]=v;toast('บันทึกแล้ว · '+code)})
     .catch(function(e){if(ME!==who)return;if(e.status===401)return out();toast('บันทึกไม่สำเร็จ: '+(e.status?e.message:'เชื่อมต่อระบบไม่ได้'))})};
+/* Project Tracklist (งบวางบิล) จาก Target วางบิล (Worker /app/tl/plans · ฐานข้อมูลเดียวกับเว็บรายรับเดิม)
+ * คิดแบบเดียวกับ computeTracklistFromPlans_ ของเว็บเดิม: ช่องแผน "1"=วางบิลแล้ว (Y) งวด 1 · "P2"=ประมาณการ งวด 2 · "N"=หลุดแผน (ยอด = งวดของเดือน Y/P ถัดไป)
+ * เดือนที่ i ของแถว = ปีของชีต + floor(i/12) · ชีต MA รวมในบล็อกปีเดียวกับชีตโปรเจกต์ · ไม่กรอง Status (เหมือนเว็บเดิม) */
+function pst(v){var s=String(v==null?'':v).trim().toUpperCase().replace(/\s+/g,''),m;if(!s)return {s:'',k:0};if(s==='N')return {s:'N',k:0};if(m=s.match(/^P0*(\d+)$/))return {s:'P',k:+m[1]};if(m=s.match(/^(\d+)$/))return {s:'Y',k:+m[1]};return {s:/^P/.test(s)?'P':'Y',k:0}}
+var BY=[2023,2024,2025,2026,2027];
+incTl=function(y){if(!incLive())return null;if(!PL)return null;if(tlC&&tlC.y===y&&tlC.p===PL)return tlC.b;
+  var H=24,Z=function(){return Array(H).fill(0)},r2=function(v){return Math.round(v*100)/100},b={live:1,H:H,yBy:{},pBy:{},nBy:{},tl:{},target:Z(),billedY:Z(),estP:Z(),offN:Z(),rows:[]};
+  BY.forEach(function(k){b.yBy[k]=Z();b.pBy[k]=Z();b.nBy[k]=Z();b.tl[k]=Z()});
+  PL.forEach(function(p){var by=p.blockYear;if(!b.yBy[by])return;var st=p.plan.map(pst),amt=st.map(function(s){return s.k>=1&&s.k<=p.inst.length?+p.inst[s.k-1]||0:0});
+    st.forEach(function(s,i){if(!s.s)return;var m=(by+Math.floor(i/12)-y)*12+i%12,a=0;if(m<0||m>=H)return;
+      if(s.s==='N'){for(var j=i+1;j<st.length;j++)if(st[j].s==='Y'||st[j].s==='P'){a=amt[j];break}b.nBy[by][m]+=a;b.offN[m]+=a}
+      else{a=amt[i];if(!a)return;if(s.s==='Y'){b.yBy[by][m]+=a;b.billedY[m]+=a}else{b.pBy[by][m]+=a;b.estP[m]+=a}}
+      if(a)b.rows.push({m:m,by:by,code:p.code,name:p.name,cust:p.client||'',st:s.s,cell:p.plan[i],amt:r2(a)})})});
+  for(var m=0;m<H;m++){b.target[m]=0;BY.forEach(function(k){b.yBy[k][m]=r2(b.yBy[k][m]);b.pBy[k][m]=r2(b.pBy[k][m]);b.nBy[k][m]=r2(b.nBy[k][m]);b.tl[k][m]=r2(b.yBy[k][m]+b.pBy[k][m]+b.nBy[k][m]);b.target[m]+=b.tl[k][m]});
+    b.target[m]=r2(b.target[m]);b.billedY[m]=r2(b.billedY[m]);b.estP[m]=r2(b.estP[m]);b.offN[m]=r2(b.offN[m])}
+  b.blocks=BY.filter(function(k){return k===2025||k===2026||b.tl[k].some(function(v){return v})});
+  tlC={y:y,p:PL,b:b};return b};
+function loadPl(who){plMsg='';apiCall('/app/tl/plans').then(function(j){if(ME!==who)return;PL=(j.plans||[]).map(function(p){return {sheet:cl(p.sheet),blockYear:+p.blockYear,code:cl(p.code),name:String(p.name||''),client:String(p.client||''),plan:(p.plan||[]).map(cl),inst:p.inst||[]}});tlC=null;
+    var a=document.activeElement;if(VIEW==='income'&&!$('modal').classList.contains('show')&&!(a&&/INPUT|SELECT/.test(a.tagName)))render()})
+  .catch(function(e){if(ME!==who)return;if(e.status===401)return out();plMsg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';if(VIEW==='income')render()})}
 function out(){logout();$('authMsg').textContent='หมดเวลาใช้งาน กรุณาล็อกอินใหม่'}
-function load(){var n=++seq,who=ME;at=Date.now();msg='';apiCall('/app/income/data').then(function(j){if(n!==seq||ME!==who)return;D=prep(j);fcC=null;at=Date.now();
+function load(){var n=++seq,who=ME;at=Date.now();msg='';loadPl(who);apiCall('/app/income/data').then(function(j){if(n!==seq||ME!==who)return;D=prep(j);fcC=null;at=Date.now();
     var a=document.activeElement;if(VIEW==='income'&&!$('modal').classList.contains('show')&&!(a&&/INPUT|SELECT/.test(a.tagName)))render()})
   .catch(function(e){if(n!==seq||ME!==who)return;if(e.status===401)return out();msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง';if(D)toast('โหลดข้อมูลล่าสุดไม่สำเร็จ: '+msg);else if(VIEW==='income')render()})}
 VIEWS.income=function(){if(!ME)return o.view();
@@ -4743,7 +4764,7 @@ VIEWS.income=function(){if(!ME)return o.view();
   return (S.incCo==='pl'?'':'<div class="row small muted" style="justify-content:flex-end;gap:8px;margin-bottom:4px">ข้อมูล ณ '+new Date(at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น. <button class="btn sm" data-in="reload">🔄 โหลดใหม่</button></div>')+o.view()};
 VIEWS.income.after=function(){if(ME&&can('inc_view')&&(D?Date.now()-at>3e5:!msg))load()};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-in]');if(b&&ME){load();toast('กำลังโหลดข้อมูลล่าสุด…')}});
-var lo=logout;logout=function(){seq++;D=null;fcC=null;msg='';lo()};
+var lo=logout;logout=function(){seq++;D=null;fcC=null;PL=null;tlC=null;plMsg='';msg='';lo()};
 })();
 
 /* Push Media Center · คำขอเบิกเงิน ข้อมูลจริง (Worker /app/req*, /app/requests*, /app/files) · ใช้เมื่อล็อกอินจริงเท่านั้น */
