@@ -5077,21 +5077,21 @@ function dashCss(){return '<style>.dash-root{--dv-1:#257de0;--dv-2:#f47230;--dv-
   '.dv-kc:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--kc),transparent)}.dv-kc .dv-spark{position:absolute;right:14px;top:14px;opacity:.95}.dv-kc .v{position:relative}'+
   /* แท่ง */
   '.dv-b{transform-box:fill-box;transform-origin:50% 100%;animation:dvGrow .9s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:var(--d,0ms)}'+
-  '.dv-col{fill:var(--dv-grid);opacity:0}.dv-svg.hl .dv-col.on{opacity:.45}.dv-svg .dv-mx.on{fill:var(--ink);font-weight:700}.dash-root .card,.dash-root .card:hover{transform:none!important}.dash-root .card.kpi:hover{box-shadow:none}'+
+  '.dv-b,.dv-h{transition:opacity .2s,filter .2s}.dv-col{fill:var(--dv-grid);opacity:0;transition:opacity .2s}.dv-svg.dv-hl .dv-b{opacity:.5}.dv-svg.dv-hl .dv-b.on{opacity:1;filter:drop-shadow(0 6px 10px rgba(30,60,120,.3)) brightness(1.08)}.dv-svg.dv-hl .dv-col.on{opacity:.55}.dv-svg .dv-mx.on{fill:var(--ink);font-weight:700}'+
   /* เส้น */
   '.dv-line{stroke-dasharray:1;stroke-dashoffset:1;animation:dvDraw 1.4s cubic-bezier(.4,0,.2,1) .15s forwards}.dv-area{opacity:0;animation:dvFade 1s ease .7s forwards}.dv-pt{opacity:0;transform-box:fill-box;transform-origin:center;animation:dvPop .4s ease both;animation-delay:calc(.3s + var(--i,0) * 90ms)}'+
-  '.dv-pulse{transform-box:fill-box;transform-origin:center;animation:dvPulse 2s ease-out 1.5s infinite;opacity:0}'+
+  '.dv-pt{transition:r .2s}.dv-svg.dv-hl .dv-pt.on{r:8}.dv-pulse{transform-box:fill-box;transform-origin:center;animation:dvPulse 2s ease-out 1.5s infinite;opacity:0}'+
   '.dv-h{transform-box:fill-box;transform-origin:0 50%;animation:dvGrowX .9s cubic-bezier(.2,.9,.25,1.1) both;animation-delay:var(--d,0ms)}.dv-track{fill:var(--dv-grid);opacity:.45}.dv-fade{opacity:0;animation:dvFade .5s ease forwards;animation-delay:var(--d,0ms)}'+
-  ''+
+  '.dv-row{transition:opacity .2s}.dv-svg.dv-hl .dv-row{opacity:.4}.dv-svg.dv-hl .dv-row.on{opacity:1}'+
   '@keyframes dvGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes dvGrowX{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes dvDraw{to{stroke-dashoffset:0}}@keyframes dvFade{to{opacity:1}}@keyframes dvPop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}'+
   '@keyframes dvPulse{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}@keyframes dvUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}'+
   '@media (prefers-reduced-motion:reduce){.dash-root *,.dash-root .card{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}.dv-pulse{display:none}}'+
   '#dvTip{--dv-1:#257de0;--dv-2:#f47230;--dv-3:#6a4ce2;position:fixed;z-index:9999;pointer-events:none;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:9px 12px;font-size:12.5px;display:none;min-width:180px;transition:left .08s,top .08s}#dvTip b{display:block;margin-bottom:5px}#dvTip .r{display:flex;justify-content:space-between;gap:16px;line-height:1.7}#dvTip .r i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}</style>'}
 if(!window._dvTip2){window._dvTip2=1;var lastSvg=null;document.addEventListener('mousemove',function(e){var t=document.getElementById('dvTip');if(!t){t=document.createElement('div');t.id='dvTip';document.body.appendChild(t)}
   var el=e.target&&e.target.closest&&e.target.closest('.dash-root [data-tip]');
-  var clr=function(){if(lastSvg){lastSvg.classList.remove('hl');lastSvg.querySelectorAll('.on').forEach(function(x){x.classList.remove('on')});lastSvg=null}};
+  var clr=function(){if(lastSvg){lastSvg.classList.remove('dv-hl');lastSvg.querySelectorAll('.on').forEach(function(x){x.classList.remove('on')});lastSvg=null}};
   if(!el){t.style.display='none';clr();return}
-  var sv=el.closest('svg'),m=el.getAttribute('data-m');if(sv!==lastSvg||!sv.querySelector('.on[data-m="'+m+'"]')){clr();if(sv&&m!=null){sv.classList.add('hl');sv.querySelectorAll('[data-m="'+m+'"]').forEach(function(x){if(x!==el)x.classList.add('on')});lastSvg=sv}}
+  var sv=el.closest('svg'),m=el.getAttribute('data-m');if(sv!==lastSvg||!sv.querySelector('.on[data-m="'+m+'"]')){clr();if(sv&&m!=null){sv.classList.add('dv-hl');sv.querySelectorAll('[data-m="'+m+'"]').forEach(function(x){if(x!==el)x.classList.add('on')});lastSvg=sv}}
   var p=el.getAttribute('data-tip').split('|'),cols={'เงินเข้า':'var(--dv-1)','เงินออก':'var(--dv-2)','สะสมถึงเดือนนี้':'var(--dv-3)'},h='<b>'+esc(p[0])+'</b>';
   for(var i=1;i<p.length;i+=2)h+='<div class="r"><span class="muted">'+(cols[p[i]]?'<i style="background:'+cols[p[i]]+'"></i>':'')+esc(p[i])+'</span><span style="font-weight:600">'+esc(p[i+1]||'')+'</span></div>';
   t.innerHTML=h;t.style.display='block';var w=t.offsetWidth,hh=t.offsetHeight,x=e.clientX+16,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-16;if(y+hh>innerHeight-8)y=e.clientY-hh-16;t.style.left=x+'px';t.style.top=y+'px'},{passive:true})}
