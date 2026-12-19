@@ -1859,7 +1859,7 @@ function expAccs(){return EXP_ACC}
 VIEWS.income=function(){
   INC_POP={};var t=SUB.t||'inc',year=incYears().indexOf(S.incY)>=0?S.incY:incYears()[incYears().length-1],MN=MONTHS;INC_Y=year;incAutoSide();var W=incW();
   var h='<style>.inc-t{table-layout:fixed;width:100%;min-width:'+W.min+'px}.inc-t tr:last-child th:first-child,.inc-t thead tr:first-child th:first-child{width:'+W.lw+'px}.inc-t th.inc-tot{width:'+W.tw+'px}.inc-t td,.inc-t th{padding:'+W.pd+';font-size:'+W.fs+';white-space:nowrap}.inc-t .inc-tot{font-weight:700;border-left:2px solid var(--line)}.inc-t tr.rt-sub td{font-style:italic;color:var(--muted)}.inc-t tr.b-y td{background:var(--ty1,#fff5d6)}.inc-t tr.b-y td.inc-tot{background:var(--ty2,#fbe7a6)}.inc-t tr.b-g td{background:var(--tg1,#e6f4ea)}.inc-t tr.b-g td.inc-tot{background:var(--tg2,#bfe5c8)}.inc-t tr.b-r td{background:var(--tr1,#fde8e8)}.inc-t tr.b-r td.inc-tot{background:var(--tr2,#f7c6c6)}.inc-t tr.b-pct td{color:var(--tred,#d92d20);font-weight:700}.inc-t tr.pt-cap td{background:var(--ty2,#fbe4b0);font-weight:700}.inc-t tr.pt-note td{font-size:11.5px;color:var(--muted);font-style:italic}.inc-t tr.pt-tl td{background:var(--tb1,#e8f0fb)}.inc-t tr.pt-tg td{background:var(--ty1,#fff3c4);font-weight:700}.inc-t tr.pt-t90 td{background:var(--ty1,#fff8e1)}.inc-t tr.pt-y td{background:var(--tg1,#eaf6ec)}.inc-t tr.pt-by td{background:var(--tg2,#a8dcb3);font-weight:700}.inc-t tr.pt-p td{background:var(--to1,#fdf1e3)}.inc-t tr.pt-bp td{background:var(--to2,#f9d6a6);font-weight:700}.inc-t tr.pt-n td{background:var(--tr1,#fdecec)}.inc-t tr.pt-bn td{background:var(--tr2,#f6c3c3);font-weight:700}.inc-t tr.pt-f td{background:var(--tb2,#dbe9fb);font-weight:700}.inc-t td.num:hover{outline:1px solid var(--blue)}.inc-g td:first-child,.inc-g th:first-child{position:sticky;left:0;z-index:2;background:var(--card);box-shadow:1px 0 0 var(--line)}.inc-g thead th:first-child{background:var(--head)}.inc-g .g-sep{box-shadow:inset 3px 0 0 var(--tline,#9db8e6)}</style>';
-  h+='<div class="tabs">'+(t!=='due'&&t!=='ret'?'<span class="inc-yr" style="display:flex;align-items:center;gap:6px;margin-right:14px">'+incYears().map(function(y){return '<button class="btn sm'+(y===year?' pri':'')+'" onclick="incYear('+y+')">'+y+'</button>'}).join('')+'</span>':'')+[['inc','รายรับ'],['col','รับชำระเงิน (คาดการณ์)'],['due','Due รับชำระ'],['exp','รายจ่าย'],['ret','Retention']].map(function(x){return '<button class="tab'+(t===x[0]?' on':'')+'" onclick="SUB={t:\''+x[0]+'\'};render()">'+x[1]+'</button>'}).join('')+(t!=='due'&&t!=='ret'?'<span class="sp" style="flex:1"></span><span style="display:flex;align-items:center;gap:6px;padding:0 2px">'+incTools(t,year)+'</span>':'')+'</div>';
+  h+='<div class="tabs">'+(t!=='due'&&t!=='ret'?'<span class="inc-yr" style="display:flex;align-items:center;gap:6px;margin-right:14px">'+incYears().map(function(y){return '<button class="btn sm'+(y===year?' pri':'')+'" onclick="incYear('+y+')">'+y+'</button>'}).join('')+'</span>':'')+[['dash','Dashboard'],['inc','รายรับ'],['col','รับชำระเงิน (คาดการณ์)'],['due','Due รับชำระ'],['exp','รายจ่าย'],['ret','Retention']].map(function(x){return '<button class="tab'+(t===x[0]?' on':'')+'" onclick="SUB={t:\''+x[0]+'\'};render()">'+x[1]+'</button>'}).join('')+(t!=='due'&&t!=='ret'?'<span class="sp" style="flex:1"></span><span style="display:flex;align-items:center;gap:6px;padding:0 2px">'+incTools(t,year)+'</span>':'')+'</div>';
   var co=S.incCo||'pm';h+='<div class="row" style="gap:6px;margin:-6px 0 8px;flex-wrap:wrap"><span class="small muted">บริษัท:</span>'+[['pm','Push Media',''],['pl','Push Logix',' <span class="small" style="opacity:.75">(ยังไม่มี PEAK)</span>']].map(function(c){return '<button class="btn sm'+(co===c[0]?' pri':'')+'" onclick="S.incCo=\''+c[0]+'\';save();render()">'+c[1]+c[2]+'</button>'}).join('')+'</div>';
   if(co==='pl')return h+incPlEmpty(t);
   if(t==='ret'&&incLive())return h+incRet();if(t==='ret'&&!incLive())h+='<div class="small muted" style="margin:-4px 0 12px">ข้อมูล Retention เก็บในตาราง retention ของ pushmedia-acc (ย้ายจากชีต Retention เดิม) · Push Media · ทุกปี · ทุกการแก้ไขเก็บ Log</div>';else if(0)
@@ -1893,6 +1893,7 @@ VIEWS.income=function(){
   }
   if(t==='col')return h+incCollect(year);
   if(t==='exp')return h+incExp(year);
+  if(t==='dash')return h+(window.incDash?incDash(year):'');
   if(t==='due')return h+incDue();
   return h+incRet();
 };
@@ -4806,7 +4807,7 @@ incTl=function(y){if(!incLive())return null;if(!PL)return null;if(tlC&&tlC.y===y
     b.target[m]=r2(b.target[m]);b.billedY[m]=r2(b.billedY[m]);b.estP[m]=r2(b.estP[m]);b.offN[m]=r2(b.offN[m])}
   b.blocks=BY.filter(function(k){return k===2025||k===2026||b.tl[k].some(function(v){return v})});
   tlC={y:y,p:PL,b:b};return b};
-function loadPl(who){if(plPend||PL&&Date.now()-plAt<3e5)return;plPend=1;plMsg='';apiCall('/app/tl/plans').then(function(j){plPend=0;plAt=Date.now();if(ME!==who)return;window.TL_SALES=j.sales||{};window.TL_SALEB=null;if(VIEW==='income'&&(SUB.t||'inc')==='due')render();PL=(j.plans||[]).map(function(p){return {sheet:cl(p.sheet),blockYear:+p.blockYear,code:cl(p.code),name:String(p.name||''),client:String(p.client||''),plan:(p.plan||[]).map(cl),inst:p.inst||[]}});tlC=null;
+function loadPl(who){if(plPend||PL&&Date.now()-plAt<3e5)return;plPend=1;plMsg='';apiCall('/app/tl/plans').then(function(j){plPend=0;plAt=Date.now();if(ME!==who)return;window.TL_SALES=j.sales||{};window.TL_SALEB=null;PL=(j.plans||[]).map(function(p){return {sheet:cl(p.sheet),blockYear:+p.blockYear,code:cl(p.code),name:String(p.name||''),client:String(p.client||''),plan:(p.plan||[]).map(cl),inst:p.inst||[]}});window.TL_PL=PL;tlC=null;if(VIEW==='income'&&['due','exp'].indexOf(SUB.t||'inc')>=0)setTimeout(render,0);
     var a=document.activeElement;if(VIEW==='income'&&!$('modal').classList.contains('show')&&!(a&&/INPUT|SELECT/.test(a.tagName)))render()})
   .catch(function(e){plPend=0;if(ME!==who)return;if(e.status===401)return out();plMsg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';if(VIEW==='income')render()})}
 function out(){logout();$('authMsg').textContent='หมดเวลาใช้งาน กรุณาล็อกอินใหม่'}
@@ -4895,6 +4896,172 @@ window.dueLogLive=function(){openModal('<h2>🧾 Log การแก้ไข ·
   .catch(function(e){openModal('<h2>🧾 Log การแก้ไข</h2><div>⚠️ '+esc(e.message||'โหลดไม่ได้')+'</div>')})};
 VIEWS.income.after=function(){if(o.after)o.after.apply(this,arguments);try{incSticky()}catch(e){}if(ME&&live()&&can('inc_view'))load()};
 var lo=logout;logout=function(){RT=null;pend=0;at=0;msg='';lo()};
+})();
+
+/* หน้า รายจ่าย: ค้างจ่ายตามอายุ · ผู้ขาย · ไม่ระบุโปรเจกต์ · ต้นทุนโปรเจกต์ (ค้นหา/กรอง/แผน Target) + แท็บ Dashboard */
+(function(){
+var yr=function(d){return +String(d||'').slice(0,4)},age=function(d){return dayDiff(d,todayStr())},
+  sum=function(a,f){return a.reduce(function(s,x){return s+(f?f(x):x)},0)},Z=function(){return Array(12).fill(0)},
+  out=function(o){return o.amount-o.paid};
+window._xl={};
+
+/* ---------- popup รายการ PO/PX (ใช้ร่วม) ---------- */
+window.expListPop=function(title,l,extra){
+  var rows=l.map(function(o){var a=age(o.date);return '<tr><td><b>'+esc(o.code)+'</b></td><td>'+esc(o.date)+'</td><td class="num" style="font-weight:700;color:'+(out(o)>0.005&&a>90?'var(--bad)':out(o)>0.005&&a>60?'var(--warn)':'inherit')+'">'+a+'</td><td class="small">'+esc(o.sup||'')+'</td><td class="small">'+esc(o.pno)+' <span class="muted">'+esc(o.pno==='-'?'':pname(o.pno)||'')+'</span></td><td class="num">'+money(o.amount)+'</td><td class="num">'+money(o.paid)+'</td><td class="num">'+money(out(o))+'</td><td>'+esc(o.status||'')+'</td></tr>'}).join('');
+  openModal('<h2>'+esc(title)+'</h2><div class="small muted" style="margin:-4px 0 8px">'+l.length+' ใบ · ยอด PO/PX ฿'+money(sum(l,function(o){return o.amount}))+' · ค้างจ่าย ฿'+money(sum(l,out))+'</div>'+
+    (l.length?'<div class="tbl-wrap" style="max-height:'+(extra?'38':'64')+'vh;overflow:auto"><table class="xp"><thead><tr><th>เลขที่ PO/PX</th><th>วันที่</th><th class="num">อายุ (วัน)</th><th>ผู้ขาย</th><th>โปรเจกต์</th><th class="num">ยอด PO</th><th class="num">จ่ายแล้ว</th><th class="num">ค้างจ่าย</th><th>สถานะ</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'')+(extra||'')+
+    '<div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn" onclick="closeModal()">ปิด</button></div>');
+  var b=$('modalBox');if(b){b.style.maxWidth='min(1600px,96vw)';b.querySelectorAll('.tbl-wrap').forEach(function(w){try{xFit(w)}catch(e){}})}
+};
+window.expXl=function(id){var x=window._xl[id];if(x)expListPop(x.t,x.l,x.x)};
+var focusQ=function(id,v){var e=document.getElementById(id);if(e){e.focus();try{e.setSelectionRange(v.length,v.length)}catch(x){}}};
+
+/* ---------- 2) ค้างจ่ายตามอายุ ---------- */
+function agingHtml(year){
+  var l=expData().po.filter(function(o){return yr(o.date)===year&&out(o)>0.005}),
+    B=[[0,30,'ไม่เกิน 30 วัน'],[31,60,'31–60 วัน'],[61,90,'61–90 วัน'],[91,1e9,'เกิน 90 วัน']];
+  var h='<div class="card section" style="padding:10px 14px"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b>ค้างจ่าย PO/PX ตามอายุ</b><span class="small muted">นับจากวันที่ PO · ปี '+year+' · รวม ฿'+money0(sum(l,out))+' ('+l.length+' ใบ)</span><span class="sp"></span>';
+  B.forEach(function(b,k){var x=l.filter(function(o){var a=age(o.date);return a>=b[0]&&a<=b[1]}).sort(function(p,q){return age(q.date)-age(p.date)}),id='ag'+k,v=sum(x,out);
+    window._xl[id]={t:'ค้างจ่าย PO/PX '+b[2]+' · ปี '+year,l:x};
+    h+='<button class="btn sm"'+(x.length?'':' disabled')+' onclick="expXl(\''+id+'\')"'+(k===3&&x.length?' style="border-color:var(--bad)"':'')+'>'+(k===3&&x.length?'⚠ ':'')+b[2]+' <b>฿'+money0(v)+'</b> <span class="muted">('+x.length+')</span></button>'});
+  return h+'</div></div>';
+}
+
+/* ---------- 1) รวมตามผู้ขาย ---------- */
+function supHtml(year){
+  var G={};expData().po.forEach(function(o){if(yr(o.date)!==year)return;var k=String(o.sup||'').trim()||'(ไม่ระบุผู้ขาย)',g=G[k]=G[k]||{s:k,n:0,amt:0,paid:0,old:0,l:[]};
+    g.n++;g.amt+=o.amount;g.paid+=o.paid;g.l.push(o);if(out(o)>0.005)g.old=Math.max(g.old,age(o.date))});
+  var A=Object.keys(G).map(function(k){var g=G[k];g.out=g.amt-g.paid;return g}),so=SUB.sps||'out',q=String(SUB.spq||'').trim().toLowerCase();
+  var L=q?A.filter(function(g){return g.s.toLowerCase().indexOf(q)>=0}):A;
+  L.sort(function(a,b){return so==='amt'?b.amt-a.amt:so==='n'?b.n-a.n:so==='old'?b.old-a.old:so==='s'?a.s.localeCompare(b.s,'th'):(b.out-a.out)||(b.amt-a.amt)});
+  window._sup=L;
+  var th=function(k,l,n){return '<th class="'+(n?'num':'')+'" style="cursor:pointer'+(so===k?';color:var(--blue)':'')+'" onclick="SUB.sps=\''+k+'\';render()">'+l+(so===k?' ▾':'')+'</th>'};
+  var h='<div class="card section"><div class="row" style="gap:8px;margin:0 0 10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">ผู้ขาย (PO/PX) — ปี '+year+'</h3><span class="small muted">'+A.length+' ราย · ค้างจ่ายรวม ฿'+money0(sum(A,function(g){return g.out}))+' · คลิกชื่อเพื่อดูใบ PO</span><span class="sp"></span><input id="supQ" type="search" value="'+esc(SUB.spq||'')+'" placeholder="🔍 ค้นหาผู้ขาย" oninput="expSupQ(this.value)" style="padding:6px 10px;border:1px solid var(--line);border-radius:8px;width:240px;background:var(--card)"></div>';
+  if(!L.length)return h+'<div class="muted">ไม่พบผู้ขายที่ตรงกับ “'+esc(SUB.spq)+'”</div></div>';
+  h+='<div class="tbl-wrap ex-scroll"><table class="pj-t ex-st"><thead><tr>'+th('s','ผู้ขาย')+th('n','จำนวนใบ',1)+th('amt','ยอด PO/PX',1)+'<th class="num">จ่ายแล้ว</th>'+th('out','ค้างจ่าย',1)+th('old','ค้างนานสุด (วัน)',1)+'</tr></thead><tbody>'+
+    L.map(function(g,i){return '<tr style="cursor:pointer" onclick="expSupPop('+i+')"><td title="'+esc(g.s)+'">'+esc(cut(g.s,60))+'</td><td class="num">'+g.n+'</td><td class="num">'+money(g.amt)+'</td><td class="num">'+money(g.paid)+'</td><td class="num" style="font-weight:700'+(g.out>0.005?'':';color:var(--muted)')+'">'+money(g.out)+'</td><td class="num"'+(g.old>90?' style="color:var(--bad);font-weight:700"':'')+'>'+(g.old||'–')+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+  return h;
+}
+window.expSupQ=function(v){SUB.spq=v;render();focusQ('supQ',v)};
+window.expSupPop=function(i){var g=(window._sup||[])[i];if(g)expListPop('ผู้ขาย: '+g.s+' · ปี '+INC_Y,g.l.slice().sort(function(a,b){return a.date<b.date?-1:1}))};
+
+/* ---------- 3) ไม่ระบุโปรเจกต์ ---------- */
+function uaLists(year){return {po:expData().po.filter(function(o){return o.pno==='-'&&yr(o.date)===year}).sort(function(a,b){return b.amount-a.amount}),
+  inv:incData().inv.filter(function(i){return (!i.pno||i.pno==='-')&&yr(i.date)===year})}}
+window.expUaPop=function(year){var U=uaLists(year),x='';
+  if(U.inv.length)x='<h3 style="margin:14px 0 6px">Invoice ที่ไม่ระบุโปรเจกต์ ('+U.inv.length+' ใบ · ฿'+money(sum(U.inv,invNet))+' Ex VAT)</h3><div class="tbl-wrap" style="max-height:24vh;overflow:auto"><table class="xp"><thead><tr><th>เลขที่</th><th>วันที่</th><th>ลูกค้า</th><th>Remark</th><th class="num">ยอด (หลัง C/N, Ex VAT)</th><th>สถานะ</th></tr></thead><tbody>'+
+    U.inv.map(function(i){return '<tr><td><b>'+esc(i.code)+'</b></td><td>'+esc(i.date)+'</td><td class="small">'+esc(i.cust||'')+'</td><td class="small">'+esc(i.remark||'')+'</td><td class="num">'+money(invNet(i))+'</td><td>'+esc(i.status||'')+'</td></tr>'}).join('')+'</tbody></table></div>';
+  expListPop('เอกสารที่ไม่ระบุโปรเจกต์ใน PEAK · ปี '+year+' (แก้เลขโปรเจกต์ใน PEAK แล้วจะเข้าตารางต้นทุนเอง)',U.po,x)};
+
+/* ---------- 4+5) ต้นทุนตามโปรเจกต์ ---------- */
+function planMap(){var P=window.TL_PL;if(!P||!P.length)return null;var m={};P.forEach(function(p){m[p.code]=(m[p.code]||0)+sum(p.plan||[],function(v){return +String(v).replace(/,/g,'')||0})});return m}
+function planOf(m,p){if(!m)return null;if(m[p])return m[p];var b=String(p).split('-')[0];return m[b]||null}
+expProj=function(year){
+  var A=expProjData(year).filter(function(x){return x.pno&&x.pno!=='-'}),PM=planMap(),so=SUB.pjs||'cost',f=SUB.pjf||'',q=String(SUB.pjq||'').trim().toLowerCase(),U=uaLists(year);
+  A.forEach(function(x){x.plan=planOf(PM,x.pno);x.cp=x.plan?x.cost/x.plan*100:null});
+  var L=A.filter(function(x){if(q&&(x.pno+' '+(pname(x.pno)||'')).toLowerCase().indexOf(q)<0)return false;
+    return f==='loss'?x.bill>0&&x.gp<0:f==='nobill'?!x.bill:f==='over'?x.cp!=null&&x.cp>100:f==='noplan'?PM&&!x.plan:true});
+  var nv=function(v,d){return v==null?d:v};
+  L.sort(function(a,b){return so==='gp'?a.gp-b.gp:so==='pct'?nv(a.pct,1e9)-nv(b.pct,1e9):so==='cp'?nv(b.cp,-1)-nv(a.cp,-1):so==='plan'?nv(b.plan,-1)-nv(a.plan,-1):so==='bill'?b.bill-a.bill:b.cost-a.cost});
+  var mx=Math.max.apply(null,L.map(function(x){return Math.max(x.cost,x.bill)}).concat([1])),neg=A.filter(function(x){return x.bill>0&&x.gp<0}).length,
+    tc=sum(A,function(x){return x.cost}),tb=sum(A,function(x){return x.bill});
+  var th=function(k,l){return '<th class="num" style="cursor:pointer'+(so===k?';color:var(--blue)':'')+'" onclick="SUB.pjs=\''+k+'\';render()">'+l+(so===k?' ▾':'')+'</th>'};
+  var opt=function(v,l){return '<option value="'+v+'"'+(f===v?' selected':'')+'>'+l+'</option>'};
+  var h='<div class="card section"><div class="row" style="gap:8px;margin:0 0 6px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">ต้นทุนตามโปรเจกต์ (PO/PX) เทียบยอดวางบิล — ปี '+year+'</h3><span class="small muted">'+A.length+' โปรเจกต์ · ต้นทุนรวม ฿'+money0(tc)+' · วางบิลรวม ฿'+money0(tb)+(neg?' · <b style="color:var(--bad)">ขาดทุน '+neg+' โปรเจกต์</b>':'')+'</span><span class="sp"></span>'+
+    (U.po.length||U.inv.length?'<button class="btn sm" style="border-color:var(--warn)" onclick="expUaPop('+year+')" title="เอกสารใน PEAK ที่ไม่ได้ระบุโปรเจกต์ จึงไม่อยู่ในตารางนี้">⚠ ไม่ระบุโปรเจกต์ (PO/PX '+U.po.length+' · Invoice '+U.inv.length+')</button>':'')+
+    '<select onchange="SUB.pjf=this.value;render()" style="padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--card)">'+opt('','ทุกโปรเจกต์')+opt('loss','เฉพาะขาดทุน')+opt('nobill','ยังไม่วางบิล')+(PM?opt('over','ต้นทุนเกินแผน Target')+opt('noplan','ไม่มีใน Target'):'')+'</select>'+
+    '<input id="pjQ" type="search" value="'+esc(SUB.pjq||'')+'" placeholder="🔍 ค้นหาเลข/ชื่อโปรเจกต์" oninput="expPjQ(this.value)" style="padding:6px 10px;border:1px solid var(--line);border-radius:8px;width:230px;background:var(--card)"></div>';
+  if(!L.length)return pjCss()+h+'<div class="muted" style="padding:8px 0">ไม่พบโปรเจกต์ตามเงื่อนไข</div></div>';
+  h+='<div class="tbl-wrap ex-scroll" style="max-height:560px"><table class="pj-t"><thead><tr><th>โปรเจกต์ ('+L.length+')</th>'+th('cost','ต้นทุน PO+PX')+'<th class="num">จ่ายแล้ว</th><th class="num">ค้างจ่าย</th>'+(PM?th('plan','แผนวางบิล (Target)')+th('cp','ต้นทุน/แผน'):'')+th('bill','วางบิลแล้ว (หลัง C/N)')+th('gp','กำไรขั้นต้น')+th('pct','% กำไร')+'<th style="width:16%">ต้นทุน <span style="color:var(--tred,#d92d20)">■</span> เทียบวางบิล <span style="color:var(--ok)">■</span></th></tr></thead><tbody>';
+  L.forEach(function(x){var c=x.pct==null?'var(--muted)':x.pct<0?'var(--bad)':x.pct<20?'var(--warn)':'var(--ok)',nm=pname(x.pno)||'';
+    h+='<tr style="cursor:pointer" onclick="expProjPop(\''+x.pno+'\','+year+')"><td title="'+esc(x.pno+' '+nm)+'"><b>'+x.pno+'</b> <span class="small muted">'+esc(cut(nm,30))+'</span></td><td class="num">'+money(x.cost)+'</td><td class="num">'+money(x.paid)+'</td><td class="num">'+money(x.cost-x.paid)+'</td>'+
+      (PM?'<td class="num">'+(x.plan?money(x.plan):'<span class="muted">–</span>')+'</td><td class="num">'+(x.cp==null?'<span class="muted">–</span>':'<span style="font-weight:700;color:'+(x.cp>100?'var(--bad)':x.cp>80?'var(--warn)':'inherit')+'">'+(x.cp>100?'⚠ ':'')+x.cp.toFixed(1)+'%</span>')+'</td>':'')+
+      '<td class="num">'+money(x.bill)+'</td><td class="num" style="font-weight:700;color:'+(x.gp<0?'var(--bad)':'inherit')+'">'+money(x.gp)+'</td><td class="num"><span style="color:'+c+';font-weight:700">'+(x.pct==null?'ยังไม่วางบิล':x.pct.toFixed(1)+'%')+'</span></td>'+
+      '<td><div class="pj-bar"><i style="width:'+(x.cost/mx*100).toFixed(1)+'%;background:var(--tred,#d92d20)"></i></div><div class="pj-bar"><i style="width:'+(x.bill/mx*100).toFixed(1)+'%;background:var(--ok)"></i></div></td></tr>'});
+  h+='</tbody></table></div><div class="small muted" style="margin-top:6px">กำไรขั้นต้น = ยอดวางบิล (Invoice หลัง C/N, Ex VAT) − ต้นทุน PO+PX · ยังไม่รวมค่าใช้จ่ายที่ไม่มี PO และค่าแรงภายใน'+(PM?' · แผนวางบิล = ยอดรวมทุกงวดของโปรเจกต์ใน Target วางบิล · ต้นทุน/แผน เกิน 100% = ต้นทุนเกินยอดที่จะวางบิลทั้งโปรเจกต์':'')+' · คลิกหัวคอลัมน์เพื่อเรียง · คลิกแถวเพื่อดู PO และ Invoice ของโปรเจกต์</div></div>';
+  return pjCss()+h;
+};
+function pjCss(){return '<style>.pj-t td,.pj-t th{padding:5px 8px;font-size:12.5px;white-space:nowrap}.pj-t tbody tr:hover td{background:var(--tb1,#eef3fb)}.pj-bar{height:6px;background:var(--line);border-radius:3px;margin:2px 0;overflow:hidden}.pj-bar i{display:block;height:100%;border-radius:3px}.ex-scroll{max-height:440px;overflow:auto}.ex-scroll thead th{position:sticky;top:0;z-index:2;background:var(--head)}.ex-st td:first-child{max-width:420px;overflow:hidden;text-overflow:ellipsis}</style>'}
+window.expPjQ=function(v){SUB.pjq=v;render();focusQ('pjQ',v)};
+
+/* ---------- ใส่การ์ดใหม่เข้าในหน้า รายจ่าย ---------- */
+var exp0=incExp;
+incExp=function(year){var h=exp0(year),k='<div class="exp-wrap">',i=h.indexOf(k);
+  if(i>=0)h=h.slice(0,i+k.length)+agingHtml(year)+h.slice(i+k.length);
+  var j=h.indexOf('<h3 style="margin:0">ค่าใช้จ่ายที่ไม่มี PO');if(j<0)j=h.indexOf('ค่าใช้จ่ายที่ไม่มี PO แยกตามผังบัญชี');
+  if(j>=0){var c=h.lastIndexOf('<div class="card section inc-card"',j);if(c>=0)h=h.slice(0,c)+pjCss()+supHtml(year)+h.slice(c)}
+  return h};
+
+/* ---------- 6) Dashboard รายรับ–รายจ่าย ---------- */
+var MTH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function dashData(year){
+  var I=incData(),E=expData(),cin=Z(),cout=Z(),bill=Z(),cu={},su={},recv=0,pay=0,ti=todayStr(),last=yr(ti)===year?+ti.slice(5,7):12;
+  I.inv.forEach(function(i){if(yr(i.date)===year){var v=invNet(i);bill[+i.date.slice(5,7)-1]+=v;var c=String(i.cust||'').trim()||'(ไม่ระบุ)';cu[c]=(cu[c]||0)+v;if(i.status!=='Y')recv+=v}
+    (i.pays||[]).forEach(function(p){if(yr(p.d)===year)cin[+String(p.d).slice(5,7)-1]+=+p.a||0})});
+  E.po.forEach(function(o){if(yr(o.date)===year){var s=String(o.sup||'').trim()||'(ไม่ระบุ)';su[s]=(su[s]||0)+o.amount;pay+=Math.max(0,out(o))}
+    (o.pays||[]).forEach(function(p){if(yr(p.date)===year)cout[+String(p.date).slice(5,7)-1]+=+p.amount||0})});
+  E.np.forEach(function(e){if(yr(e.date)===year)cout[+e.date.slice(5,7)-1]+=e.amount});
+  var top=function(m){return Object.keys(m).map(function(k){return [k,m[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,10)};
+  return {n:last,cin:cin.slice(0,last),cout:cout.slice(0,last),bill:bill.slice(0,last),cu:top(cu),su:top(su),recv:recv,pay:pay};
+}
+var nice=function(v){if(v<=0)return 1;var p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p},
+  mshort=function(v){var a=Math.abs(v);return (v<0?'−':'')+(a>=1e6?(a/1e6).toFixed(a>=1e7?0:1)+'M':a>=1e3?(a/1e3).toFixed(0)+'K':a.toFixed(0))},
+  tip=function(s){return ' data-tip="'+esc(s)+'"'},
+  vbar=function(x,y,w,h){if(h<=0.5)return '';var r=Math.min(4,w/2,h);return 'M'+x+','+(y+h)+'V'+(y+r)+'Q'+x+','+y+' '+(x+r)+','+y+'H'+(x+w-r)+'Q'+(x+w)+','+y+' '+(x+w)+','+(y+r)+'V'+(y+h)+'Z'},
+  hbar=function(x,y,w,h){if(w<=0.5)return '';var r=Math.min(4,h/2,w);return 'M'+x+','+y+'H'+(x+w-r)+'Q'+(x+w)+','+y+' '+(x+w)+','+(y+r)+'V'+(y+h-r)+'Q'+(x+w)+','+(y+h)+' '+(x+w-r)+','+(y+h)+'H'+x+'Z'};
+function chartInOut(d,year){
+  var W=1000,H=300,pl=56,pr=12,pt=14,pb=28,iw=W-pl-pr,ih=H-pt-pb,mx=4*nice(Math.max.apply(null,d.cin.concat(d.cout,[1]))/4),n=d.n,cw=iw/12,bw=Math.min(28,(cw-14)/2);
+  var y=function(v){return pt+ih-ih*v/mx},s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="เงินเข้าและเงินออกรายเดือน ปี '+year+'">';
+  for(var k=0;k<=4;k++){var v=mx*k/4;s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--dv-grid)" stroke-width="1"/><text x="'+(pl-8)+'" y="'+(y(v)+4)+'" text-anchor="end" class="dv-ax">'+mshort(v)+'</text>'}
+  MTH.forEach(function(m,i){var cx=pl+cw*i+cw/2;s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" class="dv-ax">'+m+'</text>';if(i>=n)return;
+    var a=d.cin[i],b=d.cout[i];s+='<path d="'+vbar(cx-bw-1,y(a),bw,pt+ih-y(a))+'" fill="var(--dv-1)"/><path d="'+vbar(cx+1,y(b),bw,pt+ih-y(b))+'" fill="var(--dv-2)"/>'+
+      '<rect x="'+(pl+cw*i)+'" y="'+pt+'" width="'+cw+'" height="'+ih+'" fill="transparent" class="dv-hit"'+tip(m+' '+year+'|เงินเข้า|฿'+money0(a)+'|เงินออก|฿'+money0(b)+'|สุทธิ|'+(a-b<0?'−':'')+'฿'+money0(Math.abs(a-b)))+'/>'});
+  return s+'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+(pt+ih)+'" y2="'+(pt+ih)+'" stroke="var(--dv-axis)"/></svg>';
+}
+function chartCum(d,year){
+  var c=[],t=0;d.cin.forEach(function(v,i){t+=v-d.cout[i];c.push(t)});
+  var W=1000,H=240,pl=56,pr=12,pt=14,pb=28,iw=W-pl-pr,ih=H-pt-pb,lo=Math.min(0,Math.min.apply(null,c.concat([0]))),hi=Math.max(0,Math.max.apply(null,c.concat([1])));
+  var st=nice(Math.max(hi-lo,1)/4),mn=Math.floor(lo/st)*st,mxx=Math.ceil(hi/st)*st||st,y=function(v){return pt+ih-ih*(v-mn)/(mxx-mn)},cw=iw/12,x=function(i){return pl+cw*i+cw/2};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="เงินสดสุทธิสะสม ปี '+year+'">';
+  for(var v=mn;v<=mxx+1e-6;v+=st)s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(Math.abs(v)<1e-6?'var(--dv-axis)':'var(--dv-grid)')+'"/><text x="'+(pl-8)+'" y="'+(y(v)+4)+'" text-anchor="end" class="dv-ax">'+mshort(v)+'</text>';
+  MTH.forEach(function(m,i){s+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle" class="dv-ax">'+m+'</text>'});
+  if(c.length){s+='<path d="'+c.map(function(v,i){return (i?'L':'M')+x(i)+','+y(v)}).join('')+'" fill="none" stroke="var(--dv-3)" stroke-width="2" stroke-linejoin="round"/>';
+    var li=c.length-1;s+='<circle cx="'+x(li)+'" cy="'+y(c[li])+'" r="4" fill="var(--dv-3)" stroke="var(--card)" stroke-width="2"/><text x="'+(x(li)+(li>9?-8:8))+'" y="'+(y(c[li])-8)+'" text-anchor="'+(li>9?'end':'start')+'" class="dv-lb">'+(c[li]<0?'−':'')+'฿'+money0(Math.abs(c[li]))+'</text>';
+    c.forEach(function(v,i){s+='<rect x="'+(pl+cw*i)+'" y="'+pt+'" width="'+cw+'" height="'+ih+'" fill="transparent" class="dv-hit" data-cx="'+x(i)+'" data-cy="'+y(v)+'"'+tip(MTH[i]+' '+year+'|สุทธิเดือนนี้|'+(d.cin[i]-d.cout[i]<0?'−':'')+'฿'+money0(Math.abs(d.cin[i]-d.cout[i]))+'|สะสมถึงเดือนนี้|'+(v<0?'−':'')+'฿'+money0(Math.abs(v)))+'/>'})}
+  return s+'</svg>';
+}
+function chartTop(list,col,lab){
+  if(!list.length)return '<div class="muted" style="padding:20px 0">ไม่มีข้อมูล</div>';
+  var W=600,rh=30,H=list.length*rh+6,lw=190,vw=105,iw=W-lw-vw,mx=Math.max.apply(null,list.map(function(x){return x[1]}).concat([1]));
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(lab)+'">';
+  list.forEach(function(x,i){var yy=i*rh+4,w=iw*x[1]/mx;s+='<text x="'+(lw-10)+'" y="'+(yy+17)+'" text-anchor="end" class="dv-lb2">'+esc(cut(x[0],26))+'</text><path d="'+hbar(lw,yy+3,w,rh-10)+'" fill="'+col+'"/><text x="'+(lw+w+8)+'" y="'+(yy+17)+'" class="dv-lb">฿'+money0(x[1])+'</text>'+
+    '<rect x="0" y="'+yy+'" width="'+W+'" height="'+rh+'" fill="transparent" class="dv-hit"'+tip(x[0]+'|'+lab+'|฿'+money0(x[1]))+'/>'});
+  return s+'</svg>';
+}
+function dashCss(){return '<style>.dash-root{--dv-1:#257de0;--dv-2:#f47230;--dv-3:#6a4ce2;--dv-grid:rgba(120,130,150,.18);--dv-axis:rgba(120,130,150,.55)}html.pm-dark .dash-root,:root[data-theme="dark"] .dash-root{--dv-1:#338ced;--dv-2:#e76624;--dv-3:#9887ef;--dv-grid:rgba(200,210,230,.12);--dv-axis:rgba(200,210,230,.4)}'+
+  '.dash-root .dv-ax{font-size:12px;fill:var(--muted)}.dash-root .dv-lb{font-size:13px;fill:var(--ink);font-weight:700}.dash-root .dv-lb2{font-size:13px;fill:var(--ink)}.dash-root .dv-hit{cursor:default}.dash-root .dv-hit:hover{fill:rgba(120,130,150,.08)}'+
+  '.dv-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.dv-g>.card{margin:0}@media(max-width:1100px){.dv-g{grid-template-columns:1fr}}.dv-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}'+
+  '.dv-leg{display:flex;gap:14px;font-size:12.5px;color:var(--muted)}.dv-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}'+
+  '#dvTip{position:fixed;z-index:9999;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.14);padding:8px 10px;font-size:12.5px;display:none;min-width:170px}#dvTip b{display:block;margin-bottom:4px}#dvTip .r{display:flex;justify-content:space-between;gap:16px}</style>'}
+if(!window._dvTip){window._dvTip=1;document.addEventListener('mousemove',function(e){var t=document.getElementById('dvTip');if(!t){t=document.createElement('div');t.id='dvTip';document.body.appendChild(t)}
+  var el=e.target&&e.target.closest&&e.target.closest('.dash-root [data-tip]');if(!el){t.style.display='none';return}
+  var p=el.getAttribute('data-tip').split('|'),h='<b>'+esc(p[0])+'</b>';for(var i=1;i<p.length;i+=2)h+='<div class="r"><span class="muted">'+esc(p[i])+'</span><span>'+esc(p[i+1]||'')+'</span></div>';
+  t.innerHTML=h;t.style.display='block';var w=t.offsetWidth,hh=t.offsetHeight,x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+hh>innerHeight-8)y=e.clientY-hh-14;t.style.left=x+'px';t.style.top=y+'px'},{passive:true})}
+window.incDash=function(year){
+  var d=dashData(year),tin=sum(d.cin),tout=sum(d.cout),net=tin-tout;
+  var kp=function(l,v,s,c){return '<div class="card kpi"><div class="l">'+l+'</div><div class="v"'+(c?' style="color:'+c+'"':'')+'>'+v+'</div><div class="small muted" style="margin-top:2px">'+s+'</div></div>'};
+  var h=dashCss()+'<div class="dash-root"><div class="dv-k">'+kp('เงินเข้า ปี '+year,'฿'+money0(tin),'รับชำระจริงตาม Invoice')+kp('เงินออก ปี '+year,'฿'+money0(tout),'จ่ายจริง PO/PX + ไม่มี PO')+
+    kp('เงินสดสุทธิ',(net<0?'−':'')+'฿'+money0(Math.abs(net)),net<0?'▼ จ่ายมากกว่ารับ':'▲ รับมากกว่าจ่าย',net<0?'var(--bad)':'var(--ok)')+kp('ค้างรับ (Invoice N)','฿'+money0(d.recv),'วางบิลปี '+year+' ยังไม่ได้รับ')+kp('ค้างจ่าย (PO/PX)','฿'+money0(d.pay),'PO/PX ปี '+year+' ยังจ่ายไม่ครบ')+'</div>';
+  h+='<div class="card section"><div class="row" style="align-items:center;gap:10px;margin-bottom:6px"><h3 style="margin:0">เงินเข้า – เงินออก รายเดือน · ปี '+year+'</h3><span class="sp"></span><span class="dv-leg"><span><i style="background:var(--dv-1)"></i>เงินเข้า</span><span><i style="background:var(--dv-2)"></i>เงินออก</span></span><button class="btn sm" onclick="SUB.dvt=!SUB.dvt;render()">'+(SUB.dvt?'ดูเป็นกราฟ':'ดูเป็นตาราง')+'</button></div><div class="small muted" style="margin:-2px 0 6px">ตามวันที่รับ/จ่ายเงินจริง · ชี้ที่เดือนเพื่อดูตัวเลข</div>';
+  if(SUB.dvt){var cum=0;h+='<div class="tbl-wrap"><table class="pj-t" style="width:100%"><thead><tr><th>เดือน</th><th class="num">เงินเข้า</th><th class="num">เงินออก</th><th class="num">สุทธิ</th><th class="num">สะสม</th><th class="num">วางบิล (หลัง C/N, Ex VAT)</th></tr></thead><tbody>'+
+    d.cin.map(function(v,i){var n2=v-d.cout[i];cum+=n2;return '<tr><td>'+MTH[i]+'</td><td class="num">'+money(v)+'</td><td class="num">'+money(d.cout[i])+'</td><td class="num" style="color:'+(n2<0?'var(--bad)':'inherit')+'">'+money(n2)+'</td><td class="num" style="color:'+(cum<0?'var(--bad)':'inherit')+'">'+money(cum)+'</td><td class="num">'+money(d.bill[i])+'</td></tr>'}).join('')+
+    '<tr style="font-weight:700"><td>รวม</td><td class="num">'+money(tin)+'</td><td class="num">'+money(tout)+'</td><td class="num">'+money(net)+'</td><td></td><td class="num">'+money(sum(d.bill))+'</td></tr></tbody></table></div></div>'}
+  else h+=chartInOut(d,year)+'</div>';
+  h+='<div class="card section"><h3 style="margin:0 0 2px">เงินสดสุทธิสะสม · ปี '+year+'</h3><div class="small muted" style="margin-bottom:6px">เงินเข้า − เงินออก สะสมตั้งแต่ ม.ค. · ต่ำกว่าเส้น 0 = จ่ายมากกว่ารับ</div>'+chartCum(d,year)+'</div>';
+  h+='<div class="dv-g"><div class="card section"><h3 style="margin:0 0 2px">ลูกค้า 10 อันดับ (ยอดวางบิล)</h3><div class="small muted" style="margin-bottom:6px">Invoice ปี '+year+' หลัง C/N, Ex VAT</div>'+chartTop(d.cu,'var(--dv-1)','ยอดวางบิล')+'</div>'+
+    '<div class="card section"><h3 style="margin:0 0 2px">ผู้ขาย 10 อันดับ (ยอด PO/PX)</h3><div class="small muted" style="margin-bottom:6px">PO/PX ปี '+year+'</div>'+chartTop(d.su,'var(--dv-2)','ยอด PO/PX')+'</div></div></div>';
+  return h;
+};
 })();
 
 /* Push Media Center · เมนู "Project Tracklist" ข้อมูลจริงจาก Target วางบิล (Worker /app/tl/* · ฐานข้อมูลเดียวกับเว็บรายรับเดิม)
