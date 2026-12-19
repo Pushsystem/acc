@@ -23,7 +23,7 @@ expProjData=function(y){if(!L())return o.pd(y);var P={},g=function(k){return P[k
   D.po.forEach(function(x){if(+x.date.slice(0,4)!==y||x.pno==='-')return;var p=g(x.pno);p.cost+=x.ex;p.paid+=x.amount?x.paid*x.ex/x.amount:0;p.po++});
   D.inv.forEach(function(i){if(+i.date.slice(0,4)!==y||i.pno==='-')return;var p=g(i.pno);p.bill+=invNet(i);p.inv++});
   return Object.keys(P).map(function(k){var x=P[k];x.gp=x.bill-x.cost;x.pct=x.bill?x.gp/x.bill*100:null;return x})};
-expProj=function(y){var h=o.ep(y);if(!L())return h;var a=D.po.filter(function(x){return x.pno==='-'&&+x.date.slice(0,4)===y}),b=D.inv.filter(function(x){return x.pno==='-'&&+x.date.slice(0,4)===y}),sm=function(l,f){return l.reduce(function(t,x){return t+f(x)},0)};
+expProj=function(y){var h=o.ep(y);return h;var a=D.po.filter(function(x){return x.pno==='-'&&+x.date.slice(0,4)===y}),b=D.inv.filter(function(x){return x.pno==='-'&&+x.date.slice(0,4)===y}),sm=function(l,f){return l.reduce(function(t,x){return t+f(x)},0)};
   return h+'<div class="card section small" style="border-left:4px solid var(--warn)!important;padding:8px 12px">⚠ ตารางนี้ยังไม่รวมเอกสารที่ไม่ได้ระบุโปรเจกต์ใน PEAK: PO/PX '+money0(a.length)+' ใบ ฿'+money0(sm(a,function(x){return x.ex}))+' · Invoice '+money0(b.length)+' ใบ ฿'+money0(sm(b,invNet))+' (Ex VAT) · กำไรรายโปรเจกต์จึงอาจสูงหรือต่ำกว่าจริง</div>'};
 /* คาดการณ์รับชำระ: คิดระดับเดือนแบบเว็บเดิม (COL_CURVE) แล้วแบ่งตามใบที่ยังไม่ได้รับ */
 function C(n){return n<0?0:COL_CURVE[Math.min(4,n)]}

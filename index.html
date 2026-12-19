@@ -2083,7 +2083,7 @@ function incExp(year){
   var ctl='<input id="expQ" type="search" value="'+esc(SUB.aq||'')+'" placeholder="🔍 ค้นหาบัญชี เช่น ค่าเช่า หรือ 5307" oninput="expQ(this.value)" style="padding:6px 10px;border:1px solid var(--line);border-radius:8px;width:260px;background:var(--card)">'+(q?'':'<button class="btn sm" onclick="expAgAll('+(anyOpen?0:1)+')">'+(anyOpen?'▴ ยุบทุกกลุ่ม':'▾ กางทุกกลุ่ม')+'</button>');var npT='ค่าใช้จ่ายที่ไม่มี PO แยกตามผังบัญชี — ปี '+year,npH=function(x){return x.replace('<h3 style="margin:0 0 10px">'+npT+'</h3>','<div class="row" style="gap:8px;margin:0 0 10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">'+npT+'</h3><span class="sp"></span>'+ctl+'</div>')};
   h+=npH(rows.length>1?incTable(npT,MONTHS,rows):'<div class="card section inc-card"><h3 style="margin:0 0 10px">'+npT+'</h3><div class="muted">ไม่พบบัญชีที่ตรงกับ “'+esc(SUB.aq)+'”</div></div>');
   h+=expProj(year);
-  return h+'</div><div class="small muted">ยอด PO ในประเทศ = netAmount ของใบ PO (รวม VAT) · PX = ราคา × จำนวน (บันทึกเป็นบาทใน PEAK ไม่มี VAT) · แถว 5/6 นับยอดที่จ่ายของบันทึกค่าใช้จ่าย/มัดจำที่อ้างอิง PO/PX นั้น (รวมใบรับลดหนี้) ลงเดือนของ PO · แถว 8/9 = แถว 2/3 − แถว 5/6 · คลิกชื่อกลุ่มบัญชีเพื่อกาง/ยุบ · เรียงจากยอดทั้งปีมากไปน้อย</div>';
+  return h+'</div>';
 }
 var EXP_SECS=[['sec_ops','ค่าใช้จ่ายดำเนินงาน (สาธารณูปโภค / ค่าเช่า / เดินทาง / อื่น ๆ)'],['sec_fin','เงินเดือน-พนักงาน / ภาษี / ชำระหนี้-เงินกู้']];
 var EXP_FIN=['grp_emp_loan','grp_hp_car','grp_bank_loan','grp_staff','grp_tax','grp_emp_dep'];
@@ -4772,7 +4772,7 @@ expProjData=function(y){if(!L())return o.pd(y);var P={},g=function(k){return P[k
   D.po.forEach(function(x){if(+x.date.slice(0,4)!==y||x.pno==='-')return;var p=g(x.pno);p.cost+=x.ex;p.paid+=x.amount?x.paid*x.ex/x.amount:0;p.po++});
   D.inv.forEach(function(i){if(+i.date.slice(0,4)!==y||i.pno==='-')return;var p=g(i.pno);p.bill+=invNet(i);p.inv++});
   return Object.keys(P).map(function(k){var x=P[k];x.gp=x.bill-x.cost;x.pct=x.bill?x.gp/x.bill*100:null;return x})};
-expProj=function(y){var h=o.ep(y);if(!L())return h;var a=D.po.filter(function(x){return x.pno==='-'&&+x.date.slice(0,4)===y}),b=D.inv.filter(function(x){return x.pno==='-'&&+x.date.slice(0,4)===y}),sm=function(l,f){return l.reduce(function(t,x){return t+f(x)},0)};
+expProj=function(y){var h=o.ep(y);return h;var a=D.po.filter(function(x){return x.pno==='-'&&+x.date.slice(0,4)===y}),b=D.inv.filter(function(x){return x.pno==='-'&&+x.date.slice(0,4)===y}),sm=function(l,f){return l.reduce(function(t,x){return t+f(x)},0)};
   return h+'<div class="card section small" style="border-left:4px solid var(--warn)!important;padding:8px 12px">⚠ ตารางนี้ยังไม่รวมเอกสารที่ไม่ได้ระบุโปรเจกต์ใน PEAK: PO/PX '+money0(a.length)+' ใบ ฿'+money0(sm(a,function(x){return x.ex}))+' · Invoice '+money0(b.length)+' ใบ ฿'+money0(sm(b,invNet))+' (Ex VAT) · กำไรรายโปรเจกต์จึงอาจสูงหรือต่ำกว่าจริง</div>'};
 /* คาดการณ์รับชำระ: คิดระดับเดือนแบบเว็บเดิม (COL_CURVE) แล้วแบ่งตามใบที่ยังไม่ได้รับ */
 function C(n){return n<0?0:COL_CURVE[Math.min(4,n)]}
