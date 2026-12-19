@@ -1,7 +1,7 @@
 /* Push Media Center · เมนู "รายรับ-รายจ่าย" ข้อมูลจริง (Worker /app/income/*) · ใช้เมื่อล็อกอินจริง (ME) · โหมดทดลองยังใช้ข้อมูลตัวอย่าง
  * หน้าตา / ตารางใช้ของเดิมทั้งหมด เปลี่ยนเฉพาะที่มาข้อมูล (incData / expData) · ไม่เก็บข้อมูลจริงลงเครื่อง */
 (function(){
-var D=null,at=0,seq=0,msg='',fcC=null,PL=null,plMsg='',tlC=null,pend=0,plPend=0,plAt=0,o={inc:incData,exp:expData,pn:pname,acc:expAcc,accs:expAccs,rd:retData,rw:rtWithheld,ri:rtOnInv,due:dueSave,fc:incFc,pd:expProjData,ep:expProj,yrs:incYears,view:VIEWS.income,fin:VIEWS.finrep,ret:incRet};
+var D=null,at=0,seq=0,msg='',fcC=null,PL=null,plMsg='',tlC=null,pend=0,plPend=0,plAt=0,o={inc:incData,exp:expData,pn:pname,acc:expAcc,accs:expAccs,due:dueSave,fc:incFc,pd:expProjData,ep:expProj,yrs:incYears,view:VIEWS.income,fin:VIEWS.finrep};
 incLive=function(){return !!ME&&VIEW==='income'};
 function cl(v){return String(v==null?'':v).replace(/[<>"'&\\`]/g,'')}
 function prep(j){
@@ -19,10 +19,6 @@ expAccs=function(){return L()?D.acc:o.accs()};
 expAcc=function(c){return L()?D.am[c]||[c,'',null]:o.acc(c)};
 pname=function(p){return L()?D.proj[p]||'':o.pn(p)};
 incYears=function(){return L()?D.yrs:o.yrs()};
-retData=function(){return incLive()?{rows:[],peakRc:{}}:o.rd()}; // กันข้อมูลตัวอย่างปน + กันชื่อจริงถูกเก็บลงเครื่อง
-rtWithheld=function(y){return incLive()?Array(12).fill(0):o.rw(y)};
-rtOnInv=function(c){return incLive()?0:o.ri(c)};
-incRet=function(){return incLive()?'<div class="card empty" style="padding:30px">🔌 Retention ยังไม่ได้เชื่อมกับข้อมูลจริง<br><span class="small muted">ตอนนี้ดูและแก้ที่เว็บรายรับเดิมไปก่อน</span></div>':o.ret()};
 expProjData=function(y){if(!L())return o.pd(y);var P={},g=function(k){return P[k]=P[k]||{pno:k,cost:0,paid:0,bill:0,po:0,inv:0}};
   D.po.forEach(function(x){if(+x.date.slice(0,4)!==y||x.pno==='-')return;var p=g(x.pno);p.cost+=x.ex;p.paid+=x.amount?x.paid*x.ex/x.amount:0;p.po++});
   D.inv.forEach(function(i){if(+i.date.slice(0,4)!==y||i.pno==='-')return;var p=g(i.pno);p.bill+=invNet(i);p.inv++});
@@ -74,5 +70,6 @@ VIEWS.income=function(){if(!ME)return o.view();
   return o.view()};   // แถว "ข้อมูล ณ … โหลดใหม่" เอาออก (ผู้ใช้ขอ) · โหลดใหม่อัตโนมัติทุก 5 นาที
 VIEWS.income.after=function(){if(ME&&can('inc_view')&&(D?Date.now()-at>3e5:!msg))load()};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-in]');if(b&&ME){plAt=0;load();toast('กำลังโหลดข้อมูลล่าสุด…')}});
+window.incLiveD=function(){return L()?D:null};window.incLiveReload=function(){at=0;load()};   // src/incmore.live.js
 var lo=logout;logout=function(){seq++;D=null;fcC=null;PL=null;tlC=null;plMsg='';msg='';pend=0;plPend=0;plAt=0;lo()};
 })();

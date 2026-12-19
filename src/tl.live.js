@@ -4,7 +4,7 @@
  * การแก้ไข: ทุกครั้งที่หน้าเว็บเรียก save() จะเทียบแต่ละงานกับค่าตอนโหลด แล้วส่งเฉพาะช่องที่เปลี่ยนไป /app/tl/save
  * เพิ่มงาน / แยกสาขา / ลบ ยังทำที่เว็บรายรับเดิม (ระบบใหม่ยังไม่รองรับ) */
 (function(){
-var LV=null,at=0,seq=0,msg='',busy=0,q=null,pend=0,o={data:tlData,view:VIEWS.tracklist,inst:tlInstAmt,log:tlLog,save:save};
+var LV=null,at=0,seq=0,msg='',busy=0,q=null,pend=0,o={data:tlData,view:VIEWS.tracklist,inst:tlInstAmt,log:tlLog,save:save,scope:tlScope};
 var SHEETS=['2027','2027 MA','2026','2026 MA','2025','2025 MA','2024','2024 MA'];
 function on(){return !!ME}
 function cl(v){return String(v==null?'':v).replace(/[<>"'&\\`]/g,'')}
@@ -38,7 +38,7 @@ function idle(){var a=document.activeElement;return VIEW==='tracklist'&&!$('moda
 function load(){if(pend)return;pend=1;var n=++seq,who=ME;msg='';
   Promise.all(SHEETS.map(function(s){return apiCall('/app/tl/sheet?sheet='+encodeURIComponent(s))})).then(function(R){pend=0;if(n!==seq||ME!==who)return;var rows=[];
     R.forEach(function(r,i){var d=defOf(SHEETS[i]);(r.rows||[]).forEach(function(a){var x=conv(a,d);snap(x);rows.push(x)})});
-    LV={v:1,rows:rows,snap:{},maV:1,cnV:1,yrV:1,docV:1,money:R[0]&&R[0].money,canEdit:R[0]&&R[0].canEdit,src:R[0]&&R[0].sourceActive};at=Date.now();
+    LV={v:1,rows:rows,snap:{},maV:1,cnV:1,yrV:1,docV:1,money:R[0]&&R[0].money,own:R[0]&&R[0].own,mine:(R[0]&&R[0].mine||[]).map(cl),canEdit:R[0]&&R[0].canEdit,src:R[0]&&R[0].sourceActive};at=Date.now();
     if(VIEW==='tracklist'&&idle())render()})
   .catch(function(e){pend=0;if(n!==seq||ME!==who)return;if(e.status===401)return out();msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง';if(LV)toast('โหลดข้อมูลล่าสุดไม่สำเร็จ: '+msg);else if(VIEW==='tracklist')render()})}
 /* ส่งการแก้ไข: ทีละงาน ตามลำดับ · ผิดพลาด → แจ้งแล้วโหลดใหม่ทั้งหมด (คืนค่าที่บันทึกจริง) */
@@ -57,7 +57,21 @@ VIEWS.tracklist=function(){if(!ME)return o.view();
   if(!can('tl_view')&&!can('tl_all')&&!can('tl_edit'))return '<div class="card empty">ไม่มีสิทธิ์ใช้งานส่วนนี้</div>';
   if(!LV)return '<div class="card empty">'+(msg?esc(msg)+'<br><br><button class="btn sm" data-tl="reload">ลองใหม่</button>':'กำลังโหลด Project Tracklist จากฐานข้อมูลจริง…')+'</div>';
   LV.n=LV.rows.length;
-  return o.view()};
+  var h='';if(LV.own)h+='<div class="small muted" style="margin:0 0 8px">👤 แสดงเฉพาะงานที่คุณเป็น Sale (ชื่อใน Target: '+esc(LV.mine.join(', '))+')</div>';
+  else if(!LV.money)h+='<div class="small muted" style="margin:0 0 8px">ไม่แสดงยอดเงิน · ถ้าคุณเป็น Sale ให้ผู้ดูแลระบบจับคู่ชื่อ Sale ใน Target กับรหัสพนักงานของคุณ</div>';
+  if(can('perm_admin'))h+='<div class="row" style="justify-content:flex-end;margin:0 0 6px"><button class="btn sm" onclick="tlSaleMap()">👥 จับคู่ชื่อ Sale ↔ พนักงาน</button></div>';
+  return h+o.view()};
+/* ข้อ 9: ช่อง Sale ใน Target เป็นชื่อเล่น (Moo, Thon…) · ผู้ดูแลจับคู่กับรหัสพนักงาน → Sale ที่ไม่มีสิทธิ์ดูทุกงานเห็นเฉพาะงานตัวเอง (กรองที่เซิร์ฟเวอร์) */
+tlScope=function(){return on()&&LV?(can('tl_all')||can('tl_edit')||LV.own?null:'*'):o.scope()};
+window.tlSaleMap=function(){openModal('<h2>จับคู่ชื่อ Sale ↔ พนักงาน</h2><div class="empty">กำลังโหลด…</div>');var who=ME;
+  apiCall('/app/tl/salemap').then(function(j){if(ME!==who)return;var E=j.emps||[],opt=function(cur){return '<option value="">— ไม่จับคู่ —</option>'+E.map(function(e){return '<option value="'+cl(e[0])+'"'+(e[0]===cur?' selected':'')+'>'+cl(e[0])+' · '+esc(e[2]||'-')+' · '+esc(e[1])+(e[3]==='SAL'?'':' ('+cl(e[3])+')')+'</option>'}).join('')};
+    $('modalBox').innerHTML='<h2>จับคู่ชื่อ Sale ↔ พนักงาน</h2><p class="small muted">ชื่อในช่อง Sale ของ Target วางบิล · Sale ที่ไม่มีสิทธิ์ “ดู Project Tracklist ทุกงาน” จะเห็นเฉพาะงานที่จับคู่กับตัวเอง (พร้อมยอดเงิน) · พนักงานฝ่ายขายอยู่บนสุด · บันทึกลง Log การแก้ไข</p>'+
+      '<div class="tbl-wrap" style="max-height:58vh;overflow:auto"><table><thead><tr><th>ชื่อ Sale ใน Target</th><th class="num">จำนวนแถว</th><th>พนักงาน</th></tr></thead><tbody>'+(j.names||[]).map(function(n,i){return '<tr><td><b>'+esc(n[0])+'</b></td><td class="num">'+n[1]+'</td><td><select data-sm="'+i+'" style="max-width:420px">'+opt((j.map||{})[n[0]]||'')+'</select></td></tr>'}).join('')+'</tbody></table></div>'+
+      '<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn pri" id="smSave">บันทึก</button></div>';
+    var b=$('modalBox');if(b)b.style.maxWidth='760px';
+    $('smSave').onclick=function(){var m={};(j.names||[]).forEach(function(n,i){var v=document.querySelector('[data-sm="'+i+'"]').value;if(v)m[n[0]]=v});
+      apiCall('/app/tl/salemap',{method:'POST',body:{map:m}}).then(function(){if(ME!==who)return;toast('บันทึกการจับคู่แล้ว');closeModal()}).catch(function(e){if(ME!==who)return;toast('บันทึกไม่สำเร็จ: '+(e.status?e.message:'เชื่อมต่อระบบไม่ได้'))})}})
+  .catch(function(e){if(ME!==who)return;$('modalBox').innerHTML='<h2>จับคู่ชื่อ Sale ↔ พนักงาน</h2><div class="empty">โหลดไม่สำเร็จ: '+esc(e.status?e.message:'เชื่อมต่อระบบไม่ได้')+'</div>'})};
 VIEWS.tracklist.after=function(){if(ME&&(LV?Date.now()-at>3e5&&idle()&&!busy:!msg))load()};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tl]');if(b&&ME){load();toast('กำลังโหลดข้อมูลล่าสุด…')}});
 var lo=logout;logout=function(){seq++;LV=null;msg='';busy=0;pend=0;lo()};
