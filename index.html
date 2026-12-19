@@ -5011,13 +5011,29 @@ var nice=function(v){if(v<=0)return 1;var p=Math.pow(10,Math.floor(Math.log10(v)
   vbar=function(x,y,w,h){if(h<=0.5)return '';var r=Math.min(5,w/2,h);return 'M'+x+','+(y+h)+'V'+(y+r)+'Q'+x+','+y+' '+(x+r)+','+y+'H'+(x+w-r)+'Q'+(x+w)+','+y+' '+(x+w)+','+(y+r)+'V'+(y+h)+'Z'},
   hbar=function(x,y,w,h){if(w<=0.5)return '';var r=Math.min(5,h/2,w);return 'M'+x+','+y+'H'+(x+w-r)+'Q'+(x+w)+','+y+' '+(x+w)+','+(y+r)+'V'+(y+h-r)+'Q'+(x+w)+','+(y+h)+' '+(x+w-r)+','+(y+h)+'H'+x+'Z'},
   grad=function(id,c,o1,o2,vert){return '<linearGradient id="'+id+'" x1="0" y1="0" x2="'+(vert?0:1)+'" y2="'+(vert?1:0)+'"><stop offset="0" style="stop-color:'+c+';stop-opacity:'+o1+'"/><stop offset="1" style="stop-color:'+c+';stop-opacity:'+o2+'"/></linearGradient>'};
+/* แท่งกระจก 3 มิติ */
+function glassDefs(id,col){return '<linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:'+col+';stop-opacity:.78"/><stop offset=".35" style="stop-color:'+col+';stop-opacity:.42"/><stop offset=".75" style="stop-color:'+col+';stop-opacity:.55"/><stop offset="1" style="stop-color:'+col+';stop-opacity:.85"/></linearGradient>'+
+  '<linearGradient id="'+id+'v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:'+col+';stop-opacity:.78"/><stop offset=".4" style="stop-color:'+col+';stop-opacity:.42"/><stop offset=".8" style="stop-color:'+col+';stop-opacity:.55"/><stop offset="1" style="stop-color:'+col+';stop-opacity:.85"/></linearGradient>'}
+var GL_HI='<linearGradient id="dvhi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient><linearGradient id="dvhh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>';
+function bar3v(x,y,w,h,col,id){if(h<=0.5)return '';var d=Math.min(7,w*.32),e=d*.62,b=y+h,P=function(a){return a.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')};
+  return '<ellipse cx="'+(x+w/2+d/2)+'" cy="'+(b+1)+'" rx="'+(w/2+d)+'" ry="3" fill="'+col+'" opacity=".18" class="dv-sh"/>'+
+    '<polygon points="'+P([[x+w,y],[x+w+d,y-e],[x+w+d,b-e],[x+w,b]])+'" fill="'+col+'" fill-opacity=".5" stroke="'+col+'" stroke-opacity=".55" stroke-width=".6"/>'+
+    '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="url(#'+id+')" stroke="'+col+'" stroke-opacity=".75" stroke-width="1"/>'+
+    '<polygon points="'+P([[x,y],[x+d,y-e],[x+w+d,y-e],[x+w,y]])+'" fill="'+col+'" fill-opacity=".38" stroke="'+col+'" stroke-opacity=".7" stroke-width=".6"/>'+
+    '<polygon points="'+P([[x,y],[x+d,y-e],[x+w+d,y-e],[x+w,y]])+'" fill="#fff" fill-opacity=".35"/>'+
+    (h>6?'<rect x="'+(x+w*.14)+'" y="'+(y+2)+'" width="'+Math.max(2,w*.16)+'" height="'+(h-4)+'" rx="'+Math.max(1,w*.08)+'" fill="url(#dvhi)"/><line x1="'+(x+.6)+'" y1="'+y+'" x2="'+(x+.6)+'" y2="'+b+'" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>':'')}
+function bar3h(x,y,w,h,col,id){if(w<=0.5)return '';var d=Math.min(6,h*.32),e=d*.62,r=x+w,P=function(a){return a.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')};
+  return '<polygon points="'+P([[r,y],[r+d,y-e],[r+d,y+h-e],[r,y+h]])+'" fill="'+col+'" fill-opacity=".5" stroke="'+col+'" stroke-opacity=".55" stroke-width=".6"/>'+
+    '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="url(#'+id+'v)" stroke="'+col+'" stroke-opacity=".75" stroke-width="1"/>'+
+    '<polygon points="'+P([[x,y],[x+d,y-e],[r+d,y-e],[r,y]])+'" fill="'+col+'" fill-opacity=".38" stroke="'+col+'" stroke-opacity=".7" stroke-width=".6"/><polygon points="'+P([[x,y],[x+d,y-e],[r+d,y-e],[r,y]])+'" fill="#fff" fill-opacity=".35"/>'+
+    (w>6?'<rect x="'+(x+2)+'" y="'+(y+h*.16)+'" width="'+(w-4)+'" height="'+Math.max(2,h*.2)+'" rx="'+Math.max(1,h*.1)+'" fill="url(#dvhh)"/>':'')}
 function chartInOut(d,year){
   var W=1000,H=300,pl=56,pr=12,pt=14,pb=28,iw=W-pl-pr,ih=H-pt-pb,mx=4*nice(Math.max.apply(null,d.cin.concat(d.cout,[1]))/4),n=d.n,cw=iw/12,bw=Math.min(28,(cw-14)/2);
-  var y=function(v){return pt+ih-ih*v/mx},s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="เงินเข้าและเงินออกรายเดือน ปี '+year+'"><defs>'+grad('dvg1','var(--dv-1)',1,.72,1)+grad('dvg2','var(--dv-2)',1,.72,1)+'</defs>';
+  var y=function(v){return pt+ih-ih*v/mx},s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="เงินเข้าและเงินออกรายเดือน ปี '+year+'"><defs>'+glassDefs('dvg1','var(--dv-1)')+glassDefs('dvg2','var(--dv-2)')+GL_HI+'</defs>';
   for(var k=0;k<=4;k++){var v=mx*k/4;s+='<line class="dv-gl" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--dv-grid)" stroke-width="1"/><text x="'+(pl-8)+'" y="'+(y(v)+4)+'" text-anchor="end" class="dv-ax">'+mshort(v)+'</text>'}
   MTH.forEach(function(m,i){var cx=pl+cw*i+cw/2;s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" class="dv-ax dv-mx" data-m="'+i+'">'+m+'</text>';if(i>=n)return;
     var a=d.cin[i],b=d.cout[i];s+='<rect class="dv-col" data-m="'+i+'" x="'+(pl+cw*i+3)+'" y="'+pt+'" width="'+(cw-6)+'" height="'+ih+'" rx="8"/>'+
-      '<path class="dv-b" data-m="'+i+'" style="--d:'+(i*55)+'ms" d="'+vbar(cx-bw-1,y(a),bw,pt+ih-y(a))+'" fill="url(#dvg1)"/><path class="dv-b" data-m="'+i+'" style="--d:'+(i*55+90)+'ms" d="'+vbar(cx+1,y(b),bw,pt+ih-y(b))+'" fill="url(#dvg2)"/>'+
+      '<g class="dv-b" data-m="'+i+'" style="--d:'+(i*55)+'ms">'+bar3v(cx-bw-5,y(a),bw,pt+ih-y(a),'var(--dv-1)','dvg1')+'</g><g class="dv-b" data-m="'+i+'" style="--d:'+(i*55+90)+'ms">'+bar3v(cx+1,y(b),bw,pt+ih-y(b),'var(--dv-2)','dvg2')+'</g>'+
       '<rect x="'+(pl+cw*i)+'" y="'+pt+'" width="'+cw+'" height="'+ih+'" fill="transparent" class="dv-hit" data-m="'+i+'"'+tip(m+' '+year+'|เงินเข้า|฿'+money0(a)+'|เงินออก|฿'+money0(b)+'|สุทธิ|'+sgn(a-b))+'/>'});
   return s+'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+(pt+ih)+'" y2="'+(pt+ih)+'" stroke="var(--dv-axis)"/></svg>';
 }
@@ -5040,9 +5056,9 @@ function chartCum(d,year){
 }
 function chartTop(list,col,gid,lab){
   if(!list.length)return '<div class="muted" style="padding:20px 0">ไม่มีข้อมูล</div>';
-  var W=600,rh=30,H=list.length*rh+6,lw=190,vw=105,iw=W-lw-vw,mx=Math.max.apply(null,list.map(function(x){return x[1]}).concat([1]));
-  var s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(lab)+'"><defs>'+grad(gid,col,.75,1,0)+'</defs>';
-  list.forEach(function(x,i){var yy=i*rh+4,w=iw*x[1]/mx;s+='<g class="dv-row" data-m="'+i+'"><text x="'+(lw-10)+'" y="'+(yy+17)+'" text-anchor="end" class="dv-lb2">'+esc(cut(x[0],26))+'</text><rect x="'+lw+'" y="'+(yy+3)+'" width="'+iw+'" height="'+(rh-10)+'" rx="5" class="dv-track"/><path class="dv-h" style="--d:'+(i*60)+'ms" d="'+hbar(lw,yy+3,w,rh-10)+'" fill="url(#'+gid+')"/><text x="'+(lw+w+8)+'" y="'+(yy+17)+'" class="dv-lb dv-fade" style="--d:'+(500+i*60)+'ms">฿'+money0(x[1])+'</text></g>'+
+  var W=600,rh=32,H=list.length*rh+6,lw=190,vw=105,iw=W-lw-vw,mx=Math.max.apply(null,list.map(function(x){return x[1]}).concat([1]));
+  var s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(lab)+'"><defs>'+glassDefs(gid,col)+GL_HI+'</defs>';
+  list.forEach(function(x,i){var yy=i*rh+4,w=iw*x[1]/mx;s+='<g class="dv-row" data-m="'+i+'"><text x="'+(lw-10)+'" y="'+(yy+17)+'" text-anchor="end" class="dv-lb2">'+esc(cut(x[0],26))+'</text><rect x="'+lw+'" y="'+(yy+5)+'" width="'+iw+'" height="'+(rh-12)+'" rx="3" class="dv-track"/><g class="dv-h" style="--d:'+(i*60)+'ms">'+bar3h(lw,yy+5,w,rh-12,col,gid)+'</g><text x="'+(lw+w+12)+'" y="'+(yy+17)+'" class="dv-lb dv-fade" style="--d:'+(500+i*60)+'ms">฿'+money0(x[1])+'</text></g>'+
     '<rect x="0" y="'+yy+'" width="'+W+'" height="'+rh+'" fill="transparent" class="dv-hit" data-m="'+i+'"'+tip((i+1)+'. '+x[0]+'|'+lab+'|฿'+money0(x[1]))+'/>'});
   return s+'</svg>';
 }
@@ -5058,7 +5074,7 @@ function dashCss(){return '<style>.dash-root{--dv-1:#257de0;--dv-2:#f47230;--dv-
   '.dv-kc:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--kc),transparent)}.dv-kc .dv-spark{position:absolute;right:14px;top:14px;opacity:.95}.dv-kc .v{position:relative}'+
   /* แท่ง */
   '.dv-b{transform-box:fill-box;transform-origin:50% 100%;animation:dvGrow .9s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:var(--d,0ms);transition:opacity .2s,filter .2s}'+
-  '.dv-col{fill:var(--dv-grid);opacity:0;transition:opacity .2s}.dv-svg.hl .dv-b{opacity:.32}.dv-svg.hl .dv-b.on{opacity:1;filter:drop-shadow(0 4px 8px rgba(30,60,120,.25))}.dv-svg.hl .dv-col.on{opacity:.55}.dv-svg .dv-mx.on{fill:var(--ink);font-weight:700}'+
+  '.dv-b,.dv-h{will-change:transform}.dv-svg.hl .dv-b.on{filter:drop-shadow(0 6px 10px rgba(30,60,120,.3)) brightness(1.08)}.dv-col{fill:var(--dv-grid);opacity:0;transition:opacity .2s}.dv-svg.hl .dv-b{opacity:.5}.dv-svg.hl .dv-b.on{opacity:1;filter:drop-shadow(0 4px 8px rgba(30,60,120,.25))}.dv-svg.hl .dv-col.on{opacity:.55}.dv-svg .dv-mx.on{fill:var(--ink);font-weight:700}'+
   /* เส้น */
   '.dv-line{stroke-dasharray:1;stroke-dashoffset:1;animation:dvDraw 1.4s cubic-bezier(.4,0,.2,1) .15s forwards}.dv-area{opacity:0;animation:dvFade 1s ease .7s forwards}.dv-pt{opacity:0;transform-box:fill-box;transform-origin:center;animation:dvPop .4s ease both;animation-delay:calc(.3s + var(--i,0) * 90ms)}'+
   '.dv-svg.hl .dv-pt.on{r:7}.dv-pulse{transform-box:fill-box;transform-origin:center;animation:dvPulse 2s ease-out 1.5s infinite;opacity:0}'+
