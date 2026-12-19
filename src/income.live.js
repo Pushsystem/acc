@@ -57,7 +57,7 @@ incTl=function(y){if(!incLive())return null;if(!PL)return null;if(tlC&&tlC.y===y
     b.target[m]=r2(b.target[m]);b.billedY[m]=r2(b.billedY[m]);b.estP[m]=r2(b.estP[m]);b.offN[m]=r2(b.offN[m])}
   b.blocks=BY.filter(function(k){return k===2025||k===2026||b.tl[k].some(function(v){return v})});
   tlC={y:y,p:PL,b:b};return b};
-function loadPl(who){if(plPend||PL&&Date.now()-plAt<3e5)return;plPend=1;plMsg='';apiCall('/app/tl/plans').then(function(j){plPend=0;plAt=Date.now();if(ME!==who)return;PL=(j.plans||[]).map(function(p){return {sheet:cl(p.sheet),blockYear:+p.blockYear,code:cl(p.code),name:String(p.name||''),client:String(p.client||''),plan:(p.plan||[]).map(cl),inst:p.inst||[]}});tlC=null;
+function loadPl(who){if(plPend||PL&&Date.now()-plAt<3e5)return;plPend=1;plMsg='';apiCall('/app/tl/plans').then(function(j){plPend=0;plAt=Date.now();if(ME!==who)return;window.TL_SALES=j.sales||{};window.TL_SALEB=null;if(VIEW==='income'&&(SUB.t||'inc')==='due')render();PL=(j.plans||[]).map(function(p){return {sheet:cl(p.sheet),blockYear:+p.blockYear,code:cl(p.code),name:String(p.name||''),client:String(p.client||''),plan:(p.plan||[]).map(cl),inst:p.inst||[]}});tlC=null;
     var a=document.activeElement;if(VIEW==='income'&&!$('modal').classList.contains('show')&&!(a&&/INPUT|SELECT/.test(a.tagName)))render()})
   .catch(function(e){plPend=0;if(ME!==who)return;if(e.status===401)return out();plMsg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';if(VIEW==='income')render()})}
 function out(){logout();$('authMsg').textContent='หมดเวลาใช้งาน กรุณาล็อกอินใหม่'}
