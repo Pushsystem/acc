@@ -4,6 +4,35 @@
 var B=null,msg='',seq=0,busy=false,at=0;
 var o={pn:pname,data:commData,lines:commLines,claw:commClaw,me:commMe,years:commYears,year:commYear,sales:COMM_SALES,start:start,logout:logout,view:VIEWS.comm};
 function on(){return !!ME}
+function pri(){return !!(B&&B.j.primary)}
+/* 2026-12-20: Cloudflare เป็นฐานข้อมูลหลักของ การจ่าย / Central / ไม่คิดค่าคอม (เว็บเดิมใช้ชุดเดียวกัน) → บันทึกจากที่นี่ได้ */
+var saving=false;
+function post(path,body,ok){if(saving)return;saving=true;apiCall(path,{method:'POST',body:body}).then(function(r){saving=false;closeModal();toast(ok);commReload()}).catch(function(e){saving=false;toast('บันทึกไม่สำเร็จ: '+(e.message||e))})}
+function lineOf(k){var L=null;Object.keys(B.byY).some(function(y){return B.byY[y].some(function(l){if(l.key===k){L=l;return true}})});return L}
+var LIVE={
+  commPayModal:function(code,year,month){if(!can('comm_pay')){toast('ไม่มีสิทธิ์บันทึกจ่ายค่าคอม');return}return o.payModal(code,year,month)},
+  commPaySubmit:function(code,year,month){var a=+$('cpA').value,pm=$('cpM').value,n=$('cpN').value.trim();if(!(a>0)||!pm){toast('ใส่ยอดและเดือนที่จ่าย');return}
+    post('/app/comm/pay',{salesCode:code,year:year,month:month,amount:a,paidMonth:pm,note:n},'บันทึกจ่ายแล้ว · '+code+' '+MONTHS[month-1]+' '+(year+543)+' ฿'+money(a))},
+  commPayDel:function(code,year,month){if(!can('comm_approve')){toast('ลบการจ่ายได้เฉพาะผู้อนุมัติ');return}
+    post('/app/comm/pay',{salesCode:code,year:year,month:month,amount:'',paidMonth:'',note:''},'ลบการจ่ายแล้ว · '+code+' '+MONTHS[month-1]+' '+(year+543))},
+  commExcl:function(keys,on){if(!can('comm_edit')){toast('ไม่มีสิทธิ์');return}var items=keys.map(function(k){var l=lineOf(k)||{};return {key:k,receipt:l.code||String(k).split('|')[0],invoice:l.inv||'',amount:l.amount||0,date:String(l.date||'').replace(/-/g,'')}});
+    post('/app/comm/excl',{items:items,on:!!on},(on?'ติ๊ก':'ยกเลิก')+' “ไม่คิดค่าคอม” '+items.length+' รายการแล้ว')},
+  commSetCentral:function(code,v){if(!can('comm_edit')){toast('ไม่มีสิทธิ์');return}CL=null;post('/app/comm/central',{code:code,central:!!v},'บันทึกแล้ว · '+code+' = '+(v?'เครือ Central':'Non-Central'))}
+};
+o.payModal=commPayModal;
+/* แท็บลูกค้าเครือ Central: รายชื่อลูกค้า V* จาก PEAK + สถานะใน Cloudflare */
+var CL=null,clBusy=false,clErr='';
+function clPull(){if(clBusy)return;clBusy=true;apiCall('/app/comm/central-list').then(function(r){clBusy=false;clErr='';CL=r.rows;if(VIEW==='comm')render()}).catch(function(e){clBusy=false;clErr=e.message||'โหลดไม่ได้';if(VIEW==='comm')render()})}
+var cenBase=commCentral;
+commCentral=function(year){if(!on()||!B)return cenBase(year);
+  if(!CL){if(!clBusy&&!clErr)clPull();return '<div class="card empty" style="padding:24px">'+(clErr?'⚠️ '+esc(clErr)+' <a href="#" onclick="clErrReset();return false">ลองใหม่</a>':'กำลังโหลดรายชื่อลูกค้า…')+'</div>'}
+  var L=commLines(commYear()),agg={};L.forEach(function(l){var a=agg[l.custCode]||(agg[l.custCode]={n:0,amt:0});a.n++;a.amt+=l.amount});
+  var ed=pri()&&can('comm_edit'),q=(SUB.cq||'').toLowerCase(),f=SUB.cf||'';
+  var rows=CL.filter(function(r){return (!q||(r.code+' '+r.name).toLowerCase().indexOf(q)>=0)&&(!f||(f==='Y')===r.central)});
+  return '<div class="card section" style="padding:10px 12px"><div class="row" style="gap:8px;flex-wrap:wrap"><input value="'+esc(SUB.cq||'')+'" placeholder="🔍 ค้นหาลูกค้า (Enter)" onkeydown="if(event.key===\'Enter\'){SUB.cq=this.value;render()}" style="padding:6px 10px;border:1px solid var(--line);border-radius:8px"><select onchange="SUB.cf=this.value;render()" style="padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--card)"><option value="">ทั้งหมด ('+CL.length+')</option><option value="Y"'+(f==='Y'?' selected':'')+'>Central (Y)</option><option value="N"'+(f==='N'?' selected':'')+'>Non-Central (N)</option></select><span class="sp"></span><span class="small muted">'+(ed?'กดเพื่อสลับ Y/N · คำนวณค่าคอมใหม่ทันที · เว็บเดิมเห็นค่าเดียวกัน':pri()?'🔒 ดูอย่างเดียว (ต้องมีสิทธิ์ “กำหนด Sale / Central / ไม่คิดคอม”)':'🔒 ดูอย่างเดียว · แก้ในเว็บเดิม')+'</span></div></div>'+
+    '<div class="card" style="max-width:980px"><div class="tbl-wrap" style="max-height:65vh;overflow:auto"><table class="cm-t"><thead style="position:sticky;top:0;background:var(--head);z-index:1"><tr><th>รหัสลูกค้า (PEAK)</th><th>ชื่อลูกค้า</th><th style="text-align:center">เครือ Central</th><th class="num">ใบเสร็จปี '+commYear()+'</th><th class="num">ยอด Ex VAT</th><th>แก้ล่าสุด</th></tr></thead><tbody>'+
+    (rows.length?rows.map(function(r){var a=agg[r.code]||{n:0,amt:0};return '<tr><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td style="text-align:center"><button class="btn sm"'+(ed?'':' disabled')+' onclick="commSetCentral(\''+esc(r.code)+'\','+(!r.central)+')" style="min-width:56px;font-weight:700;'+(r.central?'background:var(--ok-soft,#e6f4ea);color:var(--ok)':'background:var(--tr1,#fde8e8);color:var(--bad)')+'">'+(r.central?'Y':'N')+'</button></td><td class="num">'+(a.n||'')+'</td><td class="num">'+(a.amt?money(a.amt):'')+'</td><td class="small muted">'+esc(r.at?th(r.at)+' · '+String(r.by).split('@')[0]:'')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">ไม่พบลูกค้า</td></tr>')+'</tbody></table></div></div>'};
+window.clErrReset=function(){clErr='';CL=null;render()};
 function ro(){toast('ค่าคอมดึงจากเว็บคอมมิชชั่นเดิม · บันทึกจ่าย / แก้ไข ให้ทำในเว็บเดิม (อัปเดตที่นี่ภายใน 10 นาที)')}
 var EMPTY={v:'live',split:{},adj:[],hrSent:{},pmap:{},assign:{},excl:{},central:{},rules:{},pay:{},req:[],rq:0,notify:{cross:false,toSale:false,toFin:false,unassigned:false,day:1,time:'08:30'},approve:false};
 function build(j){
@@ -19,7 +48,7 @@ function build(j){
 function pull(done){if(busy)return;busy=true;var n=++seq,who=ME;
   apiCall('/app/comm/boot').then(function(j){if(n!==seq||ME!==who)return;busy=false;msg='';at=Date.now();build(j);if(VIEW==='comm'||done)render()})
   .catch(function(e){if(n!==seq||ME!==who)return;busy=false;B=null;msg=e.status===403?'none':(e.status?e.message:'เชื่อมต่อระบบไม่ได้');if(VIEW==='comm')render()})}
-window.commReload=function(){B=null;msg='';pull(true)};
+window.commReload=function(){B=null;msg='';CL=null;pull(true)};
 pname=function(no){var v=o.pn(no);if(v||!on()||!B||!no)return v;var p=B.j.pname||{};return p[no]||p[String(no).split('-')[0]]||''};
 commData=function(){return on()?(B?B.C:EMPTY):o.data()};
 commLines=function(y){return on()?(B?(B.byY[y]||[]).slice():[]):o.lines(y)};
@@ -29,17 +58,17 @@ commYears=function(){return on()&&B?B.j.years.slice():o.years()};
 commYear=function(){if(!on()||!B)return o.year();var ys=B.j.years;return ys.indexOf(S.commY)>=0?S.commY:ys[ys.length-1]};
 // เขียนข้อมูล → ทำในเว็บเดิม
 ['commPayModal','commPaySubmit','commPayDel','commDecide','commReqAll','commAssign','commExcl','commSetCentral','commRuleSave','commRuleAdd','commNotifySave','commSplitEdit','commSplitSave','commSplitDel','commPayrollSent'].forEach(function(f){
-  var x=window[f];if(typeof x!=='function')return;window[f]=function(){if(on()){ro();return}return x.apply(this,arguments)}});
+  var x=window[f];if(typeof x!=='function')return;window[f]=function(){if(on()){if(LIVE[f]&&pri())return LIVE[f].apply(this,arguments);ro();return}return x.apply(this,arguments)}});
 function th(iso){if(!iso)return '';var d=new Date(new Date(iso).getTime()+7*36e5);return isNaN(d)?'':d.toISOString().slice(0,16).replace('T',' ')}
 VIEWS.comm=function(){if(!on())return o.view();
   if(!B){if(!busy&&!msg)pull();return '<div class="card empty" style="padding:30px">'+(msg==='none'?'ไม่มีสิทธิ์ดูค่าคอมมิชชั่น':msg?'⚠️ '+esc(msg)+'<br><button class="btn sm" style="margin-top:10px" onclick="commReload()">ลองใหม่</button>':'กำลังโหลดข้อมูลค่าคอม…')+'</div>'}
   if(Date.now()-at>5*60000)pull();
   var j=B.j,cy=j.cutoff?MONTHS[+j.cutoff.slice(4)-1]+' '+(+j.cutoff.slice(0,4)+543):'';
-  return '<div class="card section" style="background:var(--warn-soft);border:0;padding:10px 14px">📜 <b>ข้อมูลจริงจากเว็บคอมมิชชั่นเดิม</b> · ดูอย่างเดียว · บันทึกจ่าย / ตั้งค่า Central / ติ๊กไม่คิดค่าคอม ให้ทำในเว็บเดิม'+
+  return '<div class="card section" style="background:var(--warn-soft);border:0;padding:10px 14px">'+(pri()?'☁️ <b>ข้อมูลค่าคอมอยู่บน Cloudflare</b> · ใช้ร่วมกับเว็บคอมมิชชั่นเดิม · บันทึกจ่าย / ตั้งค่า Central / ติ๊กไม่คิดค่าคอม ได้ทั้งที่นี่และเว็บเดิม · กำหนดพนักงานขายให้ใส่ tag ใน PEAK':'📜 <b>ข้อมูลจริงจากเว็บคอมมิชชั่นเดิม</b> · ดูอย่างเดียว · บันทึกจ่าย / ตั้งค่า Central / ติ๊กไม่คิดค่าคอม ให้ทำในเว็บเดิม')+
     '<div class="small muted">ยอดถึง '+esc(cy)+' จากชีตเดิม · หลังจากนั้นคิดจากใบเสร็จ PEAK'+(j.lastReceipt?' (ล่าสุด '+esc(j.lastReceipt)+')':'')+(j.syncedAt?' · ดึงข้อมูลล่าสุด '+esc(th(j.syncedAt)):'')+' · <a href="#" onclick="commReload();return false">โหลดใหม่</a></div></div>'+o.view()};
-var r0=render;render=function(){r0();if(on()&&VIEW==='comm'&&B){var b=document.querySelector('.banner');if(b){b.textContent='✅ ข้อมูลจริง · ค่าคอมจากเว็บคอมมิชชั่นเดิม + ใบเสร็จ PEAK (ดูอย่างเดียว)';b.style.background='var(--ok-soft)';b.style.color='var(--ok)'}}};
+var r0=render;render=function(){r0();if(on()&&VIEW==='comm'&&B){var b=document.querySelector('.banner');if(b){b.textContent=pri()?'✅ ข้อมูลจริง · ค่าคอมบน Cloudflare (ใช้ร่วมกับเว็บเดิม) + ใบเสร็จ PEAK':'✅ ข้อมูลจริง · ค่าคอมจากเว็บคอมมิชชั่นเดิม + ใบเสร็จ PEAK (ดูอย่างเดียว)';b.style.background='var(--ok-soft)';b.style.color='var(--ok)'}}};
 start=function(){o.start();if(on())pull()};
-logout=function(){seq++;B=null;msg='';busy=false;COMM_SALES=o.sales;o.logout()};
+logout=function(){seq++;B=null;CL=null;msg='';busy=false;COMM_SALES=o.sales;o.logout()};
 /* ปุ่ม "ดึงจาก PEAK ใหม่" (2026-12-20): บัญชีเติม tag พนักงานขายใน PEAK ภายหลัง → ดึงใบที่ยังไม่มี tag ใหม่ทันที (ระบบดึงเองทุกชั่วโมงด้วย) */
 var unBase=commUnassigned,tagBusy=false;
 commUnassigned=function(year){var h=unBase(year);if(!on()||!B||!B.j.full)return h;
