@@ -5623,7 +5623,7 @@ function build(j){
   var pay={},rules={},byY={};
   (j.pay||[]).forEach(function(p){pay[p.salesCode+'|'+p.year+'|'+p.month]={amount:p.amount,paidMonth:p.paidMonth||'',note:p.note||'',by:'',approvedBy:'',at:''}});
   (j.years||[]).forEach(function(y){rules[y]=Object.assign({},j.rules)});
-  (j.lines||[]).forEach(function(l,i){(byY[l.year]=byY[l.year]||[]).push({key:l.key||('L'+l.year+'-'+i),code:l.code,date:l.date,month:l.month,inv:l.inv||'',pno:l.pno||'',cust:l.cust||l.custCode||'',custCode:l.custCode||'',central:!!l.central,amount:l.amount,tag:l.sales,sales:l.sales,src:l.tagSrc==='legacy'?'legacy':'peak',excluded:!!l.excluded,desc:l.desc||'',link:l.link||''})});
+  (j.lines||[]).forEach(function(l,i){(byY[l.year]=byY[l.year]||[]).push({key:l.key||('L'+l.year+'-'+i),code:l.code,date:l.date,month:l.month,inv:l.inv||'',pno:l.pno||'',cust:l.cust||l.custCode||'',custCode:l.custCode||'',central:!!l.central,amount:l.amount,tag:l.sales,sales:l.sales,src:l.tagSrc==='legacy'?'legacy':'peak',tsrc:l.tagSrc||'',excluded:!!l.excluded,desc:l.desc||'',link:l.link||''})});
   Object.keys(byY).forEach(function(y){byY[y].sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.code<b.code?-1:1})});
   B={j:j,byY:byY,C:Object.assign({},EMPTY,{rules:rules,pay:pay})};
   COMM_SALES=j.sales.slice();
@@ -5655,7 +5655,17 @@ start=function(){o.start();if(on())pull()};
 logout=function(){seq++;B=null;CL=null;msg='';busy=false;COMM_SALES=o.sales;o.logout()};
 /* ปุ่ม "ดึงจาก PEAK ใหม่" (2026-12-20): บัญชีเติม tag พนักงานขายใน PEAK ภายหลัง → ดึงใบที่ยังไม่มี tag ใหม่ทันที (ระบบดึงเองทุกชั่วโมงด้วย) */
 var unBase=commUnassigned,tagBusy=false;
-commUnassigned=function(year){var h=unBase(year);if(!on()||!B||!B.j.full)return h;
+/* 2026-12-20 ผู้ใช้กำหนด: Sale อ้างอิง Invoice ของบรรทัดเป็นหลัก · inv ไม่มี tag → ใช้ tag ใบเสร็จ → ไม่ระบุ · inv ไม่มี tag ต้องแจ้งให้เติมใน PEAK */
+function invNoTag(year){var L=commLines(year).filter(function(l){return l.src==='peak'&&l.tsrc!=='invoice'&&!l.excluded}),m={},o=[];
+  L.forEach(function(l){var k=l.inv||('(ไม่มีเลข inv) '+l.code);var g=m[k];if(!g){g=m[k]={inv:l.inv,rc:{},cust:l.cust,sales:{},amt:0,date:l.date};o.push(g)}g.rc[l.code]=1;g.sales[l.tsrc==='receipt'?l.sales:'-']=1;g.amt+=l.amount;if(l.date>g.date)g.date=l.date});
+  o.sort(function(a,b){return a.date<b.date?1:-1});return o}
+function invNoTagCard(year){var G=invNoTag(year);if(!G.length)return '<div class="card section" style="padding:10px 14px;background:var(--ok-soft);border:0">✅ Invoice ทุกใบที่มีการรับชำระปี '+year+' มี tag พนักงานขายแล้ว</div>';
+  var nUn=G.filter(function(g){return g.sales['-']}).length,amt=G.reduce(function(a,g){return a+g.amt},0);
+  return '<div class="card section" style="padding:0;border-left:4px solid var(--warn)"><details'+(nUn?' open':'')+'><summary style="cursor:pointer;padding:10px 14px">⚠️ <b>Invoice ที่ยังไม่มี tag “พนักงานขาย” ใน PEAK: '+G.length+' ใบ</b> · ฿'+money(amt)+(nUn?' · <b style="color:var(--bad)">'+nUn+' ใบยังไม่ได้ค่าคอม</b>':'')+' <span class="small muted">— กรุณาเติม tag ที่ Invoice ใน PEAK แล้วกด “ดึงจาก PEAK ใหม่” (ระหว่างนี้ใช้ tag ของใบเสร็จแทน ถ้ามี)</span></summary>'+
+    '<div class="tbl-wrap" style="max-height:45vh;overflow:auto"><table class="cm-t"><thead style="position:sticky;top:0;background:var(--head);z-index:1"><tr><th>Invoice</th><th>ใบเสร็จ</th><th>รับชำระล่าสุด</th><th>ลูกค้า</th><th>ตอนนี้คิดให้</th><th class="num">ยอด Ex VAT</th></tr></thead><tbody>'+
+    G.map(function(g){var s=Object.keys(g.sales);return '<tr><td><b>'+esc(g.inv||'—')+'</b></td><td class="small">'+esc(Object.keys(g.rc).join(', '))+'</td><td>'+esc(g.date)+'</td><td>'+esc(cut(g.cust||'',28))+'</td><td>'+s.map(function(x){return x==='-'?'<span style="color:var(--bad)">ยังไม่ระบุ</span>':esc(x)+' <span class="small muted">(tag ใบเสร็จ)</span>'}).join(' · ')+'</td><td class="num">'+money(g.amt)+'</td></tr>'}).join('')+'</tbody></table></div></details></div>'}
+window.commInvNoTag=invNoTag;
+commUnassigned=function(year){var h=unBase(year);if(!on()||!B)return h;h=invNoTagCard(year)+h;if(!B.j.full)return h;
   var lt=B.j.tagRefresh?new Date(Date.parse(B.j.tagRefresh)+7*36e5).toISOString().replace('T',' ').slice(0,16):'';
   return '<div class="card section" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px"><button class="btn" id="commTagBtn" onclick="commTagRefresh()"'+(tagBusy?' disabled':'')+'>'+(tagBusy?'⏳ กำลังดึงจาก PEAK…':'🔄 ดึงจาก PEAK ใหม่')+'</button>'+
     '<span class="small muted">เติม tag "พนักงานขาย" ใน PEAK แล้วกดปุ่มนี้ ระบบดึงใบเสร็จ/ใบกำกับ 60 วันล่าสุดที่ยังไม่มี tag มาใหม่ · ระบบดึงเองทุกชั่วโมงอยู่แล้ว · ใช้เวลาประมาณ 30 วินาที'+(lt?' · ดึงล่าสุด '+esc(lt)+' น.':'')+'</span></div>'+h};
