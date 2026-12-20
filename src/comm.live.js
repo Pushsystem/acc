@@ -40,4 +40,13 @@ VIEWS.comm=function(){if(!on())return o.view();
 var r0=render;render=function(){r0();if(on()&&VIEW==='comm'&&B){var b=document.querySelector('.banner');if(b){b.textContent='✅ ข้อมูลจริง · ค่าคอมจากเว็บคอมมิชชั่นเดิม + ใบเสร็จ PEAK (ดูอย่างเดียว)';b.style.background='var(--ok-soft)';b.style.color='var(--ok)'}}};
 start=function(){o.start();if(on())pull()};
 logout=function(){seq++;B=null;msg='';busy=false;COMM_SALES=o.sales;o.logout()};
+/* ปุ่ม "ดึงจาก PEAK ใหม่" (2026-12-20): บัญชีเติม tag พนักงานขายใน PEAK ภายหลัง → ดึงใบที่ยังไม่มี tag ใหม่ทันที (ระบบดึงเองทุกชั่วโมงด้วย) */
+var unBase=commUnassigned,tagBusy=false;
+commUnassigned=function(year){var h=unBase(year);if(!on()||!B||!B.j.full)return h;
+  var lt=B.j.tagRefresh?String(B.j.tagRefresh).replace('T',' ').slice(0,16):'';
+  return '<div class="card section" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px"><button class="btn" id="commTagBtn" onclick="commTagRefresh()"'+(tagBusy?' disabled':'')+'>'+(tagBusy?'⏳ กำลังดึงจาก PEAK…':'🔄 ดึงจาก PEAK ใหม่')+'</button>'+
+    '<span class="small muted">เติม tag "พนักงานขาย" ใน PEAK แล้วกดปุ่มนี้ ระบบดึงใบเสร็จ/ใบกำกับ 60 วันล่าสุดที่ยังไม่มี tag มาใหม่ · ระบบดึงเองทุกชั่วโมงอยู่แล้ว'+(lt?' · ดึงล่าสุด '+esc(lt)+' (UTC)':'')+'</span></div>'+h};
+window.commTagRefresh=function(){if(tagBusy)return;tagBusy=true;render();
+  apiCall('/app/comm/refresh-tags',{method:'POST',body:{}}).then(function(r){tagBusy=false;toast('ดึงจาก PEAK แล้ว '+r.checked+' ใบ · ได้ tag พนักงานขาย '+r.tagged+' ใบ'+(r.left?' · เหลือ '+r.left+' ใบ (กดอีกครั้ง)':'')+(r.errors?' · ผิดพลาด '+r.errors:''));commReload()})
+  .catch(function(e){tagBusy=false;toast('ดึงไม่สำเร็จ: '+(e.message||e));render()})};
 })();
