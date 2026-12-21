@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Account Center</title>
 <meta name="theme-color" content="#1877DB">
-<link rel="icon" type="image/png" href="assets/favicon.png?v=202612212">
+<link rel="icon" type="image/png" href="assets/favicon.png?v=202612213">
 <script>/* ก่อนวาดหน้า: มีบัตรจาก pct หรือยังล็อกอินอยู่ → แสดงหน้ารอแทนหน้าล็อกอิน · ใช้โหมดมืดตั้งแต่เฟรมแรก */
 (function(){var d=document.documentElement;try{if(JSON.parse(localStorage.getItem('pmc_theme')||'null')==='dark')d.classList.add('pm-dark');
 var a=JSON.parse(localStorage.getItem('pmc_auth')||'null');if(/[?&]pct_ticket=/.test(location.search)||(a&&a.token&&a.exp>new Date().toISOString()))d.classList.add('pm-boot')}catch(e){}})();</script>
 <style>#boot{position:fixed;inset:0;z-index:200;background:#F0F5FB;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#566B80;font:600 15px Prompt,Sarabun,sans-serif;transition:opacity .25s}
-#boot.on{display:flex!important}.pm-boot #boot{display:flex!important}.pm-boot #login{display:none!important}#boot.out{opacity:0;pointer-events:none}html.pm-dark #boot img{background:#fff;border-radius:22px;padding:8px}html.pm-dark #boot{background:#121E2A;color:#B4C6D8}
-#boot img{width:76px;height:76px;border-radius:18px;box-shadow:0 12px 30px rgba(52,121,190,.18)}#boot b{width:120px;height:4px;border-radius:4px;background:rgba(24,119,219,.2);overflow:hidden}#boot b::after{content:'';display:block;width:40%;height:100%;border-radius:4px;background:#1877DB;animation:bootbar 1s ease-in-out infinite}
+#boot.on{display:flex!important}.pm-boot #boot{display:flex!important}.pm-boot #login{display:none!important}#boot.out{opacity:0;pointer-events:none}html.pm-dark #boot{background:#121E2A;color:#B4C6D8}
+#boot img{width:84px;height:84px}#boot b{width:120px;height:4px;border-radius:4px;background:rgba(24,119,219,.2);overflow:hidden}#boot b::after{content:'';display:block;width:40%;height:100%;border-radius:4px;background:#1877DB;animation:bootbar 1s ease-in-out infinite}
 @keyframes bootbar{from{transform:translateX(-110%)}to{transform:translateX(260%)}}@media (prefers-reduced-motion:reduce){#boot b::after{animation:none;width:100%}}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
@@ -257,12 +257,12 @@ html{scroll-behavior:smooth}
 .lg-hero .b1{width:340px;height:340px;background:#5CB8FF;top:-90px;left:-70px}
 .lg-hero .b2{width:280px;height:280px;background:#22A6F2;bottom:-80px;right:-40px;animation-delay:-4s;animation-duration:14s}
 .lg-hero .b3{width:180px;height:180px;background:#4FD1F5;top:45%;left:60%;opacity:.35;animation-delay:-8s}
-.lg-logo{position:relative;width:min(340px,70%);height:auto;box-sizing:border-box;padding:30px 34px;background:#fff;border-radius:32px;box-shadow:0 24px 50px rgba(8,45,90,.28);animation:pm-pop .8s cubic-bezier(.2,.8,.2,1) both,pm-bob 6s ease-in-out 1s infinite}
+.lg-logo{position:relative;width:min(300px,62%);height:auto;box-sizing:border-box;filter:drop-shadow(0 18px 26px rgba(8,45,90,.32));animation:pm-pop .8s cubic-bezier(.2,.8,.2,1) both,pm-bob 6s ease-in-out 1s infinite}
 .lg-tag{position:relative;margin:0;font:500 15px Prompt,sans-serif;letter-spacing:.3px;opacity:.9;text-align:center;animation:pm-up .7s .35s both}
 #login .login-box{align-self:center;justify-self:center;margin:32px;animation:pm-up .7s .15s both;box-shadow:0 30px 60px rgba(24,119,219,.16)!important}
 #login .login-box .logo{background:#1877DB!important;padding:4px}
 .gbtn,.lbtn{transition:transform .2s,box-shadow .2s}.gbtn:hover{transform:translateY(-2px)}
-@media (max-width:860px){#login{grid-template-columns:1fr}.lg-hero{padding:34px 20px 28px;gap:12px}.lg-logo{width:min(180px,50%);padding:16px 18px;border-radius:22px}.lg-tag{font-size:13px}#login .login-box{margin:-18px auto 24px;width:calc(100% - 32px);box-sizing:border-box;position:relative}#login{overflow-x:hidden}}
+@media (max-width:860px){#login{grid-template-columns:1fr}.lg-hero{padding:34px 20px 28px;gap:12px}.lg-logo{width:min(150px,42%)}.lg-tag{font-size:13px}#login .login-box{margin:-18px auto 24px;width:calc(100% - 32px);box-sizing:border-box;position:relative}#login{overflow-x:hidden}}
 
 /* ── โลโก้ในแถบซ้าย ── */
 .logo{overflow:hidden}.logo img{width:100%;height:100%;object-fit:contain;display:block}
@@ -499,7 +499,7 @@ html.pm-dark .page .card .card[style*="position:absolute"],html.pm-dark .page .c
 .ap-i b{font:600 12.5px/1.35 Prompt,sans-serif}.ap-i small{font-size:11px;color:#677685;margin-top:-5px}
 html.pm-dark .app-pop{background:#1A2938;color:#EBF2FA;border-color:rgba(255,255,255,.12)}html.pm-dark .ap-i:hover,html.pm-dark .ap-i:focus-visible{background:rgba(255,255,255,.07)}
 html.pm-dark .ap-h,html.pm-dark .ap-i small{color:#A4B6C8}
-.side .logo,#login .login-box .logo,.brand .logo{background:#fff!important;padding:0!important}
+.side .logo,#login .login-box .logo,.brand .logo{background:none!important;padding:0!important;border-radius:0!important;overflow:visible}
 .lg-t{position:relative;margin:0;font:600 30px Prompt,sans-serif;letter-spacing:.5px;text-align:center}
 @media (max-width:860px){.lg-t{font-size:22px}}
 @media (max-width:480px){.app-pop{position:fixed;right:12px;top:64px}}
@@ -516,17 +516,17 @@ html.pm-dark .ap-m{border-color:rgba(255,255,255,.1);color:#7CC0FF}
 </style>
 </head>
 <body>
-<div id="boot" role="status"><img src="assets/logo-mark.png?v=202612212" alt=""><span>กำลังเข้าสู่ Account Center</span><b></b></div>
+<div id="boot" role="status"><img src="assets/logo-mark.png?v=202612213" alt=""><span>กำลังเข้าสู่ Account Center</span><b></b></div>
 
 <!-- ========== LOGIN ========== -->
 <div id="login">
   <div class="lg-hero" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i>
-    <img class="lg-logo" src="assets/logo.png?v=202612212" alt="">
+    <img class="lg-logo" src="assets/logo.png?v=202612213" alt="">
     <h2 class="lg-t">Account Center</h2>
     <p class="lg-tag">ระบบกลาง · คำขอเบิก · รายรับ-รายจ่าย · ข้อมูล PEAK</p>
   </div>
   <div class="login-box">
-    <div class="brand"><div class="logo"><img src="assets/logo-mark.png?v=202612212" alt=""></div><div><h1 style="margin:0">Account Center</h1><div class="muted small">เข้าสู่ระบบกลาง Push Media</div></div></div>
+    <div class="brand"><div class="logo"><img src="assets/logo-mark.png?v=202612213" alt=""></div><div><h1 style="margin:0">Account Center</h1><div class="muted small">เข้าสู่ระบบกลาง Push Media</div></div></div>
     <p class="muted">เข้าสู่ระบบด้วยบัญชีเดิมของบริษัท</p>
     
     <div id="gBtn" class="gbtn"></div>
@@ -550,7 +550,7 @@ html.pm-dark .ap-m{border-color:rgba(255,255,255,.1);color:#7CC0FF}
 <!-- ========== APP ========== -->
 <div id="app">
   <aside class="side" id="side">
-    <div class="brand"><div class="logo"><img src="assets/logo-mark.png?v=202612212" alt=""></div><div>Account Center<small>ระบบกลาง</small></div></div>
+    <div class="brand"><div class="logo"><img src="assets/logo-mark.png?v=202612213" alt=""></div><div>Account Center<small>ระบบกลาง</small></div></div>
     <div id="navList"></div>
   </aside>
   <div class="main">

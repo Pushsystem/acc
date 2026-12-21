@@ -10,7 +10,7 @@
 .ap-i b{font:600 12.5px/1.35 Prompt,sans-serif}.ap-i small{font-size:11px;color:#677685;margin-top:-5px}
 html.pm-dark .app-pop{background:#1A2938;color:#EBF2FA;border-color:rgba(255,255,255,.12)}html.pm-dark .ap-i:hover,html.pm-dark .ap-i:focus-visible{background:rgba(255,255,255,.07)}
 html.pm-dark .ap-h,html.pm-dark .ap-i small{color:#A4B6C8}
-.side .logo,#login .login-box .logo,.brand .logo{background:#fff!important;padding:0!important}
+.side .logo,#login .login-box .logo,.brand .logo{background:none!important;padding:0!important;border-radius:0!important;overflow:visible}
 .lg-t{position:relative;margin:0;font:600 30px Prompt,sans-serif;letter-spacing:.5px;text-align:center}
 @media (max-width:860px){.lg-t{font-size:22px}}
 @media (max-width:480px){.app-pop{position:fixed;right:12px;top:64px}}
