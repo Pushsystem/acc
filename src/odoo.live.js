@@ -1,4 +1,4 @@
-/* Push Media Center · เมนู "Odoo → PEAK" (Worker /app/odoo/*) · ใช้เมื่อล็อกอินจริงเท่านั้น */
+/* Push Media Center · เมนู "Odoo ⇄ PEAK" (Worker /app/odoo/*) · ใช้เมื่อล็อกอินจริงเท่านั้น */
 (function(){
 var D=null,seq=0,msg='',tab='alert',busy=false;
 var KIND={contact:'ผู้ติดต่อ',product:'สินค้า',po:'ใบสั่งซื้อ'};
@@ -43,6 +43,6 @@ document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.targ
   else if(a==='retry')confirmBox('ส่ง '+v+' ใหม่ตอนนี้?'+(k==='contact'?' (ถ้าถูกกันไว้เพราะชื่อไม่ตรง ระบบจะแก้ข้อมูลใน PEAK ให้ตรงกับ Odoo)':''),function(){post('retry',{kind:k,key:v},'เริ่มส่งใหม่แล้ว ผลจะขึ้นภายใน 1–2 นาที (กดโหลดใหม่เพื่อดูผล)')});
   else if(a==='enable'){var on=!D.enabled;confirmBox(on?'เปิดการส่ง '+src()+' → '+dst()+' อัตโนมัติ?':'พักการส่ง '+src()+' → '+dst()+'? (รายการใหม่จะรอจนกว่าจะเปิดอีกครั้ง)',function(){post('enable',{on:on},on?'เปิดแล้ว':'พักแล้ว')})}
   else if(a==='run')post('run',{},'เริ่มรอบส่งแล้ว ผลจะขึ้นภายใน 1–2 นาที')});
-var r0=render;render=function(){r0();if(ME&&VIEW==='odoo'){var bn=document.querySelector('.banner');bn.textContent=!D||!D.target?'🔄 Odoo → PEAK':(D.target==='prod'?'✅ ':'🧪 ')+src()+' → '+dst();bn.style.background=D&&D.target==='prod'?'var(--ok-soft)':'';bn.style.color=D&&D.target==='prod'?'var(--ok)':''}};
+var r0=render;render=function(){r0();if(ME&&VIEW==='odoo'){var bn=document.querySelector('.banner');bn.textContent=!D||!D.target?'🔄 Odoo ⇄ PEAK':(D.target==='prod'?'✅ ':'🧪 ')+src()+' → '+dst();bn.style.background=D&&D.target==='prod'?'var(--ok-soft)':'';bn.style.color=D&&D.target==='prod'?'var(--ok)':''}};
 var lo=logout;logout=function(){seq++;D=null;msg='';tab='alert';busy=false;lo()};
 })();

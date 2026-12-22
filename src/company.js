@@ -5,7 +5,7 @@
  * - เปิดลิงก์ตรง (เช่น #pladv) จะสลับไปบริษัทของหน้านั้นให้เอง */
 (function(){
 var CN={pm:'Push Media',pl:'Push Logix'},LG={pm:'assets/co-pm.png',pl:'assets/co-pl.png'};
-var RQC={pm:['pc','adv','clr'],pl:['pl','pladv','plclr']},PMO={comm:1,peak:1,odoo:1,webhook:1};
+var RQC={pm:['pc','adv','clr'],pl:['pl','pladv','plclr']},PMO={comm:1,peak:1,odoo:1,p2o:1,webhook:1};
 var NAV0=NAV,_mi=myInbox,_cp=commPendingCount,OPEN=false;
 function lock(){return ME&&(ROLE==='emp'||ROLE==='sale')?(/logix/i.test(ME.company||'')?'pl':'pm'):''}
 function isCo(r,c){return KINDS[r.kind]&&KINDS[r.kind].co===CN[c]}
