@@ -15,7 +15,7 @@ function row(r,act){
   return '<tr><td class="small">'+th(r.at)+'<div class="muted">'+esc(r.event||'')+'</div></td><td><b>'+esc(r.code||'-')+'</b><div class="small muted">'+esc(r.name||'')+'</div></td>'+
   '<td>'+pill(r.status)+'<div class="small muted">'+esc(ACT[r.action]||r.action)+(r.mode==='dry'?' · ทดลอง':'')+'</div></td>'+
   '<td class="small" style="white-space:normal;min-width:280px">'+(d.concat(w).join('<br>')||'<span class="muted">-</span>')+'</td>'+
-  (act?'<td style="white-space:nowrap">'+(D.admin?'<button class="btn sm" data-p2="redo" data-v="'+r.id+'">ทำใหม่</button> ':'')+'<button class="btn sm" data-p2="ack" data-v="'+r.id+'">รับทราบ</button></td>':'')+'</tr>'}
+  (act==='redo'?'<td style="white-space:nowrap">'+(D.admin&&/plan|failed|held/.test(r.status)?'<button class="btn sm" data-p2="redo" data-v="'+r.id+'">ทำใหม่</button>':'')+'</td>':act?'<td style="white-space:nowrap">'+(D.admin?'<button class="btn sm" data-p2="redo" data-v="'+r.id+'">ทำใหม่</button> ':'')+'<button class="btn sm" data-p2="ack" data-v="'+r.id+'">รับทราบ</button></td>':'')+'</tr>'}
 function table(L,act){if(!L.length)return '<div class="card empty">ไม่มีรายการ</div>';
   return '<div class="card" style="padding:0"><div class="tbl-wrap"><table style="width:100%"><thead><tr><th>เวลา</th><th>รหัส / ชื่อ</th><th>ผล</th><th>รายละเอียด</th>'+(act?'<th></th>':'')+'</tr></thead><tbody>'+L.map(function(r){return row(r,act)}).join('')+'</tbody></table></div></div>'}
 VIEWS.p2o=function(){
@@ -34,7 +34,7 @@ VIEWS.p2o=function(){
   if(D.admin)h+='<div class="row" style="gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn sm '+(D.enabled?'bad':'ok')+'" data-p2="enable">'+(D.enabled?'⏸ พัก':'▶ เปิด')+'</button><button class="btn sm '+(D.write?'':'bad')+'" data-p2="write">'+(D.write?'🔍 กลับเป็นโหมดทดลอง':'✍️ เปลี่ยนเป็นเขียนจริง')+'</button>'+(D.enabled?'<button class="btn sm" data-p2="run">ทำรอบนี้เลย</button>':'')+'<button class="btn sm" data-p2="reload">โหลดใหม่</button></div>';
   var tabs=[['rows','รายการล่าสุด'],['alert','⚠️ ต้องดู ('+D.alerts.length+')']];
   h+='<div class="tabs">'+tabs.map(function(t){return '<button class="tab'+(tab===t[0]?' on':'')+'" data-p2="tab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
-  h+=tab==='alert'?(D.alerts.length?'<p class="small muted">กด “รับทราบ” เพื่อซ่อน'+(D.admin?' · “ทำใหม่” = ทำ webhook นี้อีกรอบ (เช่น หลังแก้รหัสใน Odoo หรือหลังเปลี่ยนเป็นเขียนจริง)':'')+'</p>':'')+table(D.alerts,true):table(D.rows,false);
+  h+=tab==='alert'?(D.alerts.length?'<p class="small muted">กด “รับทราบ” เพื่อซ่อน'+(D.admin?' · “ทำใหม่” = ทำ webhook นี้อีกรอบ (เช่น หลังแก้รหัสใน Odoo หรือหลังเปลี่ยนเป็นเขียนจริง)':'')+'</p>':'')+table(D.alerts,true):table(D.rows,D.admin?'redo':false);
   return h};
 VIEWS.p2o.after=function(){if(ME&&(!D||Date.now()-(VIEWS.p2o.at||0)>30000)){VIEWS.p2o.at=Date.now();load()}};
 setInterval(function(){if(ME&&VIEW==='p2o'&&document.visibilityState==='visible'&&!$('modal').classList.contains('show'))load()},60000);
