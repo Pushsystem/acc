@@ -5794,7 +5794,7 @@ function assetCard(a){var d=a.data||{},v=d.vendor||{},x=AST[a.status]||[a.status
     '<div class="row" style="gap:8px;margin-top:8px;align-items:center"><input id="poa-'+esc(a.po)+'" placeholder="เลขใบสั่งซื้อสินทรัพย์ใน PEAK เช่น POA6912001" value="'+esc(a.poa||'')+'" style="max-width:320px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)"><button class="btn sm ok" data-od="asset" data-v="'+esc(a.po)+'">'+(a.status==='changed'?'แก้ใน PEAK แล้ว':'สร้างใน PEAK แล้ว')+'</button></div>';
   return h+'</div>'}
 function assetTab(){var A=D.assets||[],op=A.filter(function(a){return a.open}),dn=A.filter(function(a){return !a.open});
-  var h='<p class="small muted">บรรทัดสินทรัพย์ (หมวดอุปกรณ์สำนักงาน / บัญชี 12xxxx) ไม่ถูกส่งในใบสั่งซื้อปกติ เพราะใบปกติคำนวณค่าเสื่อมไม่ได้ · กรุณาสร้างที่เมนู <b>ใบสั่งซื้อสินทรัพย์</b> ใน '+dst()+' ตามรายการด้านล่าง แล้วใส่เลขที่ได้กลับมา</p>';
+  var h='<p class="small muted">บรรทัดหมวด PM / Office Supplies (ของใช้สิ้นเปลือง · อุปกรณ์สำนักงาน · เครื่องเขียน วัสดุ) และบัญชี 12xxxx ไม่ถูกส่งในใบสั่งซื้อปกติ · กรุณาสร้างที่เมนู <b>ใบสั่งซื้อสินทรัพย์</b> ใน '+dst()+' ตามรายการด้านล่าง แล้วใส่เลขที่ได้กลับมา</p>';
   h+=op.length?op.map(assetCard).join(''):'<div class="card empty">ไม่มีรายการรอสร้าง 🎉</div>';
   if(dn.length)h+='<h4 style="margin:16px 0 8px">ทำแล้ว (60 วันล่าสุด)</h4>'+dn.map(assetCard).join('');
   return h}
