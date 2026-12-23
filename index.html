@@ -5773,8 +5773,8 @@ function pill(s){var x=ST[s]||[s,'p-info'];return '<span class="pill '+x[1]+'" s
 // ชื่อต้นทาง/ปลายทางตามที่ Worker บอก (source: prod | dev · Worker รุ่นเก่าไม่ส่งมา = Odoo จริง ซึ่งใช้อยู่ตั้งแต่ 2026-12-18)
 function src(){return D&&D.source==='dev'?'Odoo ทดสอบ':'Odoo จริง'}
 function dst(){return D&&D.target==='prod'?'PEAK จริง':'PEAK ทดสอบ (UAT)'}
-function load(){var n=++seq,who=ME;apiCall('/app/odoo/status').then(function(j){if(n!==seq||ME!==who)return;D=j;msg='';if(VIEW==='odoo'&&!$('modal').classList.contains('show'))render()})
-  .catch(function(e){if(n!==seq||ME!==who)return;if(e.status===401){logout();return}msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';if(VIEW==='odoo')render()})}
+function load(){var n=++seq,who=ME;apiCall('/app/odoo/status').then(function(j){if(n!==seq||ME!==who)return;D=j;msg='';if((VIEW==='odoo'||VIEW==='p2o')&&!$('modal').classList.contains('show'))render()})
+  .catch(function(e){if(n!==seq||ME!==who)return;if(e.status===401){logout();return}msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';if(VIEW==='odoo'||VIEW==='p2o')render()})}
 function post(p,b,ok){if(busy)return;busy=true;var who=ME;apiCall('/app/odoo/'+p,{method:'POST',body:b||{}}).then(function(){if(ME!==who)return;busy=false;toast(ok);load()}).catch(function(e){busy=false;toast(e.status?e.message:'เชื่อมต่อไม่ได้')})}
 function row(r,act){var w=(r.warns||[]).concat(r.err?['ผิดพลาด: '+r.err]:[]);
   return '<tr><td>'+esc(KIND[r.kind]||r.kind)+'</td><td><b>'+esc(r.key.split('#')[0])+'</b>'+(r.key.indexOf('#')>0?' <span class="small muted">(ซ้ำ)</span>':'')+'<div class="small muted">'+esc(r.title||'')+'</div></td><td>'+pill(r.status)+(r.action?'<div class="small muted">'+esc(r.action)+'</div>':'')+'</td>'+
@@ -5782,7 +5782,11 @@ function row(r,act){var w=(r.warns||[]).concat(r.err?['ผิดพลาด: '+
   (act?'<td style="white-space:nowrap">'+(D.admin&&/held|failed|warn/.test(r.status)&&r.key.indexOf('#')<0&&!(r.kind==='po'&&/มีใน PEAK อยู่แล้ว/.test((r.warns||[]).join(' ')))?'<button class="btn sm" data-od="retry" data-k="'+esc(r.kind)+'" data-v="'+esc(r.key)+'">ส่งใหม่</button> ':'')+'<button class="btn sm" data-od="ack" data-k="'+esc(r.kind)+'" data-v="'+esc(r.key)+'">รับทราบ</button></td>':'')+'</tr>'}
 function table(L,act){if(!L.length)return '<div class="card empty">ไม่มีรายการ</div>';
   return '<div class="card" style="padding:0"><div class="tbl-wrap"><table style="width:100%"><thead><tr><th>ประเภท</th><th>รหัส / เลขที่</th><th>สถานะ</th><th>รายละเอียด</th><th>อัปเดต</th>'+(act?'<th></th>':'')+'</tr></thead><tbody>'+L.map(function(r){return row(r,act)}).join('')+'</tbody></table></div></div>'}
+// หน้า "Odoo ⇄ PEAK" = คู่จริงเท่านั้น · ปลายทาง UAT (Odoo dev → PEAK UAT) แสดงในหน้า "PEAK UAT ⇄ Odoo dev" (window.odooPane)
 VIEWS.odoo=function(){
+  if(D&&D.target&&D.target!=='prod')return '<div class="card section" style="padding:14px 16px">🔒 <b>คู่จริง Odoo จริง ⇄ PEAK จริง ยังไม่เปิดใช้</b><div class="small muted" style="margin-top:6px">ตอนนี้ทดสอบคู่ Odoo dev ⇄ PEAK UAT อยู่ ดูได้ที่เมนู 🧪 PEAK UAT ⇄ Odoo dev · จะเปิดคู่จริงเมื่อผลทดสอบผ่านและได้รับการยืนยัน</div></div>';
+  return odooPane()};
+function odooPane(){
   if(!ME)return '<div class="card empty">เมนูนี้ใช้ได้เมื่อล็อกอินด้วยบัญชีบริษัท</div>';
   if(!can('odoo_view')&&!can('perm_admin'))return '<div class="card empty">ไม่มีสิทธิ์ใช้งานส่วนนี้</div>';
   if(!D)return '<div class="card empty">'+(msg?esc(msg)+'<br><br><button class="btn sm" data-od="reload">ลองใหม่</button>':'กำลังโหลดข้อมูล…')+'</div>';
@@ -5799,9 +5803,11 @@ VIEWS.odoo=function(){
   if(tab==='alert')h+=(D.alerts.length?'<p class="small muted">กด “รับทราบ” เพื่อซ่อนจนกว่าจะมีการเปลี่ยนแปลงอีก'+(D.admin?' · “ส่งใหม่” = ลองอีกรอบ (ผู้ติดต่อที่ถูกกันไว้ = ยืนยันว่าเป็นรายเดียวกันและให้แก้ทับใน PEAK)':'')+'</p>':'')+table(D.alerts,true);
   else if(tab==='rows')h+=table(D.rows,false);
   else h+=D.log.length?'<div class="card" style="padding:0"><div class="tbl-wrap"><table style="width:100%"><thead><tr><th>เวลา</th><th>ประเภท</th><th>รหัส</th><th>ผล</th><th>หมายเหตุ</th></tr></thead><tbody>'+D.log.map(function(x){return '<tr><td class="small">'+th(x.at)+'</td><td>'+esc(KIND[x.kind]||x.kind)+'</td><td>'+esc(x.key)+'</td><td>'+(ST[x.result]?pill(x.result):esc(x.result))+'</td><td class="small" style="white-space:normal">'+esc(x.note||'')+'</td></tr>'}).join('')+'</tbody></table></div></div>':'<div class="card empty">ยังไม่มีประวัติ</div>';
-  return h};
+  return h}
+window.odooPane=odooPane;
 VIEWS.odoo.after=function(){if(ME&&(!D||Date.now()-(VIEWS.odoo.at||0)>30000)){VIEWS.odoo.at=Date.now();load()}};
-setInterval(function(){if(ME&&VIEW==='odoo'&&document.visibilityState==='visible'&&!$('modal').classList.contains('show'))load()},60000);
+window.odooPaneAfter=VIEWS.odoo.after;
+setInterval(function(){if(ME&&(VIEW==='odoo'||(VIEW==='p2o'&&window.p2oDir==='o2p'))&&document.visibilityState==='visible'&&!$('modal').classList.contains('show'))load()},60000);
 document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-od]');if(!el||!ME)return;var a=el.dataset.od,k=el.dataset.k,v=el.dataset.v;
   if(a==='tab'){tab=v;render()}else if(a==='reload'){D=null;render();load()}
   else if(a==='ack')post('ack',{kind:k,key:v},'รับทราบแล้ว');
@@ -5814,7 +5820,7 @@ var lo=logout;logout=function(){seq++;D=null;msg='';tab='alert';busy=false;lo()}
 
 /* Push Media Center · เมนู "PEAK UAT ⇄ Odoo dev" (คู่ทดสอบ · Worker /app/p2o/*) · ตอนนี้: ผู้ติดต่อ PEAK UAT → Odoo dev · ใช้เมื่อล็อกอินจริงเท่านั้น */
 (function(){
-var D=null,seq=0,msg='',tab='rows',busy=false;
+var D=null,seq=0,msg='',tab='rows',busy=false;window.p2oDir='p2o';
 var ST={plan:['จะทำ (ทดลอง)','p-info'],done:['ทำแล้ว','p-ok'],same:['ตรงกันแล้ว','p-ok'],held:['รอตรวจ','p-bad'],failed:['ไม่สำเร็จ','p-bad'],skip:['ข้าม','p-wait']};
 var ACT={create:'สร้างใน Odoo',write:'แก้ใน Odoo',none:'-',skip:'-'};
 function th(s){if(!s)return '-';var d=new Date(s);return isNaN(d)?s:d.toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
@@ -5836,11 +5842,14 @@ VIEWS.p2o=function(){
   if(!ME)return '<div class="card empty">เมนูนี้ใช้ได้เมื่อล็อกอินด้วยบัญชีบริษัท</div>';
   if(!can('odoo_view')&&!can('perm_admin'))return '<div class="card empty">ไม่มีสิทธิ์ใช้งานส่วนนี้</div>';
   if(!D)return '<div class="card empty">'+(msg?esc(msg)+'<br><br><button class="btn sm" data-p2="reload">ลองใหม่</button>':'กำลังโหลดข้อมูล…')+'</div>';
-  if(!D.target)return '<div class="card empty">ระบบ PEAK UAT → Odoo dev ยังไม่เปิดใช้</div>';
+  var dt='<div class="tabs" style="margin-bottom:12px">'+[['p2o','PEAK UAT → Odoo dev (ผู้ติดต่อ)'],['o2p','Odoo dev → PEAK UAT (ผู้ติดต่อ · สินค้า · PO)']].map(function(t){return '<button class="tab'+(window.p2oDir===t[0]?' on':'')+'" data-p2="dir" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
+  if(window.p2oDir==='o2p')return '<div class="card section" style="padding:10px 14px;background:var(--warn-soft)">🧪 <b>คู่ทดสอบ</b> · Odoo dev ⇄ PEAK UAT · ไม่มีผลกับ PEAK จริงหรือ Odoo จริง</div>'+dt+(window.odooPane?window.odooPane():'');
+  if(!D.target)return dt+'<div class="card empty">ระบบ PEAK UAT → Odoo dev ยังไม่เปิดใช้</div>';
   var l=D.last||{},pl=D.poll||{},cnt={};(D.counts||[]).forEach(function(c){cnt[c.status]=c.n});var wh=D.webhook||{};
   var h='<div class="card section" style="padding:10px 14px;background:var(--warn-soft)">🧪 <b>คู่ทดสอบ</b> · PEAK UAT ⇄ Odoo dev · ไม่มีผลกับ PEAK จริงหรือ Odoo จริง<div class="small muted" style="margin-top:4px">ตอนนี้มีทางเดียว: ผู้ติดต่อที่สร้าง/แก้ใน PEAK UAT → Odoo dev (ระบบดึงรายชื่อจาก PEAK UAT ทุก 5 นาที · ค้นด้วยรหัส · ไม่ลบ · ค่าว่างใน PEAK ไม่ล้างค่าใน Odoo)</div></div>';
   if(!D.write)h+='<div class="card section" style="border-left:4px solid var(--info,#3b82f6)!important;padding:8px 12px">🔍 <b>โหมดทดลอง (dry-run)</b> — บันทึกเฉพาะว่าจะสร้าง/แก้อะไร ยังไม่เขียนลง Odoo dev</div>';
   if(D.enabled&&l.ok===false)h+='<div class="card section" style="border-left:4px solid var(--bad)!important;padding:8px 12px">🔴 <b>รอบล่าสุดมีปัญหา</b> — '+esc(l.err||'')+'</div>';
+  h+=dt;
   h+='<div class="kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px">'+
     [['สถานะ',D.enabled?'<span style="color:var(--ok)">● ทำงาน (ทุก 5 นาที)</span>':'<span style="color:var(--bad)">● พักอยู่</span>'],['โหมด',D.write?'<span style="color:var(--bad)">เขียนจริงลง Odoo dev</span>':'ทดลอง (ไม่เขียน)'],
      ['รอบล่าสุด',th(l.at)+(l.at?'<div class="small muted">ผู้ติดต่อ '+(l.events||0)+' รายการ</div>':'')],['ดึงผู้ติดต่อจาก PEAK UAT',(pl.err?'<span style="color:var(--bad)">ไม่สำเร็จ</span><div class="small muted" style="white-space:normal">'+esc(pl.err)+'</div>':th(pl.at)+'<div class="small muted">'+(pl.baseline!=null?'รอบแรก: จำไว้ '+pl.baseline+' ราย':'ใหม่ '+(pl.added||0)+' · แก้ '+(pl.changed||0)+' · ทั้งหมด '+(pl.seen||0))+(pl.partial?' (ยังดึงไม่ครบ)':'')+'</div>')],['รอทำ',(D.pending||0)+' รายการ<div class="small muted">webhook UAT '+(wh.n||0)+' · ล่าสุด '+th(wh.last)+'</div>'],
@@ -5850,17 +5859,18 @@ VIEWS.p2o=function(){
   h+='<div class="tabs">'+tabs.map(function(t){return '<button class="tab'+(tab===t[0]?' on':'')+'" data-p2="tab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
   h+=tab==='alert'?(D.alerts.length?'<p class="small muted">กด “รับทราบ” เพื่อซ่อน'+(D.admin?' · “ทำใหม่” = ทำ webhook นี้อีกรอบ (เช่น หลังแก้รหัสใน Odoo หรือหลังเปลี่ยนเป็นเขียนจริง)':'')+'</p>':'')+table(D.alerts,true):table(D.rows,D.admin?'redo':false);
   return h};
-VIEWS.p2o.after=function(){if(ME&&(!D||Date.now()-(VIEWS.p2o.at||0)>30000)){VIEWS.p2o.at=Date.now();load()}};
+VIEWS.p2o.after=function(){if(window.p2oDir==='o2p'&&window.odooPaneAfter)window.odooPaneAfter();if(ME&&(!D||Date.now()-(VIEWS.p2o.at||0)>30000)){VIEWS.p2o.at=Date.now();load()}};
 setInterval(function(){if(ME&&VIEW==='p2o'&&document.visibilityState==='visible'&&!$('modal').classList.contains('show'))load()},60000);
 document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-p2]');if(!el||!ME)return;var a=el.dataset.p2,v=el.dataset.v;
-  if(a==='tab'){tab=v;render()}else if(a==='reload'){D=null;render();load()}
+  if(a==='dir'){window.p2oDir=v;render();VIEWS.p2o.after()}
+  else if(a==='tab'){tab=v;render()}else if(a==='reload'){D=null;render();load()}
   else if(a==='ack')post('ack',{id:+v},'รับทราบแล้ว');
   else if(a==='redo')confirmBox('ทำรายการนี้ใหม่'+(D.write?' (โหมดเขียนจริง: จะเขียนลง Odoo dev)':' (โหมดทดลอง)')+'?',function(){post('redo',{id:+v},'เริ่มแล้ว ผลจะขึ้นภายใน 1–2 นาที')});
   else if(a==='enable'){var on=!D.enabled;confirmBox(on?'เปิดการส่งผู้ติดต่อ PEAK UAT → Odoo dev?':'พักการส่ง? (webhook ที่เข้ามาระหว่างพักจะรอทำเมื่อเปิดอีกครั้ง)',function(){post('enable',{on:on},on?'เปิดแล้ว':'พักแล้ว')})}
   else if(a==='write'){var w=!D.write;confirmBox(w?'เปลี่ยนเป็นเขียนจริงลง Odoo dev? (รายการต่อไปจะสร้าง/แก้ผู้ติดต่อใน Odoo dev จริง)':'กลับเป็นโหมดทดลอง? (บันทึกอย่างเดียว ไม่เขียน Odoo dev)',function(){post('write',{on:w},w?'เปลี่ยนเป็นเขียนจริงแล้ว':'กลับเป็นโหมดทดลองแล้ว')})}
   else if(a==='run')post('run',{},'เริ่มรอบแล้ว ผลจะขึ้นภายใน 1–2 นาที')});
 var r0=render;render=function(){r0();if(ME&&VIEW==='p2o'){var bn=document.querySelector('.banner');if(bn)bn.textContent='🧪 PEAK UAT ⇄ Odoo dev'}};
-var lo=logout;logout=function(){seq++;D=null;msg='';tab='rows';busy=false;lo()};
+var lo=logout;logout=function(){seq++;D=null;msg='';tab='rows';busy=false;window.p2oDir='p2o';lo()};
 })();
 
 /* Push Media Center · เมนู "Webhook PEAK" (Worker /app/peak/webhook) · ใช้เมื่อล็อกอินจริงเท่านั้น */
@@ -6139,7 +6149,7 @@ if(typeof statusPill==='function'){var sp=statusPill;statusPill=function(r){var 
 // 5 หัวเพจ
 var DESC={home:'ภาพรวมงานและตัวเลขสำคัญวันนี้',inbox:'คำขอที่รอคุณพิจารณา',pc:'เบิกค่าใช้จ่ายย่อย · Push Media',pl:'เบิกค่าใช้จ่ายย่อย · Push Logix',adv:'ยืมเงินล่วงหน้าไปหน้างาน · Push Media',pladv:'ยืมเงินล่วงหน้าไปหน้างาน · Push Logix',
  clr:'เคลียร์เงินยืมพร้อมแนบใบเสร็จ · Push Media',plclr:'เคลียร์เงินยืมพร้อมแนบใบเสร็จ · Push Logix',room:'จองห้องประชุมและดูตารางห้อง',finrep:'สรุปคำขอเบิกทุกประเภท',income:'รายรับ รายจ่าย และการเก็บเงิน จาก PEAK',
- comm:'ค่าคอมมิชชั่นฝ่ายขาย',track:'สถานะสินค้านำเข้า งวดโอน และ Forward',tracklist:'แผนวางบิลรายงวดของแต่ละโปรเจกต์',peak:'เอกสารและข้อมูลหลักจาก PEAK',webhook:'การแจ้งเตือนทันทีจาก PEAK เมื่อเอกสารเปลี่ยน',odoo:'คู่ใช้งานจริง: ส่งผู้ติดต่อ สินค้า และ PO จาก Odoo ไป PEAK',p2o:'คู่ทดสอบ: ผู้ติดต่อจาก PEAK UAT ไป Odoo dev',
+ comm:'ค่าคอมมิชชั่นฝ่ายขาย',track:'สถานะสินค้านำเข้า งวดโอน และ Forward',tracklist:'แผนวางบิลรายงวดของแต่ละโปรเจกต์',peak:'เอกสารและข้อมูลหลักจาก PEAK',webhook:'การแจ้งเตือนทันทีจาก PEAK เมื่อเอกสารเปลี่ยน',odoo:'คู่ใช้งานจริง: ส่งผู้ติดต่อ สินค้า และ PO จาก Odoo ไป PEAK',p2o:'คู่ทดสอบ: Odoo dev ⇄ PEAK UAT ทั้ง 2 ทาง',
  people:'รายชื่อพนักงานจากระบบ HR',notif:'กฎและประวัติการแจ้งเตือน',audit:'ประวัติการแก้ไขข้อมูลทุกระบบ',perm:'กำหนดสิทธิ์การใช้งานรายคน',backup:'สำรองฐานข้อมูลไป Google Drive ทุกคืน'};
 var top=document.querySelector('.top'),h1=$('pageTitle'),tw=document.createElement('div'),sub=document.createElement('div'),act=document.createElement('div');
 tw.className='pg-tw';sub.className='pg-sub';act.className='pg-act';h1.parentNode.insertBefore(tw,h1);tw.appendChild(h1);tw.appendChild(sub);
