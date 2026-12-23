@@ -26,7 +26,9 @@ function left(x){return items(x).filter(function(i){return i.st!=='Y'})}
 function inQ(x){return !!x._a&&x.status==='Confirmed'&&!skipBill(x)&&(left(x).length>0||(!items(x).length&&x.conf>0))||!!A[K(x)]||!!x._a&&!!TK[K(x)]}
 function rank(x){var L=left(x),n=now();if(L.some(function(i){return i.ym&&i.ym<n}))return 0;if(!L.length&&!items(x).length||L.some(function(i){return !i.ym}))return 1;return L.some(function(i){return i.ym===n})?2:3}
 function sn(x){return tlSaleName(x.sale)||'-'}
-function tm(x){return String(x.pm||'').trim().replace(/\s+/g,' ')||'-'}
+/* ชื่อ Team ในหน้าประชุม (ผู้ใช้กำหนด 2026-12-23) · จัดกลุ่มตอนแสดงเท่านั้น ค่า PM ในฐานข้อมูลคงเดิม */
+var TA={'LED POT':'LED A','LED Touch':'LED C','Thon DS':'DS','Thon RI':'RI','Thon Service':'Service'};
+function tm(x){var p=String(x.pm||'').trim().replace(/\s+/g,' ');return TA[p]||p||'-'}
 function tn(t){return t==='-'?'ยังไม่ระบุ Team':t}
 /* เลขโปรเจกต์มากไปน้อย · งาน MA (PM-MA…) ต่อท้าย */
 function byNo(a,b){var A=a.x,B=b.x,m=(A.kind==='ma')-(B.kind==='ma');return m||B.code.localeCompare(A.code,'en',{numeric:true})}
@@ -40,8 +42,11 @@ function kn(k){return k==='ma'?'PM-MA':'PM'}
 function QK(){return Q().filter(function(z){return kOf(z.x)===kd})}
 function vis(z){return kOf(z.x)===kd&&z.s===team&&show(z)}
 function done(z){return A[z.k]&&A[z.k].result==='ok'}
-function teams(){var m={};QK().forEach(function(z){if(!show(z)&&z.s!==team)return;var s=m[z.s]||(m[z.s]={s:z.s,n:0,d:0});s.n++;if(done(z))s.d++});return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.s==='-'?1:b.s==='-'?-1:a.s.localeCompare(b.s,'en',{numeric:true})})}
-function teamOpt(){var o={LED:1};TL_PM.forEach(function(t){if(t!=='N/A')o[t]=1});Q().forEach(function(z){if(z.s!=='-'&&z.x.kind!=='ma')o[z.s]=1});return Object.keys(o).sort()}
+/* ลำดับ Team: LED ก่อน ตามด้วยทีมอื่น · ไม่ระบุ Team ไว้ท้าย */
+function tcmp(p,q){if(p===q)return 0;if(p==='-')return 1;if(q==='-')return -1;var a=/^LED/.test(p)?0:1,b=/^LED/.test(q)?0:1;return a-b||p.localeCompare(q,'en',{numeric:true})}
+function teams(){var m={};QK().forEach(function(z){if(!show(z)&&z.s!==team)return;var s=m[z.s]||(m[z.s]={s:z.s,n:0,d:0});s.n++;if(done(z))s.d++});return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return tcmp(a.s,b.s)})}
+/* ตัวเลือก [ค่าที่บันทึก, ชื่อที่แสดง] */
+function teamOpt(){var o={LED:'LED'};TL_PM.forEach(function(t){if(t!=='N/A')o[tm({pm:t})]=t});Q().forEach(function(z){if(z.s!=='-'&&z.x.kind!=='ma'&&!o[z.s])o[z.s]=String(z.x.pm).trim()});return Object.keys(o).sort(tcmp).map(function(k){return [o[k],k]})}
 function find(k){return rows().find(function(x){return K(x)===k})}
 function maxI(x){return tlTgYm(x.year,35)}
 function canPut(x){return maxI(x)>=now()&&(x.year+'-01')<=ymAdd(now(),12)}
@@ -112,7 +117,7 @@ function card(){var z=Q().find(function(q){return q.k===cur});if(!z)return '<div
   var x=z.x,pk=peakOf(x),L=items(x),bil=0,sum=0,pl=0,nN=(x._a[19]||[]).join(',').split(',').filter(function(v){return /^N/.test(v)}).length,V=Q().filter(vis),a=A[z.k];
   L.forEach(function(i){var e=eff(x,i);sum+=e.amt;if(e.st==='Y')bil+=e.amt;else if(e.ym>=now())pl+=e.amt});var gap=Math.round((x.conf-sum)*100)/100,Y=L.filter(function(i){return i.st==='Y'}),W=L.filter(function(i){return i.st!=='Y'}),w=function(v){return x.conf>0?Math.max(0,Math.min(100,v/x.conf*100)):0};
   loadN(x);
-  return '<div class="mt-c"><div class="mt-ph"><div style="flex:1 1 300px"><span class="mt-m"><a data-mt="od" data-c="'+E(x.code)+'">'+E(x.code)+'</a> · '+E(x.client||'-')+' · งานปี '+x.year+(x.kind==='ma'?' MA':'')+'</span><h2>'+E(x.name||x.code)+'</h2></div><div class="mt-tags"><span class="mt-tag b mt-sale">Sale '+E(sn(x))+'</span>'+(z.s==='-'&&can('tl_edit')?'<select class="mt-tag o mt-ts" data-mtteam="1" aria-label="เลือก Team"><option value="">เลือก Team</option>'+teamOpt().map(function(t){return '<option>'+E(t)+'</option>'}).join('')+'</select>':'<span class="mt-tag">Team '+E(tn(z.s))+'</span>')+(x.work?'<span class="mt-tag">'+E(x.work)+'</span>':'')+(nN?'<span class="mt-tag r">หลุดแผนมาแล้ว '+nN+' ครั้ง</span>':'')+(a?'<span class="mt-tag '+(a.result==='ok'?'g':'')+'">'+(a.result==='ok'?'ถามแล้ว':'ข้ามไว้')+' · '+E(a.who)+'</span>':'')+'</div></div>'+
+  return '<div class="mt-c"><div class="mt-ph"><div style="flex:1 1 300px"><span class="mt-m"><a data-mt="od" data-c="'+E(x.code)+'">'+E(x.code)+'</a> · '+E(x.client||'-')+' · งานปี '+x.year+(x.kind==='ma'?' MA':'')+'</span><h2>'+E(x.name||x.code)+'</h2></div><div class="mt-tags"><span class="mt-tag b mt-sale">Sale '+E(sn(x))+'</span>'+(z.s==='-'&&can('tl_edit')?'<select class="mt-tag o mt-ts" data-mtteam="1" aria-label="เลือก Team"><option value="">เลือก Team</option>'+teamOpt().map(function(t){return '<option value="'+E(t[0])+'">'+E(t[1])+'</option>'}).join('')+'</select>':'<span class="mt-tag">Team '+E(tn(z.s))+'</span>')+(x.work?'<span class="mt-tag">'+E(x.work)+'</span>':'')+(nN?'<span class="mt-tag r">หลุดแผนมาแล้ว '+nN+' ครั้ง</span>':'')+(a?'<span class="mt-tag '+(a.result==='ok'?'g':'')+'">'+(a.result==='ok'?'ถามแล้ว':'ข้ามไว้')+' · '+E(a.who)+'</span>':'')+'</div></div>'+
   '<div class="mt-f"><span>Confirmed<b>฿'+money0(x.conf)+'</b></span><span>วางบิลแล้ว<b style="color:var(--ok)">฿'+money0(bil)+'</b></span><span>เหลือวางบิล<b>฿'+money0(Math.max(0,x.conf-bil))+'</b></span></div><div class="mt-pb"><i style="width:'+w(bil)+'%"></i><u style="width:'+Math.min(100-w(bil),w(pl))+'%"></u></div>'+
   docs(x)+(x.remark?'<p class="mt-m" style="margin-bottom:6px">Remark: '+E(x.remark)+'</p>':'')+
   (Y.length?'<div class="mt-done">'+Y.map(function(i){return '<span class="mt-tag g">งวด '+i.no+' วางบิลแล้ว '+tlMl(i.ym)+' · ฿'+money0(i.amt)+'</span>'}).join('')+'</div>':'')+W.map(function(i){return item(x,i,pk.S[i.id])}).join('')+(pk.rest.length?'<p class="mt-m mt-pr">PEAK มี Invoice ที่ยังไม่ตรงกับงวดใด '+pk.rest.length+' ใบ: '+pk.rest.slice(-3).map(function(i){return E(i.code)+' '+d3(i.date)+' ฿'+money0(invNet(i))}).join(' · ')+'</p>':'')+
@@ -147,7 +152,7 @@ function trend(){var ms=trd.meets.slice(-6),ids=ms.map(function(m){return m.id})
   (Object.keys(N).length?'<div class="mt-c"><h3>หลุดแผนที่บันทึกไว้ใน Target วางบิล</h3><p class="mt-m" style="margin-bottom:8px">นับช่อง N ของงาน Confirmed ทุกปี (รวมก่อนเริ่มใช้หน้าประชุม จึงไม่มีเหตุผล)</p>'+bar(N,'ครั้ง')+'</div>':'')}
 function report(){var m=rep.meet,I=rep.items,s=sumI(I),W={},mx=1,sk=I.filter(function(i){return i.result!=='ok'}),C={};
   I.forEach(function(i){i.changes.forEach(function(c){if(c.miss){var w=c.why||'ไม่ระบุ';W[w]=(W[w]||0)+1;mx=Math.max(mx,W[w])}})});rep.comments.forEach(function(c){var k=c.sheet+'|'+c.key;(C[k]=C[k]||[]).push(c)});
-  I.sort(function(a,b){var p=tm(a),q=tm(b),g=kOf(a),h=kOf(b);return g!==h?(g==='pm'?-1:1):p===q?b.code.localeCompare(a.code,'en',{numeric:true}):p==='-'?1:q==='-'?-1:p.localeCompare(q,'en',{numeric:true})});
+  I.sort(function(a,b){var p=tm(a),q=tm(b),g=kOf(a),h=kOf(b);return g!==h?(g==='pm'?-1:1):p===q?b.code.localeCompare(a.code,'en',{numeric:true}):tcmp(p,q)});
   var T=I.filter(function(i){return i.changes.length||C[i.sheet+'|'+i.key]});
   return '<div class="mt-hero"><div class="mt-ht"><h2>'+E(m.title)+'</h2><p>'+dt(m.started_at)+(m.closed_at?' ถึง '+dt(m.closed_at):' · กำลังประชุม')+'</p></div><div class="mt-st"><span>ถามแล้ว<b>'+s.ok+' งาน</b></span><span>แก้แผน<b>'+s.ch+' งวด</b></span><span>หลุดแผน<b>'+s.miss+' งวด</b></span><span>ยอดที่หลุดแผน<b>฿'+money0(s.amt)+'</b></span></div><div class="mt-hb"><button class="mt-b" data-mt="bk">'+(m.closed_at?'กลับ':'กลับไปประชุม')+'</button><button class="mt-b p" data-mt="cp">คัดลอกสรุปส่ง LINE</button></div></div>'+
   (s.miss?'<div class="mt-c"><h3 style="margin-bottom:8px">หลุดแผนเพราะอะไร</h3>'+Object.keys(W).sort(function(a,b){return W[b]-W[a]}).map(function(w){return '<div class="mt-r"><span>'+E(w)+'</span><i style="width:'+W[w]/mx*100+'%"></i><b>'+W[w]+' งวด</b></div>'}).join('')+'</div>':'')+
@@ -197,7 +202,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 document.addEventListener('input',function(e){var t=e.target,k;if(!t.getAttribute)return;if(k=t.getAttribute('data-mtc')){(D[k]||(D[k]={})).text=t.value}else if(k=t.getAttribute('data-mto')){(D[k]||(D[k]={})).own=t.value.trim()}else if(k=t.getAttribute('data-mtd')){(D[k]||(D[k]={})).due=t.value}else if(t.id==='mtQ'){qs=t.value;$('mtQl').innerHTML=queue()}});
 document.addEventListener('change',function(e){var t=e.target,k;if(!t.getAttribute)return;
   if((k=t.getAttribute('data-mtdoc'))!=null){var p={};p[k]=t.value;put1({docsPatch:p},'บันทึกสถานะเอกสาร '+TL_DOCS[+k]+' แล้ว');return}
-  if(t.getAttribute('data-mtteam')){var nt=t.value;if(nt)put1({pm:nt},'ย้ายไป Team '+nt+' แล้ว',function(){team=nt});return}
+  if(t.getAttribute('data-mtteam')){var nt=t.value;if(nt)put1({pm:nt},'ย้ายไป Team '+tm({pm:nt})+' แล้ว',function(){team=tm({pm:nt})});return}
   if(k=t.getAttribute('data-mta')){var v=Number(t.value.replace(/[,\s฿]/g,''));if(!t.value.trim()||!(v>=0)){toast('ยอดงวดต้องเป็นตัวเลข');draw();return}var x=find(cur),i=items(x).find(function(z){return z.id===k});if(i&&money0(eff(x,i).amt)===t.value)return;setTimeout(function(){setO(k,{amt:Math.round(v*100)/100})})}
   else if((k=t.getAttribute('data-mtf'))&&t.value)setO(k,{ym:t.value,st:'P'});
   else if(k=t.getAttribute('data-mtw')){var w=t.value.trim();setTimeout(function(){setO(k,{why:w})})}});
