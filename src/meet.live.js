@@ -231,4 +231,6 @@ setInterval(poll,3000);document.addEventListener('visibilitychange',function(){i
 TL_TABS[0][1].splice(3,0,['meet','🗓 ประชุมวางบิล']);
 var tb=tlTabsOk;tlTabsOk=function(){var ok=!!ME&&ready()&&(can('tl_edit')||can('tl_all'));return tb().map(function(g){return [g[0],g[1].filter(function(x){return x[0]!=='meet'||ok})]})};
 var dt0=tlDetail;tlDetail=function(x){var h=dt0(x);if(!ME||!x._a||!ready()||!(can('tl_edit')||can('tl_all')||tlMoney()))return h;if(WHO!==ME)html();loadN(x);var k=K(x);return h+'<div class="mt" style="margin-top:14px"><div class="mt-c mt-cm"><h3>คอมเมนต์และประวัติการประชุม</h3>'+(can('tl_edit')?cbox(k,'ส่ง'):'')+'<div id="mtDt" data-k="'+E(k)+'">'+thread(k,can('tl_edit'))+'</div></div></div>'};
+/* ป้ายบนสุด: หน้าประชุมเป็นข้อมูลจริงทั้งหมด · แท็บอื่นยังมีต้นทุน/ของนำเข้าที่เป็นตัวอย่าง */
+var rn0=render;render=function(){rn0();if(!ME||VIEW!=='tracklist')return;var b=document.querySelector('.banner');if(b)b.textContent=!SUB.code&&tlCur()==='meet'?'✅ ข้อมูลจริง · แผนจาก Target วางบิล · Invoice จาก PEAK · สิ่งที่กดยืนยันบันทึกลงฐานข้อมูลจริง':'✅ แผนวางบิลและ Invoice เป็นข้อมูลจริง · ต้นทุนและของนำเข้ายังเป็นข้อมูลตัวอย่าง'};
 })();
