@@ -29,6 +29,7 @@ function sn(x){return tlSaleName(x.sale)||'-'}
 /* ชื่อ Team ในหน้าประชุม (ผู้ใช้กำหนด 2026-12-23) · จัดกลุ่มตอนแสดงเท่านั้น ค่า PM ในฐานข้อมูลคงเดิม */
 var TA={'LED POT':'LED A','LED Touch':'LED C','Thon DS':'DS','Thon RI':'RI','Thon Service':'Service','Thon DS BB':'DS','Thon RI PUP':'RI','LED AUN':'LED'};
 function tm(x){var p=String(x.pm||'').trim().replace(/\s+/g,' ');return TA[p]||p||'-'}
+tlTeam=tm;   // หน้ารายการงานใช้ชื่อ Team ชุดเดียวกัน
 function tn(t){return t==='-'?'ยังไม่ระบุ Team':t}
 /* เลขโปรเจกต์มากไปน้อย · งาน MA (PM-MA…) ต่อท้าย */
 function byNo(a,b){var A=a.x,B=b.x,m=(A.kind==='ma')-(B.kind==='ma');return m||B.code.localeCompare(A.code,'en',{numeric:true})}
