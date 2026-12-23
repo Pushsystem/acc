@@ -5471,7 +5471,7 @@ function inQ(x){return !!x._a&&x.status==='Confirmed'&&!skipBill(x)&&(left(x).le
 function rank(x){var L=left(x),n=now();if(L.some(function(i){return i.ym&&i.ym<n}))return 0;if(!L.length&&!items(x).length||L.some(function(i){return !i.ym}))return 1;return L.some(function(i){return i.ym===n})?2:3}
 function sn(x){return tlSaleName(x.sale)||'-'}
 /* ชื่อ Team ในหน้าประชุม (ผู้ใช้กำหนด 2026-12-23) · จัดกลุ่มตอนแสดงเท่านั้น ค่า PM ในฐานข้อมูลคงเดิม */
-var TA={'LED POT':'LED A','LED Touch':'LED C','Thon DS':'DS','Thon RI':'RI','Thon Service':'Service'};
+var TA={'LED POT':'LED A','LED Touch':'LED C','Thon DS':'DS','Thon RI':'RI','Thon Service':'Service','Thon DS BB':'DS','Thon RI PUP':'RI','LED AUN':'LED'};
 function tm(x){var p=String(x.pm||'').trim().replace(/\s+/g,' ');return TA[p]||p||'-'}
 function tn(t){return t==='-'?'ยังไม่ระบุ Team':t}
 /* เลขโปรเจกต์มากไปน้อย · งาน MA (PM-MA…) ต่อท้าย */
@@ -5514,7 +5514,8 @@ function peakOf(x){var o={S:{},rest:[]};if(!PK||x.kind==='ma')return o;var R=(PK
   o.rest=R;return o}
 function pkHit(x){return !!PK&&Object.keys(peakOf(x).S).length>0}
 /* ---- โหลด ---- */
-function take(r){M=r;A={};CC={};(r.items||[]).forEach(function(i){A[i.sheet+'|'+i.key]=i});(r.comments||[]).forEach(function(c){CC[c[0]+'|'+c[1]]=c[2]});TK={};(r.tasks||[]).forEach(function(t){var k=t.sheet+'|'+t.key;(TK[k]=TK[k]||[]).push(t)});QC=null}
+var TN=0;   // นับทุกครั้งที่ได้ผลใหม่ · ผลรีเฟรชที่ขอไว้ก่อนหน้านั้นถือว่าเก่า ให้ทิ้ง
+function take(r){TN++;M=r;A={};CC={};(r.items||[]).forEach(function(i){A[i.sheet+'|'+i.key]=i});(r.comments||[]).forEach(function(c){CC[c[0]+'|'+c[1]]=c[2]});TK={};(r.tasks||[]).forEach(function(t){var k=t.sheet+'|'+t.key;(TK[k]=TK[k]||[]).push(t)});QC=null}
 function setT(k,r){var x=find(k),L=r.comments.filter(isT).map(function(c){return Object.assign({sheet:x?x._s:'',key:x?x._k:'',code:x?x.code:''},c)});if(L.length)TK[k]=L;else delete TK[k];if(M)M.tasks=[].concat.apply([],Object.keys(TK).map(function(q){return TK[q]})).sort(function(a,b){return (a.due||'9')<(b.due||'9')?-1:1});QC=null}
 function isT(c){return !!(c.owner||c.due)&&!c.done_at}
 function d3(s){return +s.slice(8,10)+' '+tlMl(s.slice(0,7))}
@@ -5671,7 +5672,7 @@ function renote(){var k=act()?cur:SUB.code&&tlRow(SUB.code)?K(tlRow(SUB.code)):'
 function poll(){if(!ME||VIEW!=='tracklist'||document.hidden||tick||Date.now()<wait||!ready())return;
   if(WHO!==ME)html();if(can('tl_view')||can('tl_edit')||can('tl_all'))loadPk();if(dirty&&act()&&free()&&!typing())draw();tick=1;var L=tlLive.get();
   call('/app/tl/live').then(function(s){var o=st0;st0=s;tick=0;if(!o||o._w!==ME){s._w=ME;if(!M)return;o={meet:-1,comment:-1}}s._w=ME;
-    if(s.comment!==o.comment||s.meet!==o.meet){if(M&&!busy)call('/app/tl/meet').then(function(r){if(busy){st0=null;return}var w=M&&M.open;take(r);if(w&&!r.open&&!rep&&act())toast('การประชุมรอบนี้จบแล้ว');if(rep&&!rep.meet.closed_at){var id=rep.meet.id;call('/app/tl/meet?id='+id).then(function(q){if(rep&&rep.meet.id===id){rep=q;soft()}}).catch(function(){})}soft()}).catch(function(){st0=o});else if(M)st0=o;renote()}
+    if(s.comment!==o.comment||s.meet!==o.meet){var tn0=TN;if(M&&!busy)call('/app/tl/meet').then(function(r){if(busy||tn0!==TN){st0=null;return}var w=M&&M.open;take(r);if(w&&!r.open&&!rep&&act())toast('การประชุมรอบนี้จบแล้ว');if(rep&&!rep.meet.closed_at){var id=rep.meet.id;call('/app/tl/meet?id='+id).then(function(q){if(rep&&rep.meet.id===id){rep=q;soft()}}).catch(function(){})}soft()}).catch(function(){st0=o});else if(M)st0=o;renote()}
     var C=Object.keys(s.vers).filter(function(k){return L.vers&&k in L.vers&&s.vers[k]!==L.vers[k]});if(!C.length||!free())return;tick=1;
     tlLive.refresh(C,free,function(ch){tick=0;if(!ch)return;QC=null;ch.forEach(function(k){var d=D[k];if(d&&(d.ops||d.add)){delete d.ops;delete d.add;if(k===cur&&act())toast('มีคนแก้แผนของโปรเจกต์นี้ · แสดงค่าล่าสุดให้แล้ว')}});redraw()})})
   .catch(function(e){tick=0;if(!e||!e.gone)wait=Date.now()+10000})}
