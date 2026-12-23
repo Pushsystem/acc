@@ -15,19 +15,22 @@ function pct(x){return on()&&LV&&(!x||x.kind!=='ma')}   // งาน Project ใ
 function cl(v){return String(v==null?'':v).replace(/[<>"'&\\`]/g,'')}
 function tx(v){return String(v==null?'':v)}
 function pad(a,n,f){a=(a||[]).slice(0,n);while(a.length<n)a.push(f);return a}
-function pst(v){var s=tx(v).trim().toUpperCase().replace(/\s+/g,''),m;if(!s)return {s:'',k:0};if(s==='N')return {s:'N',k:0};if(m=s.match(/^P0*(\d+)$/))return {s:'P',k:+m[1]};if(m=s.match(/^(\d+)$/))return {s:'Y',k:+m[1]};return {s:/^P/.test(s)?'P':'Y',k:0}}
+function pst(v){var s=tx(v).trim().toUpperCase().replace(/\s+/g,''),m;if(!s)return {s:'',k:0};if(m=s.match(/^N(\d*)$/))return {s:'N',k:+m[1]||0};if(m=s.match(/^P0*(\d+)$/))return {s:'P',k:+m[1]};if(m=s.match(/^(\d+)$/))return {s:'Y',k:+m[1]};return {s:/^P/.test(s)?'P':'Y',k:0}}
+/* หนึ่งเดือนมีหลายงวดได้ "P2,P3" · MULTI = Worker รุ่นที่รับรูปแบบนี้แล้ว (รุ่นเดิมเก็บได้เดือนละงวด) */
+var MULTI=0;
+function pts(v){return tx(v).split(',').filter(function(t){return t.trim()}).map(pst)}
 function defOf(n){return {name:n,year:+n.slice(0,4),ma:/MA$/.test(n)}}
 /* แถวจาก Worker (ลำดับเดียวกับ targetRowToArr_) → งาน */
-function conv(a,d){var pl=pad(a[19],36,''),ins=pad(a[21],36,''),st=pl.map(pst),items=[];
-  st.forEach(function(s,i){if(!s.s)return;var ym=tlTgYm(d.year,i);
-    if(s.s==='N'){var k=0;for(var j=i+1;j<36;j++)if(st[j].s==='Y'||st[j].s==='P'){k=st[j].k;break}items.push({no:k,ym:ym,amt:k?+ins[k-1]||0:0,st:'N',note:''})}
-    else items.push({no:s.k,ym:ym,amt:s.k?+ins[s.k-1]||0:0,st:s.s,note:''})});
+function conv(a,d){var pl=pad(a[19],36,''),ins=pad(a[21],36,''),st=pl.map(pts),items=[];
+  st.forEach(function(c,i){var ym=tlTgYm(d.year,i);c.forEach(function(s){var k=s.k;
+    if(s.s==='N'&&!k)for(var j=i+1;j<36;j++){var q=st[j].find(function(z){return z.s==='Y'||z.s==='P'});if(q){k=q.k;break}}
+    items.push({no:k,ym:ym,amt:k?+ins[k-1]||0:0,st:s.s,note:''})})});
   return {code:cl(a[0]),_k:tx(a[0]),_s:d.name,_a:a,name:tx(a[2]),client:tx(a[3]),group:tx(a[4]),sale:tx(a[5]),status:tx(a[6]),conf:+a[7]||0,high:+a[8]||0,mid:+a[9]||0,low:+a[10]||0,
     pay:tx(a[11]),bill:tx(a[12]),work:tx(a[13]),pm:tx(a[14]),start:tx(a[15]),docs:pad(a[16],9,'').map(tx),remark:tx(a[20]),inst:ins,year:d.year,kind:d.ma?'ma':'project',co:'Push Media',
     plan:items,budget:0,expect:'',created:tx(a[22]),inSrc:a[24]===1}}
 /* งาน → ค่าที่เก็บในชีต (ใช้เทียบก่อน/หลังแก้) */
 function form(x){var pl=Array(36).fill(''),ins=(x.inst||[]).slice();while(ins.length<36)ins.push('');
-  x.plan.forEach(function(z){var i=ymDiff(x.year+'-01',z.ym);if(i<0||i>=36)return;pl[i]=z.st==='N'?'N':z.st==='P'?'P'+z.no:String(z.no);if(z.st!=='N'&&z.no>=1&&z.no<=36&&!z.cn&&(+z.amt||ins[z.no-1]!==''))ins[z.no-1]=+z.amt||0});   // งวดใหม่ยอด 0 ไม่เขียนทับช่องว่าง
+  x.plan.forEach(function(z){var i=ymDiff(x.year+'-01',z.ym);if(i<0||i>=36)return;var t=z.st==='N'?'N'+(MULTI&&z.no||''):z.st==='P'?'P'+z.no:String(z.no);pl[i]=MULTI&&pl[i]?pl[i]+','+t:t;if(z.st!=='N'&&z.no>=1&&z.no<=36&&!z.cn&&(+z.amt||ins[z.no-1]!==''))ins[z.no-1]=+z.amt||0});   // งวดใหม่ยอด 0 ไม่เขียนทับช่องว่าง
   return {pay:x.pay||'',bill:x.bill||'',work:x.work||'',pm:x.pm||'',remark:x.remark||'',docs:pad(x.docs,9,'').map(tx),plan:pl,inst:ins.map(function(v){return v===''?'':Math.round(+v*100)/100}),
     m:{name:x.name||'',client:x.client||'',group:x.group||'',sale:x.sale||'',status:x.status||'',confirmed:+x.conf||0,high:+x.high||0,mid:+x.mid||0,low:+x.low||0}}}
 function snap(x){x._f=JSON.stringify(form(x))}
@@ -41,7 +44,7 @@ function diff(x){var b=JSON.parse(x._f),f=form(x),d={},n=0;if(JSON.stringify(f)=
 function out(){logout();$('authMsg').textContent='หมดเวลาใช้งาน กรุณาล็อกอินใหม่'}
 function idle(){var a=document.activeElement;return VIEW==='tracklist'&&!$('modal').classList.contains('show')&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))}
 function load(){if(pend)return;pend=1;var n=++seq,who=ME;msg='';
-  Promise.all(SHEETS.map(function(s){return apiCall('/app/tl/sheet?sheet='+encodeURIComponent(s))})).then(function(R){pend=0;if(n!==seq||ME!==who)return;var rows=[];
+  Promise.all(SHEETS.map(function(s){return apiCall('/app/tl/sheet?sheet='+encodeURIComponent(s))})).then(function(R){pend=0;if(n!==seq||ME!==who)return;MULTI=R[0]&&R[0].meet?1:0;window.TL_ONE=!MULTI;var rows=[];
     R.forEach(function(r,i){var d=defOf(SHEETS[i]);(r.rows||[]).forEach(function(a){var x=conv(a,d);snap(x);rows.push(x)})});
     LV={v:1,rows:rows,snap:{},maV:1,cnV:1,yrV:1,docV:1,money:R[0]&&R[0].money,own:R[0]&&R[0].own,mine:(R[0]&&R[0].mine||[]).map(cl),canEdit:R[0]&&R[0].canEdit,meet:R[0]&&R[0].meet,vers:R.reduce(function(m,r,i){m[SHEETS[i]]=r.ver;return m},{}),src:R[0]&&R[0].sourceActive,
       pctAt:Math.max.apply(null,R.map(function(r){return +(r&&r.pctSync)||0}))};at=Date.now();

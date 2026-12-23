@@ -14,7 +14,7 @@ function idx(x,ym){return ymDiff(x.year+'-01',ym)}
 function tok(s){var m=String(s||'').match(/^(P?)(\d+)$/);return m?{st:m[1]?'P':'Y',no:+m[2]}:null}
 /* งวดของโปรเจกต์: ในแผน (P/Y) + งวดที่มียอดแต่ยังไม่ลงเดือน (รวมงวดที่ N แล้วยังไม่นัดใหม่) */
 function items(x){var pl=x._a[19]||[],ins=x._a[21]||[],L=[],has={};
-  pl.forEach(function(v,i){var t=tok(v);if(!t||!t.no)return;has[t.no]=1;L.push({id:'c'+i,no:t.no,i:i,tok:v,st:t.st,ym:tlTgYm(x.year,i),amt:+ins[t.no-1]||0})});
+  pl.forEach(function(c,i){String(c||'').split(',').forEach(function(v){var t=tok(v);if(!t||!t.no)return;has[t.no]=1;L.push({id:'c'+i+'n'+t.no,no:t.no,i:i,tok:v,st:t.st,ym:tlTgYm(x.year,i),amt:+ins[t.no-1]||0})})});
   ins.forEach(function(v,k){if(+v>0&&!has[k+1])L.push({id:'u'+(k+1),no:k+1,i:null,st:'',ym:'',amt:+v})});
   ((D[K(x)]||{}).add||[]).forEach(function(a){L.push({id:'u'+a.no,no:a.no,i:null,st:'',ym:'',amt:0,add:a.amt})});
   return L.sort(function(a,b){return a.no-b.no||(a.ym<b.ym?-1:1)})}
@@ -38,8 +38,9 @@ function teams(){var m={};Q().forEach(function(z){if(scope!=='all'&&z.r>=3&&!A[z
 function find(k){return rows().find(function(x){return K(x)===k})}
 function maxI(x){return tlTgYm(x.year,35)}
 function canPut(x){return maxI(x)>=now()&&(x.year+'-01')<=ymAdd(now(),12)}
-function clash(x,it,ym){var L=items(x),i,o,e;for(i=0;i<L.length;i++){o=L[i];if(o.id===it.id)continue;e=eff(x,o);if(e.ym===ym)return 'เดือนนี้มีงวด '+o.no+' อยู่แล้ว';if(e.miss&&o.ym===ym)return 'เดือนนี้บันทึกหลุดแผนของงวด '+o.no}
-  var j=idx(x,ym);if(j<0||j>35)return 'ชีตปี '+x.year+' เก็บแผนได้ '+tlMl(x.year+'-01')+' ถึง '+tlMl(maxI(x));if((x._a[19]||[])[j]==='N')return 'เดือนนี้บันทึกหลุดแผนไว้แล้ว';return ''}
+function clash(x,it,ym){var j=idx(x,ym);if(j<0||j>35)return 'ชีตปี '+x.year+' เก็บแผนได้ '+tlMl(x.year+'-01')+' ถึง '+tlMl(maxI(x));if(String((x._a[19]||[])[j]||'').split(',').indexOf('N'+it.no)>=0)return 'เดือนนี้บันทึกหลุดแผนของงวดนี้ไว้แล้ว';return ''}
+/* งวดอื่นที่อยู่เดือนเดียวกัน (วางบิลเดือนเดียวกันได้) */
+function same(x,it,ym){return ym?items(x).filter(function(o){return o.id!==it.id&&eff(x,o).ym===ym}).map(function(o){return o.no}):[]}
 function need(x){var L=items(x),i,e;if(!L.length)return 'ยังไม่มีแผน เลือกวิธีแบ่งงวดก่อน หรือกดข้ามไว้ก่อน';
   for(i=0;i<L.length;i++){e=eff(x,L[i]);if(e.st==='Y'||!canPut(x))continue;if(!e.ym)return 'งวด '+e.no+' ยังไม่ได้เลือกเดือน';if(e.ym<now())return 'งวด '+e.no+' เลยเดือนแล้ว เลือกเดือนใหม่ หรือกดวางบิลแล้ว';if(e.miss&&!e.why)return 'งวด '+e.no+' หลุดแผน เลือกเหตุผลก่อน'}return ''}
 /* ---- โหลด ---- */
@@ -57,14 +58,14 @@ function queue(){var L=Q().filter(function(z){return vis(z)&&(!qs||(z.x.code+' '
   L.forEach(function(z){h+='<button data-mt="p" data-k="'+E(z.k)+'"'+(z.k===cur?' class="on" aria-current="true"':'')+'><span><b>'+E(z.x.code)+' '+E(z.x.name)+'</b>'+'Sale '+E(sn(z.x))+(CC[z.k]?' · '+CC[z.k]+' คอมเมนต์':'')+'</span>'+tagOf(z)+'</button>'});
   return h||'<p class="mt-m" style="padding:16px 8px">'+(qs?'ไม่พบโปรเจกต์ที่ค้นหา':'ไม่มีงานที่ต้องถามของ Team นี้')+'</p>'}
 function item(x,it){var e=eff(x,it),n=now(),late=e.st==='P'&&e.ym<n,far=[],i,m,s,h;
-  s=e.st==='Y'?'<span class="mt-ok">วางบิลแล้ว · '+tlMl(e.ym)+'</span>':!e.ym?'<span class="mt-bad">ยังไม่ลงเดือน</span>':late?'<span class="mt-bad">แผนเดิม '+tlMl(e.ym)+' เลยเดือนแล้ว</span>':e.miss?'<span class="mt-bad">หลุดแผนจาก '+tlMl(it.ym)+' เป็น '+tlMl(e.ym)+'</span>':it.ym&&e.ym!==it.ym?'เปลี่ยนจาก '+tlMl(it.ym)+' เป็น <b>'+tlMl(e.ym)+'</b>':'แผน '+tlMl(e.ym);
+  s=e.st==='Y'?'<span class="mt-ok">วางบิลแล้ว · '+tlMl(e.ym)+'</span>':!e.ym?'<span class="mt-bad">ยังไม่ลงเดือน</span>':late?'<span class="mt-bad">แผนเดิม '+tlMl(e.ym)+' เลยเดือนแล้ว</span>':e.miss?'<span class="mt-bad">หลุดแผนจาก '+tlMl(it.ym)+' เป็น '+tlMl(e.ym)+'</span>':it.ym&&e.ym!==it.ym?'เปลี่ยนจาก '+tlMl(it.ym)+' เป็น <b>'+tlMl(e.ym)+'</b>':'แผน '+tlMl(e.ym);var sm=same(x,it,e.ym);if(sm.length)s+=' <em class="mt-sm">เดือนเดียวกับงวด '+sm.join(', ')+'</em>';
   h='<div class="mt-i'+(late||!e.ym?' late':e.ch?' ch':'')+'"><div class="mt-ih"><b>งวด '+it.no+'</b><input data-mta="'+it.id+'" inputmode="decimal" aria-label="ยอดงวด '+it.no+'" value="'+money0(e.amt)+'"><span class="s">'+s+'</span>'+
     (e.st==='P'&&e.ym<=n&&!e.miss?'<button class="mt-b" data-mt="y" data-i="'+it.id+'">วางบิลแล้ว</button>':'')+(e.ch?'<button class="mt-b" data-mt="rs" data-i="'+it.id+'">คืนค่าเดิม</button>':'');
   if(e.st==='Y')return h+'</div></div>';
   if(!canPut(x))return h+'</div><p class="mt-m" style="margin-top:8px">ชีตปี '+x.year+' เก็บแผนได้ถึง '+tlMl(maxI(x))+' จึงเลือกเดือนใหม่ไม่ได้ · จดไว้ในคอมเมนต์แทน</p></div>';
   for(i=13;(m=ymAdd(n,i))<=maxI(x);i++)if(!clash(x,it,m)||e.ym===m)far.push(m);
   if(far.length)h+='<select class="mt-far" data-mtf="'+it.id+'" aria-label="เดือนที่ไกลกว่านี้ งวด '+it.no+'"><option value="">เดือนที่ไกลกว่านี้</option>'+far.map(function(f){return '<option value="'+f+'"'+(e.ym===f?' selected':'')+'>'+tlMl(f)+'</option>'}).join('')+'</select>';
-  h+='</div><div class="mt-ms">';for(i=0;i<13;i++){m=ymAdd(n,i);var c=clash(x,it,m),p=tlMl(m).split(' ');h+='<button data-mt="m" data-i="'+it.id+'" data-m="'+m+'"'+(e.ym===m?' class="on" aria-pressed="true"':'')+(c&&e.ym!==m?' disabled title="'+E(c)+'"':'')+'>'+p[0]+'<small>'+p[1]+'</small></button>'}h+='</div>';
+  h+='</div><div class="mt-ms">';for(i=0;i<13;i++){m=ymAdd(n,i);var c=clash(x,it,m),p=tlMl(m).split(' '),o=same(x,it,m);h+='<button data-mt="m" data-i="'+it.id+'" data-m="'+m+'"'+' class="'+(e.ym===m?'on':'')+(o.length?' oc':'')+'"'+(e.ym===m?' aria-pressed="true"':'')+(c&&e.ym!==m?' disabled title="'+E(c)+'"':o.length?' title="มีงวด '+o.join(', ')+' ในเดือนนี้ เลือกซ้ำได้"':'')+'>'+p[0]+'<small>'+p[1]+'</small></button>'}h+='</div>';
   if(e.miss)h+='<div class="mt-w"><b>เหตุผลที่หลุดแผน</b>'+WHY.map(function(w,k){return '<button data-mt="w" data-i="'+it.id+'" data-w="'+k+'"'+(e.why===w?' class="on" aria-pressed="true"':'')+'>'+w+'</button>'}).join('')+'<input data-mtw="'+it.id+'" maxlength="200" placeholder="เหตุผลอื่น" aria-label="เหตุผลอื่น" value="'+(WHY.indexOf(e.why)<0?E(e.why):'')+'"></div>';
   return h+'</div>'}
 function chg(c){return 'งวด '+c.no+(c.miss?' หลุดแผน '+tlMl(c.from)+' → '+tlMl(c.to):!c.from?' ตั้งแผน '+tlMl(c.to):c.st==='Y'&&c.fst!=='Y'?' วางบิลแล้ว '+tlMl(c.to):c.from!==c.to?' เปลี่ยน '+tlMl(c.from)+' → '+tlMl(c.to):'')+(c.st==='Y'&&(c.miss||!c.from)?' · วางบิลแล้ว':'')+(c.famt&&c.famt!==c.amt?' · แก้ยอด ฿'+money0(c.famt)+' → ฿'+money0(c.amt):' · ฿'+money0(c.amt))+(c.why?' · '+c.why:'')}
@@ -79,7 +80,7 @@ function docs(x){var C={Y:['g','ได้รับแล้ว'],N:['r','ยั�
   return '<div class="mt-d"><h3>เอกสาร'+(w?' <em>ยังไม่ได้รับ '+w+' รายการ</em>':'')+'</h3><div>'+h+'</div></div>'}
 function side(){var z=Q().find(function(q){return q.k===cur});return z?'<h3>คอมเมนต์'+(CC[cur]?' ('+CC[cur]+')':'')+'</h3><p class="mt-m">'+E(z.x.code)+' '+E(z.x.name)+'</p>'+cbox(cur,'ส่ง')+'<div id="mtN">'+thread(cur,1)+'</div>':'<h3>คอมเมนต์</h3><p class="mt-m">เลือกโปรเจกต์ก่อน</p>'}
 function card(){var z=Q().find(function(q){return q.k===cur});if(!z)return '<div class="mt-c"><p class="mt-m">เลือกโปรเจกต์จากรายการด้านซ้าย</p></div>';
-  var x=z.x,L=items(x),bil=0,sum=0,pl=0,nN=(x._a[19]||[]).filter(function(v){return v==='N'}).length,V=Q().filter(vis),a=A[z.k];
+  var x=z.x,L=items(x),bil=0,sum=0,pl=0,nN=(x._a[19]||[]).join(',').split(',').filter(function(v){return /^N/.test(v)}).length,V=Q().filter(vis),a=A[z.k];
   L.forEach(function(i){var e=eff(x,i);sum+=e.amt;if(e.st==='Y')bil+=e.amt;else if(e.ym>=now())pl+=e.amt});var gap=Math.round((x.conf-sum)*100)/100,Y=L.filter(function(i){return i.st==='Y'}),W=L.filter(function(i){return i.st!=='Y'}),w=function(v){return x.conf>0?Math.max(0,Math.min(100,v/x.conf*100)):0};
   loadN(x);
   return '<div class="mt-c"><div class="mt-ph"><div style="flex:1 1 300px"><span class="mt-m"><a data-mt="od" data-c="'+E(x.code)+'">'+E(x.code)+'</a> · '+E(x.client||'-')+' · งานปี '+x.year+(x.kind==='ma'?' MA':'')+'</span><h2>'+E(x.name||x.code)+'</h2></div><div class="mt-tags"><span class="mt-tag b mt-sale">Sale '+E(sn(x))+'</span><span class="mt-tag">Team '+E(tn(z.s))+'</span>'+(x.work?'<span class="mt-tag">'+E(x.work)+'</span>':'')+(nN?'<span class="mt-tag r">หลุดแผนมาแล้ว '+nN+' ครั้ง</span>':'')+(a?'<span class="mt-tag '+(a.result==='ok'?'g':'')+'">'+(a.result==='ok'?'ถามแล้ว':'ข้ามไว้')+' · '+E(a.who)+'</span>':'')+'</div></div>'+

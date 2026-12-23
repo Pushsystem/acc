@@ -43,16 +43,17 @@ dueSave=function(code,f,v){if(!incLive())return o.due(code,f,v);if(!can('due_edi
 /* Project Tracklist (งบวางบิล) จาก Target วางบิล (Worker /app/tl/plans · ฐานข้อมูลเดียวกับเว็บรายรับเดิม)
  * คิดแบบเดียวกับ computeTracklistFromPlans_ ของเว็บเดิม: ช่องแผน "1"=วางบิลแล้ว (Y) งวด 1 · "P2"=ประมาณการ งวด 2 · "N"=หลุดแผน (ยอด = งวดของเดือน Y/P ถัดไป)
  * เดือนที่ i ของแถว = ปีของชีต + floor(i/12) · ชีต MA รวมในบล็อกปีเดียวกับชีตโปรเจกต์ · ไม่กรอง Status (เหมือนเว็บเดิม) */
-function pst(v){var s=String(v==null?'':v).trim().toUpperCase().replace(/\s+/g,''),m;if(!s)return {s:'',k:0};if(s==='N')return {s:'N',k:0};if(m=s.match(/^P0*(\d+)$/))return {s:'P',k:+m[1]};if(m=s.match(/^(\d+)$/))return {s:'Y',k:+m[1]};return {s:/^P/.test(s)?'P':'Y',k:0}}
+function pst(v){var s=String(v==null?'':v).trim().toUpperCase().replace(/\s+/g,''),m;if(!s)return {s:'',k:0};if(m=s.match(/^N(\d*)$/))return {s:'N',k:+m[1]||0};if(m=s.match(/^P0*(\d+)$/))return {s:'P',k:+m[1]};if(m=s.match(/^(\d+)$/))return {s:'Y',k:+m[1]};return {s:/^P/.test(s)?'P':'Y',k:0}}
+function pts(v){return String(v==null?'':v).split(',').filter(function(t){return t.trim()}).map(pst)}   // หนึ่งเดือนมีหลายงวดได้ "P2,P3"
 var BY=[2023,2024,2025,2026,2027];
 incTl=function(y){if(!incLive())return null;if(!PL)return null;if(tlC&&tlC.y===y&&tlC.p===PL)return tlC.b;
   var H=24,Z=function(){return Array(H).fill(0)},r2=function(v){return Math.round(v*100)/100},b={live:1,H:H,yBy:{},pBy:{},nBy:{},tl:{},target:Z(),billedY:Z(),estP:Z(),offN:Z(),rows:[]};
   BY.forEach(function(k){b.yBy[k]=Z();b.pBy[k]=Z();b.nBy[k]=Z();b.tl[k]=Z()});
-  PL.forEach(function(p){var by=p.blockYear;if(!b.yBy[by])return;var st=p.plan.map(pst),amt=st.map(function(s){return s.k>=1&&s.k<=p.inst.length?+p.inst[s.k-1]||0:0});
-    st.forEach(function(s,i){if(!s.s)return;var m=(by+Math.floor(i/12)-y)*12+i%12,a=0;if(m<0||m>=H)return;
-      if(s.s==='N'){for(var j=i+1;j<st.length;j++)if(st[j].s==='Y'||st[j].s==='P'){a=amt[j];break}b.nBy[by][m]+=a;b.offN[m]+=a}
-      else{a=amt[i];if(!a)return;if(s.s==='Y'){b.yBy[by][m]+=a;b.billedY[m]+=a}else{b.pBy[by][m]+=a;b.estP[m]+=a}}
-      if(a)b.rows.push({m:m,by:by,code:p.code,name:p.name,cust:p.client||'',st:s.s,cell:p.plan[i],amt:r2(a)})})});
+  PL.forEach(function(p){var by=p.blockYear;if(!b.yBy[by])return;var st=p.plan.map(pts),am=function(k){return k>=1&&k<=p.inst.length?+p.inst[k-1]||0:0};
+    st.forEach(function(c,i){var m=(by+Math.floor(i/12)-y)*12+i%12;if(m<0||m>=H)return;c.forEach(function(s){var a=0;
+      if(s.s==='N'){if(s.k)a=am(s.k);else for(var j=i+1;j<st.length;j++){var q=st[j].find(function(z){return z.s==='Y'||z.s==='P'});if(q){a=am(q.k);break}}b.nBy[by][m]+=a;b.offN[m]+=a}
+      else{a=am(s.k);if(!a)return;if(s.s==='Y'){b.yBy[by][m]+=a;b.billedY[m]+=a}else{b.pBy[by][m]+=a;b.estP[m]+=a}}
+      if(a)b.rows.push({m:m,by:by,code:p.code,name:p.name,cust:p.client||'',st:s.s,cell:(s.s==='Y'?'':s.s)+(s.k||''),amt:r2(a)})})})});
   for(var m=0;m<H;m++){b.target[m]=0;BY.forEach(function(k){b.yBy[k][m]=r2(b.yBy[k][m]);b.pBy[k][m]=r2(b.pBy[k][m]);b.nBy[k][m]=r2(b.nBy[k][m]);b.tl[k][m]=r2(b.yBy[k][m]+b.pBy[k][m]+b.nBy[k][m]);b.target[m]+=b.tl[k][m]});
     b.target[m]=r2(b.target[m]);b.billedY[m]=r2(b.billedY[m]);b.estP[m]=r2(b.estP[m]);b.offN[m]=r2(b.offN[m])}
   b.blocks=BY.filter(function(k){return k===2025||k===2026||b.tl[k].some(function(v){return v})});

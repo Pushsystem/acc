@@ -60,6 +60,7 @@ html.pm-dark .mt-tag.b{color:#8CC6FF}
 .mt-t{width:100%;border-collapse:collapse}.mt-t th{text-align:left;font:600 13.5px Prompt,sans-serif;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}.mt-t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}.mt-t .n{text-align:right;white-space:nowrap}
 .mt-ls button{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);padding:13px 6px;cursor:pointer;font-size:15px}.mt-ls button:hover{background:var(--head)}.mt-ls b{flex:1 1 200px;font-weight:600}
 .mt-r{display:grid;grid-template-columns:minmax(90px,190px) minmax(0,1fr) 60px;gap:10px;align-items:center;padding:5px 0}.mt-r i{display:block;height:14px;border-radius:7px;background:#F29D38}
+.mt-sm{font-style:normal;font-size:12.5px;color:var(--muted)}.mt-ms button{position:relative}.mt-ms .oc:after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#C9590C}.mt-ms .on.oc:after{background:#fff}
 /* กระชับ: แถบประชุมติดใต้หัวเว็บ · 3 ช่อง (รายการ / โปรเจกต์ / คอมเมนต์ที่เห็นตลอด) */
 .page:has(>.mt .mt-bar){padding-top:8px}.page:has(>.mt .mt-bar) .trk-nav{margin:0 0 6px;padding-bottom:4px}
 .mt{--top:65px;--bar:98px}
