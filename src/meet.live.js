@@ -224,6 +224,7 @@ function soft(){if(!act()||ptr)return;if(!typing()&&!$('modal').classList.contai
   var a=document.querySelector('#mt .mt-sales'),b=t.querySelector('.mt-sales');if(a&&b)a.innerHTML=b.innerHTML}
 function redraw(){if(act()){soft();return}var y=scrollY,Q='.tbl-wrap,.tg-wrap,.scroll',P=[].map.call(document.querySelectorAll('#page '+Q.replace(/,/g,',#page ')),function(e){return [e.scrollLeft,e.scrollTop]}),c=TLSEL&&TLSHOWN[TLSEL.a[0]],code=c&&c.code;render();
   if(TLSEL&&(!TLSHOWN[TLSEL.a[0]]||TLSHOWN[TLSEL.a[0]].code!==code))TLSEL=null;[].forEach.call(document.querySelectorAll('#page '+Q.replace(/,/g,',#page ')),function(e,i){if(P[i]){e.scrollLeft=P[i][0];e.scrollTop=P[i][1]}});window.scrollTo(0,y)}
+window.tlRetGot=function(){var a=document.activeElement;if(ME&&VIEW==='tracklist'&&!act()&&!$('modal').classList.contains('show')&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))redraw()};   // Retention จริงมาถึงแล้ว
 function renote(){var k=act()?cur:SUB.code&&tlRow(SUB.code)?K(tlRow(SUB.code)):'';Object.keys(NT).forEach(function(q){if(q!==k&&!NT[q].wait)delete NT[q]});if(!k||!find(k))return;var x=find(k);
   call('/app/tl/comment?sheet='+encodeURIComponent(x._s)+'&key='+encodeURIComponent(x._k)).then(function(r){NT[k]=r;drawN(k)}).catch(function(){})}
 function poll(){if(!ME||VIEW!=='tracklist'||document.hidden||tick||Date.now()<wait||!ready())return;

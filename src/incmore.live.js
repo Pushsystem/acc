@@ -11,9 +11,12 @@ function norm(r){var x={id:cl(r.id)};KEYS.concat(['srcRow']).forEach(function(k)
 function out(){logout();$('authMsg').textContent='หมดเวลาใช้งาน กรุณาล็อกอินใหม่'}
 function idle(){var a=document.activeElement;return VIEW==='income'&&!$('modal').classList.contains('show')&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))}
 function load(force){if(pend||!force&&RT&&Date.now()-at<3e5)return;pend=1;msg='';var who=ME;
-  apiCall('/app/ret').then(function(j){pend=0;at=Date.now();if(ME!==who)return;RT={v:3,n:900000,peakRc:{},rows:(j.rows||[]).map(norm)};if(idle())render()})
+  apiCall('/app/ret').then(function(j){pend=0;at=Date.now();if(ME!==who)return;RT={v:3,n:900000,peakRc:{},rows:(j.rows||[]).map(norm)};if(idle())render();else if(window.tlRetGot)tlRetGot()})
   .catch(function(e){pend=0;at=Date.now();if(ME!==who)return;if(e.status===401)return out();msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้';if(VIEW==='income'&&(SUB.t==='ret')&&idle())render()})}
 retData=function(){return live()?RT||{rows:[],peakRc:{}}:o.rd()};
+/* Project Tracklist: ใช้ Retention จริงเท่านั้น (ไม่มีสิทธิ์ / ยังโหลดไม่เสร็จ = ว่าง ไม่ใช้ข้อมูลตัวอย่าง) */
+var rAsk=0;tlRet=function(code){if(!ME)return o.rd().rows.filter(function(r){return r.projCode===code});if(!can('inc_view'))return [];
+  if((!RT||Date.now()-at>3e5)&&Date.now()-rAsk>6e4){rAsk=Date.now();load()}return RT?RT.rows.filter(function(r){return r.projCode===code}):[]};
 incRtHide=function(){return live()?!RT:o.hide()};
 rtWithheld=function(y){if(!live())return o.rw(y);var v=Array(12).fill(0),iv=incData().inv;if(!RT)return v;RT.rows.forEach(function(r){if(!rtOpen(r)||!r.invRef)return;var i=iv.find(function(x){return x.code===r.invRef});if(!i||i.status!=='N'||+i.date.slice(0,4)!==y)return;v[+i.date.slice(5,7)-1]+=Math.min(rtOut(r),invNet(i))});return v};
 rtOnInv=function(c){if(!live())return o.ri(c);return RT?RT.rows.filter(function(r){return rtOpen(r)&&r.invRef===c}).reduce(function(a,r){return a+rtOut(r)},0):0};
@@ -69,5 +72,5 @@ window.dueLogLive=function(){openModal('<h2>🧾 Log การแก้ไข ·
       (rs.slice(0,1500).map(function(r){var E=function(v,w,c){return '<span class="e'+(c?' '+c:'')+'" style="max-width:'+w+'px" title="'+esc(v)+'">'+esc(v)+'</span>'};return '<tr><td>'+esc(String(r[0]||'').replace('T',' ').slice(0,16))+'</td><td>'+E(r[1],220)+'</td><td><span class="e" style="max-width:380px" title="'+esc(r[3]+' '+(r[4]||''))+'"><b>'+esc(r[3])+'</b>'+(r[4]?' <span class="small muted">'+esc(r[4])+'</span>':'')+'</span></td><td>'+E(r[5],170)+'</td><td class="small" style="color:var(--muted)">'+E(r[6],230)+'</td><td class="small">'+E(r[7],260)+'</td></tr>'}).join('')||'<tr><td colspan="6" class="muted">ยังไม่มีการแก้ไข</td></tr>')+'</tbody></table></div>');var b=$('modalBox');if(b)b.style.maxWidth='min(1500px,96vw)'})
   .catch(function(e){openModal('<h2>🧾 Log การแก้ไข</h2><div>⚠️ '+esc(e.message||'โหลดไม่ได้')+'</div>')})};
 VIEWS.income.after=function(){if(o.after)o.after.apply(this,arguments);try{incSticky()}catch(e){}if(ME&&live()&&can('inc_view'))load()};
-var lo=logout;logout=function(){RT=null;pend=0;at=0;msg='';lo()};
+var lo=logout;logout=function(){RT=null;rAsk=0;pend=0;at=0;msg='';lo()};
 })();

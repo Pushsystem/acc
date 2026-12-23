@@ -72,7 +72,7 @@ VIEWS.tracklist=function(){if(!ME)return o.view();
   else if(!LV.money)h+='<div class="small muted" style="margin:0 0 8px">ไม่แสดงยอดเงิน · ถ้าคุณเป็น Sale ให้ผู้ดูแลระบบจับคู่ชื่อ Sale ใน Target กับรหัสพนักงานของคุณ</div>';
   h+=o.view();
   // ปุ่มจับคู่ Sale อยู่แถวเดียวกับแท็บ ชิดขวา
-  if(can('perm_admin'))h=h.replace('<div class="trk-nav">',function(m){return m+'<button class="btn sm tl-smb" onclick="tlSaleMap()">👥 จับคู่ชื่อ Sale ↔ พนักงาน</button>'});
+  if(can('perm_admin'))h=h.replace('<div class="trk-nav">',function(m){return m+'<button class="btn sm tl-smb" onclick="tlSaleMap()" title="จับคู่ชื่อ Sale ↔ พนักงาน">👥 <span class="w">จับคู่ชื่อ Sale ↔ พนักงาน</span><span class="n">จับคู่ Sale</span></button>'});
   return h};
 /* ข้อ 9: ช่อง Sale ใน Target เป็นชื่อเล่น (Moo, Thon…) · ผู้ดูแลจับคู่กับรหัสพนักงาน → Sale ที่ไม่มีสิทธิ์ดูทุกงานเห็นเฉพาะงานตัวเอง (กรองที่เซิร์ฟเวอร์) */
 tlScope=function(){return on()&&LV?(can('tl_all')||can('tl_edit')||LV.own?null:'*'):o.scope()};
@@ -92,8 +92,10 @@ function lock(){if(!pct())return;var A=$('app')||document;
   [['tlf_',SUB.code],['te_',SUB.edit]].forEach(function(p){var x=p[1]&&tlRow(p[1]);if(!x||!pct(x))return;MF.forEach(function(k){var e=$(p[0]+k);if(e){e.disabled=true;e.title='แก้ที่ pct.push.co.th'}})})}
 /* รายการงานแสดงครบทุกแถว: จำตำแหน่งเลื่อนไว้ (กดแก้ไข / เปิดดูงานแล้วกลับมา ไม่เด้งขึ้นบน) */
 var LS=null;
-function lsFit(){var w=$('tlLs');if(!w)return;var k=w.dataset.k;if(LS&&LS.k===k){w.scrollTop=LS.t;w.scrollLeft=LS.l}else LS={k:k,t:0,l:0};
-  w.addEventListener('scroll',function(){if(w.isConnected)LS={k:k,t:w.scrollTop,l:w.scrollLeft}},{passive:true});
+function lsFit(){var w=$('tlLs');if(!w)return;var k=w.dataset.k;var ed0=LS&&LS.e;if(LS&&LS.k===k){w.scrollTop=LS.t;w.scrollLeft=LS.l}else LS={k:k,t:0,l:0};
+  if(ed0&&!SUB.edit&&LS.k===k)[].some.call(w.querySelectorAll('tbody tr'),function(t){if(t.cells[0].textContent.trim()!==ed0)return false;var r=t.getBoundingClientRect(),b=w.getBoundingClientRect();if(r.top<b.top+40||r.bottom>b.bottom)w.scrollTop+=r.top-b.top-b.height/3;return true});
+  LS.e=SUB.edit||'';LS.t=w.scrollTop;
+  w.addEventListener('scroll',function(){if(w.isConnected)LS={k:k,t:w.scrollTop,l:w.scrollLeft,e:SUB.edit||''}},{passive:true});
   if(SUB.edit){var e=$('te_name');if(e){var r=e.getBoundingClientRect(),b=w.getBoundingClientRect();if(r.top<b.top+40||r.bottom>b.bottom)w.scrollTop+=r.top-b.top-b.height/3}}}
 VIEWS.tracklist.after=function(){lock();lsFit();if(ME&&(LV?Date.now()-at>3e5&&idle()&&!busy:!msg))load()};
 ['tlSplit','tlDel','tlMerge','tlSaleFix'].forEach(function(f){var g=window[f];if(typeof g!=='function')return;window[f]=function(code){if(pct(tlRow(code))){toast(PCT);return}return g.apply(this,arguments)}});

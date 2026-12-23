@@ -105,4 +105,6 @@ html.pm-dark .banner.real,html.pm-dark .banner.real *{background:#17382A!importa
 /* แถบเมนูย่อยชิดด้านบนทุกหน้า */
 .page{padding-top:8px}.page .trk-nav{margin:0 0 6px;padding-bottom:4px}
 .page .tbl-wrap.tall{max-height:calc(100vh - 170px)}
-.trk-nav .tl-smb{order:9;margin-left:auto;white-space:nowrap}
+.trk-nav .tl-smb{order:9;margin-left:auto;white-space:nowrap}.tl-smb .n{display:none}
+@media (min-width:861px) and (max-width:1560px){.tl-smb .w{display:none}.tl-smb .n{display:inline}.page .trk-nav:has(.tl-smb){gap:4px 6px}.trk-nav:has(.tl-smb) .trk-tab{padding-left:6px;padding-right:6px}.trk-nav .tl-smb{padding-left:8px;padding-right:8px}}
+@media (min-width:861px) and (max-width:1400px){.page .trk-nav:has(.tl-smb){gap:4px 2px}.trk-nav:has(.tl-smb) .trk-tab{padding-left:4px;padding-right:4px}}
