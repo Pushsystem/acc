@@ -70,8 +70,10 @@ VIEWS.tracklist=function(){if(!ME)return o.view();
   LV.n=LV.rows.length;
   var h='';if(LV.own)h+='<div class="small muted" style="margin:0 0 8px">👤 แสดงเฉพาะงานที่คุณเป็น Sale (ชื่อใน Target: '+esc(LV.mine.join(', '))+')</div>';
   else if(!LV.money)h+='<div class="small muted" style="margin:0 0 8px">ไม่แสดงยอดเงิน · ถ้าคุณเป็น Sale ให้ผู้ดูแลระบบจับคู่ชื่อ Sale ใน Target กับรหัสพนักงานของคุณ</div>';
-  if(can('perm_admin')&&tlCur()!=='meet')h+='<div class="row" style="justify-content:flex-end;margin:0 0 6px"><button class="btn sm" onclick="tlSaleMap()">👥 จับคู่ชื่อ Sale ↔ พนักงาน</button></div>';
-  return h+o.view()};
+  h+=o.view();
+  // ปุ่มจับคู่ Sale อยู่แถวเดียวกับแท็บ ชิดขวา
+  if(can('perm_admin'))h=h.replace('<div class="trk-nav">',function(m){return m+'<button class="btn sm tl-smb" onclick="tlSaleMap()">👥 จับคู่ชื่อ Sale ↔ พนักงาน</button>'});
+  return h};
 /* ข้อ 9: ช่อง Sale ใน Target เป็นชื่อเล่น (Moo, Thon…) · ผู้ดูแลจับคู่กับรหัสพนักงาน → Sale ที่ไม่มีสิทธิ์ดูทุกงานเห็นเฉพาะงานตัวเอง (กรองที่เซิร์ฟเวอร์) */
 tlScope=function(){return on()&&LV?(can('tl_all')||can('tl_edit')||LV.own?null:'*'):o.scope()};
 window.tlSaleMap=function(){openModal('<h2>จับคู่ชื่อ Sale ↔ พนักงาน</h2><div class="empty">กำลังโหลด…</div>');var who=ME;

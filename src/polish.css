@@ -105,3 +105,4 @@ html.pm-dark .banner.real,html.pm-dark .banner.real *{background:#17382A!importa
 /* แถบเมนูย่อยชิดด้านบนทุกหน้า */
 .page{padding-top:8px}.page .trk-nav{margin:0 0 6px;padding-bottom:4px}
 .page .tbl-wrap.tall{max-height:calc(100vh - 170px)}
+.trk-nav .tl-smb{order:9;margin-left:auto;white-space:nowrap}
