@@ -65,9 +65,9 @@ VIEWS.tracklist=function(){if(!ME)return o.view();
   if(!can('tl_view')&&!can('tl_all')&&!can('tl_edit'))return '<div class="card empty">ไม่มีสิทธิ์ใช้งานส่วนนี้</div>';
   if(!LV)return '<div class="card empty">'+(msg?esc(msg)+'<br><br><button class="btn sm" data-tl="reload">ลองใหม่</button>':'กำลังโหลด Project Tracklist จากฐานข้อมูลจริง…')+'</div>';
   LV.n=LV.rows.length;
-  var h='<div class="small muted" style="margin:0 0 8px">🔗 ข้อมูลหลักของงาน Project มาจาก <b>pct.push.co.th</b>'+(LV.pctAt?' · ดึงล่าสุด '+new Date(LV.pctAt).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'}):'')+' · เพิ่ม/แก้ชื่อ ลูกค้า Sale Status ยอด ทำที่ pct · ที่นี่แก้ส่วนการเงิน'+(can('tl_edit')?' <button class="btn sm" data-pct="1">🔄 ดึงจาก pct ตอนนี้</button>':'')+'</div>';if(LV.own)h+='<div class="small muted" style="margin:0 0 8px">👤 แสดงเฉพาะงานที่คุณเป็น Sale (ชื่อใน Target: '+esc(LV.mine.join(', '))+')</div>';
+  var h='';if(LV.own)h+='<div class="small muted" style="margin:0 0 8px">👤 แสดงเฉพาะงานที่คุณเป็น Sale (ชื่อใน Target: '+esc(LV.mine.join(', '))+')</div>';
   else if(!LV.money)h+='<div class="small muted" style="margin:0 0 8px">ไม่แสดงยอดเงิน · ถ้าคุณเป็น Sale ให้ผู้ดูแลระบบจับคู่ชื่อ Sale ใน Target กับรหัสพนักงานของคุณ</div>';
-  if(can('perm_admin'))h+='<div class="row" style="justify-content:flex-end;margin:0 0 6px"><button class="btn sm" onclick="tlSaleMap()">👥 จับคู่ชื่อ Sale ↔ พนักงาน</button></div>';
+  if(can('perm_admin')&&tlCur()!=='meet')h+='<div class="row" style="justify-content:flex-end;margin:0 0 6px"><button class="btn sm" onclick="tlSaleMap()">👥 จับคู่ชื่อ Sale ↔ พนักงาน</button></div>';
   return h+o.view()};
 /* ข้อ 9: ช่อง Sale ใน Target เป็นชื่อเล่น (Moo, Thon…) · ผู้ดูแลจับคู่กับรหัสพนักงาน → Sale ที่ไม่มีสิทธิ์ดูทุกงานเห็นเฉพาะงานตัวเอง (กรองที่เซิร์ฟเวอร์) */
 tlScope=function(){return on()&&LV?(can('tl_all')||can('tl_edit')||LV.own?null:'*'):o.scope()};
@@ -88,10 +88,7 @@ function lock(){if(!pct())return;var A=$('app')||document;
 VIEWS.tracklist.after=function(){lock();if(ME&&(LV?Date.now()-at>3e5&&idle()&&!busy:!msg))load()};
 ['tlSplit','tlDel','tlMerge','tlSaleFix'].forEach(function(f){var g=window[f];if(typeof g!=='function')return;window[f]=function(code){if(pct(tlRow(code))){toast(PCT);return}return g.apply(this,arguments)}});
 ['tlAddSave','tlNewSave'].forEach(function(f){var g=window[f];if(typeof g!=='function')return;window[f]=function(){if(pct()&&((f==='tlAddSave'?SUB.kd:SUB.nk)||'project')!=='ma'){toast(PCT);return}return g.apply(this,arguments)}});
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tl]');if(b&&ME){load();toast('กำลังโหลดข้อมูลล่าสุด…')}
-  var p=e.target.closest&&e.target.closest('[data-pct]');if(p&&ME&&!p.disabled){p.disabled=true;var who=ME;toast('กำลังดึงข้อมูลจาก pct…');
-    apiCall('/app/tl/pctsync',{method:'POST',body:{}}).then(function(r){if(ME!==who)return;var n=(r.sheets||[]).reduce(function(a,s){return a+s.added+s.changed},0);toast(r.skipped?'ไม่ได้ดึง: '+r.skipped:'ดึงจาก pct แล้ว · อัปเดต '+n+' งาน');LV=null;load();render()})
-      .catch(function(e){p.disabled=false;if(ME!==who)return;if(e.status===401)return out();toast('ดึงไม่สำเร็จ: '+(e.status?e.message:'เชื่อมต่อระบบไม่ได้'))})}});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tl]');if(b&&ME){load();toast('กำลังโหลดข้อมูลล่าสุด…')}});
 /* ให้หน้า "ประชุมวางบิล" (meet.live.js) ใช้ข้อมูลชุดเดียวกัน: put = แถวที่ Worker บันทึกแล้ว (ยกเลิกการโหลดที่ค้างอยู่ กันค่าเก่าทับ) */
 function seen(s,r){if(LV&&LV.vers&&r.ver&&LV.vers[s]===r.prevVer)LV.vers[s]=r.ver}   // บันทึกของเราเอง: ไม่ต้องโหลดทั้งชีตซ้ำ
 /* โหลดเฉพาะชีตที่เปลี่ยน แล้วรวมเข้า LV ทีเดียว · safe() = false (กำลังกรอก/บันทึก) → ทิ้งผล รอบหน้าถามใหม่ · cb(งานที่แผน/ยอดงวดเปลี่ยน) */
