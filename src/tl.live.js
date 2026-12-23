@@ -43,7 +43,7 @@ function idle(){var a=document.activeElement;return VIEW==='tracklist'&&!$('moda
 function load(){if(pend)return;pend=1;var n=++seq,who=ME;msg='';
   Promise.all(SHEETS.map(function(s){return apiCall('/app/tl/sheet?sheet='+encodeURIComponent(s))})).then(function(R){pend=0;if(n!==seq||ME!==who)return;var rows=[];
     R.forEach(function(r,i){var d=defOf(SHEETS[i]);(r.rows||[]).forEach(function(a){var x=conv(a,d);snap(x);rows.push(x)})});
-    LV={v:1,rows:rows,snap:{},maV:1,cnV:1,yrV:1,docV:1,money:R[0]&&R[0].money,own:R[0]&&R[0].own,mine:(R[0]&&R[0].mine||[]).map(cl),canEdit:R[0]&&R[0].canEdit,src:R[0]&&R[0].sourceActive,
+    LV={v:1,rows:rows,snap:{},maV:1,cnV:1,yrV:1,docV:1,money:R[0]&&R[0].money,own:R[0]&&R[0].own,mine:(R[0]&&R[0].mine||[]).map(cl),canEdit:R[0]&&R[0].canEdit,meet:R[0]&&R[0].meet,src:R[0]&&R[0].sourceActive,
       pctAt:Math.max.apply(null,R.map(function(r){return +(r&&r.pctSync)||0}))};at=Date.now();
     if(VIEW==='tracklist'&&idle())render()})
   .catch(function(e){pend=0;if(n!==seq||ME!==who)return;if(e.status===401)return out();msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง';if(LV)toast('โหลดข้อมูลล่าสุดไม่สำเร็จ: '+msg);else if(VIEW==='tracklist')render()})}
@@ -92,5 +92,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   var p=e.target.closest&&e.target.closest('[data-pct]');if(p&&ME&&!p.disabled){p.disabled=true;var who=ME;toast('กำลังดึงข้อมูลจาก pct…');
     apiCall('/app/tl/pctsync',{method:'POST',body:{}}).then(function(r){if(ME!==who)return;var n=(r.sheets||[]).reduce(function(a,s){return a+s.added+s.changed},0);toast(r.skipped?'ไม่ได้ดึง: '+r.skipped:'ดึงจาก pct แล้ว · อัปเดต '+n+' งาน');LV=null;load();render()})
       .catch(function(e){p.disabled=false;if(ME!==who)return;if(e.status===401)return out();toast('ดึงไม่สำเร็จ: '+(e.status?e.message:'เชื่อมต่อระบบไม่ได้'))})}});
+/* ให้หน้า "ประชุมวางบิล" (meet.live.js) ใช้ข้อมูลชุดเดียวกัน: put = แถวที่ Worker บันทึกแล้ว (ยกเลิกการโหลดที่ค้างอยู่ กันค่าเก่าทับ) */
+window.tlLive={get:function(){return on()?LV:null},reload:load,put:function(s,k,a){if(!LV)return;var x=LV.rows.find(function(r){return r._s===s&&r._k===k});if(!x)return;seq++;pend=0;var y=conv(a,defOf(s));Object.keys(y).forEach(function(f){x[f]=y[f]});snap(x)}};
 var lo=logout;logout=function(){seq++;LV=null;msg='';busy=0;pend=0;lo()};
 })();
