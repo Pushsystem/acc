@@ -58,6 +58,9 @@ var DESC={home:'ภาพรวมงานและตัวเลขสำค�
 var top=document.querySelector('.top'),h1=$('pageTitle'),tw=document.createElement('div'),sub=document.createElement('div'),act=document.createElement('div');
 tw.className='pg-tw';sub.className='pg-sub';act.className='pg-act';h1.parentNode.insertBefore(tw,h1);tw.appendChild(h1);tw.appendChild(sub);
 var who=top.querySelector('.who');who.insertBefore(act,who.firstChild);
+// ป้ายข้อมูลจริง / ตัวอย่าง: ย้ายจากแถบบนสุดมาเป็นป้ายเล็กข้างปุ่มโหมดมืด · กดเพื่อดูรายละเอียด
+var chip=document.querySelector('.banner');if(chip){chip.classList.add('chip');chip.setAttribute('role','button');chip.tabIndex=0;who.insertBefore(chip,act);
+  chip.onclick=function(e){e.preventDefault();if(!ME)resetDemo();else toast(chip.title)};chip.onkeydown=function(e){if(e.key==='Enter'||e.key===' ')chip.onclick(e)}}
 function head(){sub.textContent=DESC[VIEW]||'';var a='<button class="pg-theme" title="สลับโหมดมืด / สว่าง" onclick="pmTheme()">'+svg(dark()?'sun':'moon')+'</button>';if(act.innerHTML!==a)act.innerHTML=a}
 // 6 ตารางยาว: กรอบสูงพอดีจอ หัวตารางติดบน (ไม่เบลอ เพื่อให้เลื่อนลื่น)
 function tables(){document.querySelectorAll('.page .tbl-wrap').forEach(function(w){var n=w.querySelectorAll('tbody tr').length;w.classList.toggle('tall',n>15&&w.id!=='tlWrap'&&!w.dataset.stk)})}
@@ -71,9 +74,10 @@ var dn=document.querySelector('#login .demo-note');if(dn){dn.className='demo-not
 iconize(document.getElementById('login'));
 /* แถบบนสุดเมื่อล็อกอินจริง: ไม่มีคำว่า "โหมดทดลอง" · เขียว = ข้อมูลจริง · เหลือง = หน้านี้ยังเป็นข้อมูลตัวอย่าง */
 var SMP={room:1,track:1,people:1,notif:1,audit:1};
-function stamp(){var b=document.querySelector('.banner');if(!b)return;if(!ME){b.classList.remove('real');return}
+function stamp(){var b=chip;if(!b)return;b.style.background=b.style.color='';if(!ME){b.classList.remove('real');b.textContent='โหมดทดลอง';b.title='ข้อมูลตัวอย่าง · กดเพื่อล้างข้อมูลทดลอง';return}
   if(/โหมดทดลอง/.test(b.textContent))b.textContent=SMP[VIEW]||VIEW==='income'&&S.incCo==='pl'?'⚠️ หน้านี้ยังเป็นข้อมูลตัวอย่าง ยังไม่ใช่ข้อมูลจริง':'✅ ข้อมูลจริง';
-  b.classList.toggle('real',/^✅/.test(b.textContent)&&!/ตัวอย่าง/.test(b.textContent))}
+  var t=b.textContent,ok=/^✅/.test(t),mix=/ตัวอย่าง/.test(t),ts=/ช่วงทดสอบ/.test(t),s=t.replace(/^[^\wก-๙]+/,'');
+  b.classList.toggle('real',ok&&!mix&&!ts);b.title=s;b.textContent=ok?(mix?'จริงบางส่วน':ts?'ช่วงทดสอบ':'ข้อมูลจริง'):mix?'ข้อมูลตัวอย่าง':s}
 var r0=render;render=function(){r0();try{stamp();head();iconize(document.getElementById('app'));skel();tables()}catch(e){console.error(e)}};
 var rn=renderNav;renderNav=function(){rn.apply(this,arguments);try{iconize(document.querySelector('.side'))}catch(e){}};
 })();

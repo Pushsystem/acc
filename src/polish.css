@@ -98,3 +98,10 @@ html.pm-dark .page .card .card[style*="position:absolute"],html.pm-dark .page .c
 .pj-bar,.ry-bar,.tl-bar,.hl-hb em{border-radius:99px!important}.pj-bar>i,.tl-bar>i,.hl-hb em i{border-radius:99px!important}
 .banner.real{background:#E2F5E9!important;color:#17693A!important}
 html.pm-dark .banner.real,html.pm-dark .banner.real *{background:#17382A!important;color:#A9E5C3!important}
+/* ป้ายข้อมูลจริง / ตัวอย่าง ข้างปุ่มโหมดมืด */
+.banner.chip{padding:5px 11px!important;border-radius:999px;font-size:12px;line-height:1.4;font-weight:600;white-space:nowrap;cursor:pointer;backdrop-filter:none;-webkit-backdrop-filter:none}
+.banner.chip::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+@media (max-width:480px){.banner.chip{padding:4px 8px!important;font-size:11px}.top .menu-btn+.pg-tw{flex:1 1 0}#pageTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+/* แถบเมนูย่อยชิดด้านบนทุกหน้า */
+.page{padding-top:8px}.page .trk-nav{margin:0 0 6px;padding-bottom:4px}
+.page .tbl-wrap.tall{max-height:calc(100vh - 170px)}

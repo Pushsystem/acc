@@ -70,7 +70,7 @@ html.pm-dark .mt-tag.b{color:#8CC6FF}
 html.pm-dark .mt-tk:not(.late):not(.done),html.pm-dark .mt-c.mt-pk{background:#3B2F14;color:#F3CF85}html.pm-dark .mt-tl a{color:#7DB8FF}html.pm-dark .mt-d select{color:#e8eef5;background:#1f2b38}
 .mt-kd{display:flex;flex:none;gap:3px;padding:0 9px 0 0;margin-right:3px;border-right:1px solid rgba(255,255,255,.45)}.mt-gr td{background:var(--head);font:600 14px Prompt,sans-serif}
 /* กระชับ: แถบประชุมติดใต้หัวเว็บ · 3 ช่อง (รายการ / โปรเจกต์ / คอมเมนต์ที่เห็นตลอด) */
-.page:has(>.mt .mt-bar){padding-top:8px}.page:has(>.mt .mt-bar) .trk-nav{margin:0 0 6px;padding-bottom:4px}
+
 .mt{--top:65px;--bar:98px}
 .mt-bar{position:sticky;top:var(--top);z-index:6;margin:0 -24px;padding:8px 24px;background:linear-gradient(115deg,#2F8FEE 0%,#1268C6 58%,#0D4F9E 100%);box-shadow:0 8px 20px rgba(18,104,198,.22)}
 .mt-bar .mt-hero{background:none;box-shadow:none;border-radius:0;padding:0;gap:4px 20px;flex-wrap:nowrap}.mt-bar .mt-ring{width:40px;height:40px}.mt-bar .mt-ring b{width:32px;height:32px;font-size:12px}
