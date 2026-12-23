@@ -69,6 +69,11 @@ if(store('pmc_theme')==='dark')document.documentElement.classList.add('pm-dark')
 if(!/[?&]demo=1/.test(location.search)){var dt=document.querySelector('#login details');if(dt)dt.style.display='none'}
 var dn=document.querySelector('#login .demo-note');if(dn){dn.className='demo-note lg-welcome';dn.innerHTML='ยินดีต้อนรับ · เข้าด้วยบัญชี Google ของบริษัท (@push.co.th หรือ @pushlogix.com) หรือเข้าผ่าน pct ด้วย LINE · ระบบตรวจสิทธิ์จากรายชื่อพนักงานใน HR'}
 iconize(document.getElementById('login'));
-var r0=render;render=function(){r0();try{head();iconize(document.getElementById('app'));skel();tables()}catch(e){console.error(e)}};
+/* แถบบนสุดเมื่อล็อกอินจริง: ไม่มีคำว่า "โหมดทดลอง" · เขียว = ข้อมูลจริง · เหลือง = หน้านี้ยังเป็นข้อมูลตัวอย่าง */
+var SMP={room:1,track:1,people:1,notif:1,audit:1};
+function stamp(){var b=document.querySelector('.banner');if(!b)return;if(!ME){b.classList.remove('real');return}
+  if(/โหมดทดลอง/.test(b.textContent))b.textContent=SMP[VIEW]||VIEW==='income'&&S.incCo==='pl'?'⚠️ หน้านี้ยังเป็นข้อมูลตัวอย่าง ยังไม่ใช่ข้อมูลจริง':'✅ ข้อมูลจริง';
+  b.classList.toggle('real',/^✅/.test(b.textContent)&&!/ตัวอย่าง/.test(b.textContent))}
+var r0=render;render=function(){r0();try{stamp();head();iconize(document.getElementById('app'));skel();tables()}catch(e){console.error(e)}};
 var rn=renderNav;renderNav=function(){rn.apply(this,arguments);try{iconize(document.querySelector('.side'))}catch(e){}};
 })();

@@ -96,3 +96,5 @@ html.pm-dark,html.pm-dark[data-theme]{--ty1:rgba(242,190,60,.13);--ty2:rgba(242,
 html.pm-dark .page .card .card[style*="position:absolute"],html.pm-dark .page .card .card[style*="position: absolute"]{background:#1B2938!important}
 /* แท่งแบบแคปซูล ทั้งระบบ */
 .pj-bar,.ry-bar,.tl-bar,.hl-hb em{border-radius:99px!important}.pj-bar>i,.tl-bar>i,.hl-hb em i{border-radius:99px!important}
+.banner.real{background:#E2F5E9!important;color:#17693A!important}
+html.pm-dark .banner.real,html.pm-dark .banner.real *{background:#17382A!important;color:#A9E5C3!important}
