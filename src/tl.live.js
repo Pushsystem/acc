@@ -43,7 +43,7 @@ function idle(){var a=document.activeElement;return VIEW==='tracklist'&&!$('moda
 function load(){if(pend)return;pend=1;var n=++seq,who=ME;msg='';
   Promise.all(SHEETS.map(function(s){return apiCall('/app/tl/sheet?sheet='+encodeURIComponent(s))})).then(function(R){pend=0;if(n!==seq||ME!==who)return;var rows=[];
     R.forEach(function(r,i){var d=defOf(SHEETS[i]);(r.rows||[]).forEach(function(a){var x=conv(a,d);snap(x);rows.push(x)})});
-    LV={v:1,rows:rows,snap:{},maV:1,cnV:1,yrV:1,docV:1,money:R[0]&&R[0].money,own:R[0]&&R[0].own,mine:(R[0]&&R[0].mine||[]).map(cl),canEdit:R[0]&&R[0].canEdit,meet:R[0]&&R[0].meet,src:R[0]&&R[0].sourceActive,
+    LV={v:1,rows:rows,snap:{},maV:1,cnV:1,yrV:1,docV:1,money:R[0]&&R[0].money,own:R[0]&&R[0].own,mine:(R[0]&&R[0].mine||[]).map(cl),canEdit:R[0]&&R[0].canEdit,meet:R[0]&&R[0].meet,vers:R.reduce(function(m,r,i){m[SHEETS[i]]=r.ver;return m},{}),src:R[0]&&R[0].sourceActive,
       pctAt:Math.max.apply(null,R.map(function(r){return +(r&&r.pctSync)||0}))};at=Date.now();
     if(VIEW==='tracklist'&&idle())render()})
   .catch(function(e){pend=0;if(n!==seq||ME!==who)return;if(e.status===401)return out();msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง';if(LV)toast('โหลดข้อมูลล่าสุดไม่สำเร็จ: '+msg);else if(VIEW==='tracklist')render()})}
@@ -55,7 +55,7 @@ function push(){if(!LV||busy)return;var who=ME,keys={},bad=0;
   LV.rows.forEach(function(x){if(x.kind==='ma'||!x._f)return;var b=JSON.parse(x._f).m;MF.forEach(function(k){var v={conf:b.confirmed}[k];x[k]=v!==undefined?v:b[k]})});
   var J=[];LV.rows.forEach(function(x){var d=diff(x);if(d)J.push([x,d])});if(!J.length)return;busy=1;
   (function next(i){if(ME!==who){busy=0;return}if(i>=J.length){busy=0;toast('บันทึกลงฐานข้อมูลแล้ว');return}var x=J[i][0];
-    apiCall('/app/tl/save',{method:'POST',body:{sheet:x._s,key:x._k,data:J[i][1]}}).then(function(r){if(ME!==who)return;var y=conv(r.row,defOf(x._s));Object.keys(y).forEach(function(k){x[k]=y[k]});snap(x);next(i+1)})
+    apiCall('/app/tl/save',{method:'POST',body:{sheet:x._s,key:x._k,data:J[i][1]}}).then(function(r){if(ME!==who)return;var y=conv(r.row,defOf(x._s));Object.keys(y).forEach(function(k){x[k]=y[k]});snap(x);seen(x._s,r);next(i+1)})
       .catch(function(e){busy=0;if(ME!==who)return;if(e.status===401)return out();toast('บันทึกไม่สำเร็จ ('+x.code+'): '+(e.status?e.message:'เชื่อมต่อระบบไม่ได้')+' — โหลดข้อมูลจริงใหม่');load()})})(0)}
 tlData=function(){return on()&&LV?LV:o.data()};
 tlInstAmt=function(x,k){if(!(on()&&LV&&x&&x._a))return o.inst(x,k);var it=x.plan.find(function(z){return z.no===k&&z.st!=='N'&&!z.cn});if(it)return +it.amt;var v=(x.inst||[])[k-1];return v===''||v==null?null:+v};
@@ -93,6 +93,13 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
     apiCall('/app/tl/pctsync',{method:'POST',body:{}}).then(function(r){if(ME!==who)return;var n=(r.sheets||[]).reduce(function(a,s){return a+s.added+s.changed},0);toast(r.skipped?'ไม่ได้ดึง: '+r.skipped:'ดึงจาก pct แล้ว · อัปเดต '+n+' งาน');LV=null;load();render()})
       .catch(function(e){p.disabled=false;if(ME!==who)return;if(e.status===401)return out();toast('ดึงไม่สำเร็จ: '+(e.status?e.message:'เชื่อมต่อระบบไม่ได้'))})}});
 /* ให้หน้า "ประชุมวางบิล" (meet.live.js) ใช้ข้อมูลชุดเดียวกัน: put = แถวที่ Worker บันทึกแล้ว (ยกเลิกการโหลดที่ค้างอยู่ กันค่าเก่าทับ) */
-window.tlLive={get:function(){return on()?LV:null},reload:load,put:function(s,k,a){if(!LV)return;var x=LV.rows.find(function(r){return r._s===s&&r._k===k});if(!x)return;seq++;pend=0;var y=conv(a,defOf(s));Object.keys(y).forEach(function(f){x[f]=y[f]});snap(x)}};
+function seen(s,r){if(LV&&LV.vers&&r.ver&&LV.vers[s]===r.prevVer)LV.vers[s]=r.ver}   // บันทึกของเราเอง: ไม่ต้องโหลดทั้งชีตซ้ำ
+/* โหลดเฉพาะชีตที่เปลี่ยน แล้วรวมเข้า LV ทีเดียว · safe() = false (กำลังกรอก/บันทึก) → ทิ้งผล รอบหน้าถามใหม่ · cb(งานที่แผน/ยอดงวดเปลี่ยน) */
+function refresh(S,safe,cb){if(!LV||pend||busy)return cb(null);var n=seq,L=LV,who=ME;
+  Promise.all(S.map(function(s){return apiCall('/app/tl/sheet?sheet='+encodeURIComponent(s))})).then(function(R){if(ME!==who||n!==seq||L!==LV||pend||busy||!safe())return cb(null);var ch=[],by={},out=[];
+    R.forEach(function(r,i){by[S[i]]=(r.rows||[]).map(function(a){var x=LV.rows.find(function(q){return q._s===S[i]&&q._k===tx(a[0])}),y;if(x&&JSON.stringify(x._a)===JSON.stringify(a))return x;y=conv(a,defOf(S[i]));
+      if(!x){snap(y);return y}if(JSON.stringify([x._a[19],x._a[21]])!==JSON.stringify([a[19],a[21]]))ch.push(S[i]+'|'+x._k);Object.keys(y).forEach(function(f){x[f]=y[f]});snap(x);return x});LV.vers[S[i]]=r.ver});
+    SHEETS.forEach(function(s){out=out.concat(by[s]||LV.rows.filter(function(x){return x._s===s}))});LV.rows=out;LV.n=out.length;cb(ch)}).catch(function(e){if(ME===who&&e.status===401)return out();cb(null)})}
+window.tlLive={get:function(){return on()?LV:null},reload:load,refresh:refresh,idle:function(){return idle()&&!busy},put:function(s,k,a,r){if(r)seen(s,r);if(!LV)return;var x=LV.rows.find(function(r){return r._s===s&&r._k===k});if(!x)return;seq++;pend=0;var y=conv(a,defOf(s));Object.keys(y).forEach(function(f){x[f]=y[f]});snap(x)}};
 var lo=logout;logout=function(){seq++;LV=null;msg='';busy=0;pend=0;lo()};
 })();
