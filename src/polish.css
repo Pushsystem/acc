@@ -126,3 +126,4 @@ html.pm-dark .tl-t a,html.pm-dark .tl-fb .tab.on{color:#7DB5F5!important}html.pm
 @media (min-width:761px) and (max-width:1560px){.tl-sb .gs.m .g span{display:none}}
 @media (max-width:1560px){.tl-sb button{padding:5px 4px;margin:0 -3px}.tl-sb .gs{column-gap:8px}}
 @media (max-width:1400px){.tl-sb{gap:7px!important}.tl-sb .g p{gap:3px}.tl-sb .g span{font-size:10px}.tl-sb svg{width:42px;height:42px}}
+.p-org{background:#FFE0C7;color:#B34700}html.pm-dark .p-org{background:rgba(245,130,45,.22);color:#FFB37D}

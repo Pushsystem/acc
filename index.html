@@ -479,6 +479,7 @@ html.pm-dark .tl-t a,html.pm-dark .tl-fb .tab.on{color:#7DB5F5!important}html.pm
 @media (min-width:761px) and (max-width:1560px){.tl-sb .gs.m .g span{display:none}}
 @media (max-width:1560px){.tl-sb button{padding:5px 4px;margin:0 -3px}.tl-sb .gs{column-gap:8px}}
 @media (max-width:1400px){.tl-sb{gap:7px!important}.tl-sb .g p{gap:3px}.tl-sb .g span{font-size:10px}.tl-sb svg{width:42px;height:42px}}
+.p-org{background:#FFE0C7;color:#B34700}html.pm-dark .p-org{background:rgba(245,130,45,.22);color:#FFB37D}
 
 /* แถบซ้าย: เมนูเลื่อนในตัว · ปุ่มบริษัท + ออกจากระบบ ชิดล่างสุดเสมอ */
 .side{display:flex!important;flex-direction:column!important;overflow:hidden!important}
@@ -4187,7 +4188,7 @@ function tlSideNav(){var t=tlCur();return '<div class="nav-sub">'+tlTabsOk().map
 function tlCo(){return SUB.co||'Push Media'}
 function tlOpen(code){tlGo('list',{code:code,back:SUB.t||'dash'})}
 function tlSel(id,opts,val,on,st){return '<select'+(id?' id="'+id+'"':'')+(on?' onchange="'+on+'"':'')+' style="font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);'+(st||'')+'">'+opts.map(function(o){var v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>'}
-function tlStPill(s){return '<span class="pill '+(s==='Confirmed'?'p-ok':s==='Likely'?'p-info':s==='Less Likely'?'p-wait':'')+'">'+esc(s||'-')+'</span>'}
+function tlStPill(s){return '<span class="pill '+(s==='Confirmed'?'p-ok':s==='Likely'?'p-info':s==='Less Likely'?'p-wait':s==='Canceled'?'p-org':s==='Rejected'?'p-bad':'')+'">'+esc(s||'-')+'</span>'}
 function tlWorkPill(s){return '<span class="pill '+(s==='COMPLETED'?'p-ok':s==='DELAYED'?'p-bad':s==='ON GOING'?'p-info':'p-wait')+'" style="font-size:11px">'+esc(s||'-')+'</span>'}
 function tlCell(it){var c=it.st==='N'?'p-bad':it.st==='P'?'p-info':'p-ok';return '<span class="pill '+c+'" style="padding:0 6px" title="งวด '+it.no+' · ฿'+money(it.amt)+(it.note?' · '+esc(it.note):'')+'">'+(it.st==='Y'?it.no:it.st==='N'?'N':'P'+it.no)+'</span>'}
 function tlYearOpt(){return TL_YEARS.map(function(y){return [y,'ปี '+y+(TL_EDIT_Y.indexOf(y)<0?' (ดูอย่างเดียว)':'')]})}
