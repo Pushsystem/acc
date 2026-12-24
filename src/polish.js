@@ -76,6 +76,7 @@ iconize(document.getElementById('login'));
 var SMP={room:1,track:1,people:1,notif:1,audit:1};
 function stamp(){var b=chip;if(!b)return;b.style.background=b.style.color='';if(!ME){b.classList.remove('real');b.textContent='โหมดทดลอง';b.title='ข้อมูลตัวอย่าง · กดเพื่อล้างข้อมูลทดลอง';return}
   if(/โหมดทดลอง/.test(b.textContent))b.textContent=SMP[VIEW]||VIEW==='income'&&S.incCo==='pl'?'⚠️ หน้านี้ยังเป็นข้อมูลตัวอย่าง ยังไม่ใช่ข้อมูลจริง':'✅ ข้อมูลจริง';
+  if(ME.nosave&&{tracklist:1,income:1,comm:1}[VIEW]){b.classList.remove('real');b.style.background='#fef3c7';b.style.color='#92400e';b.textContent='🧪 ทดสอบ · แก้แล้วไม่บันทึก';b.title='ข้อมูลจริง แต่การแก้ไขในหน้านี้จะไม่ถูกบันทึก · โหลดหน้าใหม่แล้วกลับเป็นค่าเดิม';return}
   var t=b.textContent,ok=/^✅/.test(t),mix=/ตัวอย่าง/.test(t),ts=/ช่วงทดสอบ/.test(t),s=t.replace(/^[^\wก-๙]+/,'');
   b.classList.toggle('real',ok&&!mix&&!ts);b.title=s;b.textContent=ok?(mix?'จริงบางส่วน':ts?'ช่วงทดสอบ':'ข้อมูลจริง'):mix?'ข้อมูลตัวอย่าง':s}
 var r0=render;render=function(){r0();try{stamp();head();iconize(document.getElementById('app'));skel();tables()}catch(e){console.error(e)}};

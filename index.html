@@ -857,7 +857,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function money(n){return Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function money0(n){return Number(n||0).toLocaleString('th-TH',{maximumFractionDigits:0})}
 function total(r){return r.items.reduce(function(a,b){return a+Number(b.amount||0)},0)}
-function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(function(){t.style.display='none'},2400)}
+function toast(m){var t=$('toast');if(Date.now()-DRYT<1500){DRYT=0;m+=' · 🧪 ทดสอบ: ไม่ได้บันทึกจริง'}t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(function(){t.style.display='none'},2400)}
 function statusPill(r){
   if(r.status==='approved')return '<span class="pill p-ok">อนุมัติครบ</span>';
   if(r.status==='rejected')return '<span class="pill p-bad">ไม่อนุมัติ</span>';
@@ -900,8 +900,9 @@ function pctLogin(t){var old=store('pmc_auth');if(old&&old.token)apiCall('/app/a
 var DEEP_RE=/^req\/([A-Za-z0-9-]{4,40})(?:\/([a-z]{2,4}\d{0,2}|f\d{1,9}))?$/;
 function nextKeep(){var h=(location.hash||'').slice(1);if(/^[a-z]{2,12}$/.test(h)||DEEP_RE.test(h))store('pmc_next',{v:h,t:Date.now()})}
 function nextTake(){var n=store('pmc_next');store('pmc_next',{});return n&&n.v&&Date.now()-n.t<18e5?n.v:''}
-function apiCall(p,o){o=o||{};var s=store('pmc_auth')||{},h={'Content-Type':'application/json'};if(s.token)h.Authorization='Bearer '+s.token;
-  return fetch(API+p,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status});return j})})}
+var DRY={},DRYT=0; /* ช่วงทดสอบ (ME.nosave): เซิร์ฟเวอร์ไม่บันทึก · จำค่าที่ลองแก้ไว้ในหน้าจอนี้ แล้วส่งกลับไปต่อยอด */
+function apiCall(p,o){o=o||{};if(ME&&ME.nosave&&o.body&&o.body.sheet&&o.body.key){var dk=o.body.sheet+'|'+o.body.key;if(DRY[dk]){var dd={};dd[dk]=DRY[dk];o=Object.assign({},o,{body:Object.assign({},o.body,{dry:dd})})}}var s=store('pmc_auth')||{},h={'Content-Type':'application/json'};if(s.token)h.Authorization='Bearer '+s.token;
+  return fetch(API+p,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status});if(j.nosave&&o.method)DRYT=Date.now();if(j.dry&&j.dry.k)DRY[j.dry.k]=j.dry.cells;if(j.rows&&/^\/app\/tl\/sheet/.test(p))DRY={};return j})})}
 function roleFromPerms(p){p=p||[];return p.indexOf('perm_admin')>=0||p.indexOf('role_exe')>=0?'exe':p.indexOf('req_fin')>=0||p.indexOf('finrep_view')>=0?'fin':p.indexOf('role_mgr')>=0?'mgr':p.indexOf('role_sale')>=0?'sale':'emp'}
 function applyMe(me){ME=me;var r=roleFromPerms(me.perms);ROLE=ROLES[r]?r:'emp';
   var u=ROLES[ROLE];u.name=me.name;u.nick=me.nick||me.name;u.email=me.email;u.dept=me.dept_name||u.dept;u.pos=me.position||u.pos;start()}
@@ -6653,6 +6654,7 @@ iconize(document.getElementById('login'));
 var SMP={room:1,track:1,people:1,notif:1,audit:1};
 function stamp(){var b=chip;if(!b)return;b.style.background=b.style.color='';if(!ME){b.classList.remove('real');b.textContent='โหมดทดลอง';b.title='ข้อมูลตัวอย่าง · กดเพื่อล้างข้อมูลทดลอง';return}
   if(/โหมดทดลอง/.test(b.textContent))b.textContent=SMP[VIEW]||VIEW==='income'&&S.incCo==='pl'?'⚠️ หน้านี้ยังเป็นข้อมูลตัวอย่าง ยังไม่ใช่ข้อมูลจริง':'✅ ข้อมูลจริง';
+  if(ME.nosave&&{tracklist:1,income:1,comm:1}[VIEW]){b.classList.remove('real');b.style.background='#fef3c7';b.style.color='#92400e';b.textContent='🧪 ทดสอบ · แก้แล้วไม่บันทึก';b.title='ข้อมูลจริง แต่การแก้ไขในหน้านี้จะไม่ถูกบันทึก · โหลดหน้าใหม่แล้วกลับเป็นค่าเดิม';return}
   var t=b.textContent,ok=/^✅/.test(t),mix=/ตัวอย่าง/.test(t),ts=/ช่วงทดสอบ/.test(t),s=t.replace(/^[^\wก-๙]+/,'');
   b.classList.toggle('real',ok&&!mix&&!ts);b.title=s;b.textContent=ok?(mix?'จริงบางส่วน':ts?'ช่วงทดสอบ':'ข้อมูลจริง'):mix?'ข้อมูลตัวอย่าง':s}
 var r0=render;render=function(){r0();try{stamp();head();iconize(document.getElementById('app'));skel();tables()}catch(e){console.error(e)}};
