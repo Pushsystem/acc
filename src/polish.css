@@ -136,3 +136,16 @@ html.pm-dark .tl-t a,html.pm-dark .tl-fb .tab.on{color:#7DB5F5!important}html.pm
 @media (max-width:1500px){.page .tl-t td.tl-nm{min-width:220px}}
 .tl-tt{display:block;font:600 13px/1.3 Prompt,sans-serif;color:#1261B5;font-variant-numeric:tabular-nums}html.pm-dark .tl-tt{color:#7DB5F5}
 @media (max-width:1400px){.page .tl-t td.tl-nm{min-width:200px}}
+/* Target วางบิล: แถบบนแถวเดียว */
+.page .tg-bar{position:relative;z-index:30}.page .tg-bar>.card{overflow:visible}.tg-bar .tl-fb select,.tg-bar .tl-fb input{height:34px;padding:5px 9px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:var(--card);color:var(--ink)}.tg-bar #tgQ{width:190px}.tg-bar #tgT{max-width:150px}
+.tg-al{gap:6px!important}.tg-al .k{padding:5px 7px}.tg-al .k small{font:500 11px Prompt,sans-serif;color:var(--muted)}.tg-al .k b{white-space:nowrap}.tg-al .r b{color:var(--bad)}.tg-al .bl b{color:#1268C6}html.pm-dark .tg-al .r b{color:#FF9A91}html.pm-dark .tg-al .bl b{color:#7DB5F5}.tg-al .sp{flex:1}
+.tl-sb .tg-pw{position:relative;flex:none}.tl-sb .tg-pw .btn{margin:0;padding:6px 11px;border:1px solid var(--line);background:var(--card);border-radius:9px;white-space:nowrap}.tg-pp{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:210px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(20,50,90,.18);font-size:13px}.tg-pw.on .tg-pp{display:block}
+.tg-pp label{display:flex;gap:8px;align-items:center;padding:5px 2px;cursor:pointer}.tg-pp label.f{flex-direction:column;align-items:stretch;gap:4px;color:var(--muted);padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid var(--line)}.tg-pp select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--card);color:var(--ink)}.tl-sb .tg-pp .btn{display:block;width:100%;border:0;text-align:left}
+html.pm-dark .tg-pp{background:#1B2C3E}.page .tg-card{padding:0;margin:0}
+@media (max-width:1560px){.tg-bar #tgQ{width:130px}.tg-bar #tgT{max-width:112px}.tg-al{gap:7px!important}.tg-al .k{padding:5px 4px}.tg-al .k>b{font-size:16px!important}}
+@media (max-width:1280px){.tg-al{flex-wrap:wrap}}
+@media print{.tg-bar{display:none!important}}
+/* Target วางบิล: โหมดมืด */
+html.pm-dark .tg-scroll{background:#172534!important}html.pm-dark .tg-table td{background:#172534;border-bottom-color:#26384A}html.pm-dark .tg-table tbody tr:hover td{background:#20344A}html.pm-dark .tg-table td.tg-code a{color:#7DB5F5}html.pm-dark .tg-table tfoot td{background:#1F3246;color:#DCE8F4;border-top-color:#3A5068}html.pm-dark .tg-table tfoot .fy{color:#6FD39B}html.pm-dark .tg-table tfoot .fp{color:#F0C36A}html.pm-dark .tg-table tfoot .fn{color:#FF9A91}
+html.pm-dark .tg-table .tgv-num{color:#5C4A00}html.pm-dark .tg-table td.tg-sel{background:#2C5486!important;color:#fff}html.pm-dark .tg-table td.tg-fill{background:#274058!important}html.pm-dark .tg-table .tg-code,html.pm-dark .tg-table .pm{border-color:#26384A}html.pm-dark .tg-leg{background:#1F3246;color:#DCE8F4}
+html.pm-dark .tg-table td.tg-state.bad{color:#FF9A91}html.pm-dark .tg-table thead th{border-bottom-color:#3A5068}
