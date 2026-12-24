@@ -1,5 +1,5 @@
 /* Push Media Center · Project Tracklist › ประชุมวางบิล (Worker /app/tl/meet* · /app/tl/comment*)
- * ไล่ถามทีละโปรเจกต์: แท็บ Team (ช่อง PM ใน Target เช่น LED A) → เลขโปรเจกต์ (PM…) มากไปน้อย · กดเดือน = แก้แผนใน Target วางบิล (ตาราง tl_rows ที่เดียวกัน)
+ * ไล่ถามทีละโปรเจกต์: แท็บ Team (ช่อง TEAM ใน Target เช่น LED-A) → เลขโปรเจกต์ (PM…) มากไปน้อย · กดเดือน = แก้แผนใน Target วางบิล (ตาราง tl_rows ที่เดียวกัน)
  * งวดที่ถึงเดือนแล้ว (รวมเดือนนี้) แล้วเลื่อนออก = หลุดแผน ต้องมีเหตุผล · กติกาเดียวกับ applyOps ใน Worker (src/app/tlmeet.js) */
 (function(){
 var M=null,A={},CC={},NT={},D={},pend=0,msg='',err='',busy=0,team='',cur='',kd='pm',scope='need',qs='',allS=false,rep=null,trd=null,TK={},PK=null,pkAt=0,pkP=0,WHO=null;
@@ -26,9 +26,8 @@ function left(x){return items(x).filter(function(i){return i.st!=='Y'})}
 function inQ(x){return !!x._a&&x.status==='Confirmed'&&!skipBill(x)&&(left(x).length>0||(!items(x).length&&x.conf>0))||!!A[K(x)]||!!x._a&&!!TK[K(x)]}
 function rank(x){var L=left(x),n=now();if(L.some(function(i){return i.ym&&i.ym<n}))return 0;if(!L.length&&!items(x).length||L.some(function(i){return !i.ym}))return 1;return L.some(function(i){return i.ym===n})?2:3}
 function sn(x){return tlSaleName(x.sale)||'-'}
-/* ชื่อ Team ในหน้าประชุม (ผู้ใช้กำหนด 2026-12-23) · จัดกลุ่มตอนแสดงเท่านั้น ค่า PM ในฐานข้อมูลคงเดิม */
-var TA={'LED POT':'LED A','LED Touch':'LED C','Thon DS':'DS','Thon RI':'RI','Thon Service':'Service','Thon DS BB':'DS','Thon RI PUP':'RI','LED AUN':'LED'};
-function tm(x){var p=String(x.pm||'').trim().replace(/\s+/g,' ');return TA[p]||p||'-'}
+/* ชื่อ Team = ค่าช่อง TEAM ใน Target วางบิล (ใช้ชื่อเดียวกับ pct ตั้งแต่ 2026-12-24) */
+function tm(x){var p=String(x.pm||'').trim().replace(/\s+/g,' ');return p||'-'}
 tlTeam=tm;   // หน้ารายการงานใช้ชื่อ Team ชุดเดียวกัน
 function tn(t){return t==='-'?'ยังไม่ระบุ Team':t}
 /* เลขโปรเจกต์มากไปน้อย · งาน MA (PM-MA…) ต่อท้าย */
@@ -47,7 +46,7 @@ function done(z){return A[z.k]&&A[z.k].result==='ok'}
 function tcmp(p,q){if(p===q)return 0;if(p==='-')return 1;if(q==='-')return -1;var a=/^LED/.test(p)?0:1,b=/^LED/.test(q)?0:1;return a-b||p.localeCompare(q,'en',{numeric:true})}
 function teams(){var m={};QK().forEach(function(z){if(!show(z)&&z.s!==team)return;var s=m[z.s]||(m[z.s]={s:z.s,n:0,d:0});s.n++;if(done(z))s.d++});return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return tcmp(a.s,b.s)})}
 /* ตัวเลือก [ค่าที่บันทึก, ชื่อที่แสดง] */
-function teamOpt(){var o={LED:'LED'};TL_PM.forEach(function(t){if(t!=='N/A')o[tm({pm:t})]=t});Q().forEach(function(z){if(z.s!=='-'&&z.x.kind!=='ma'&&!o[z.s])o[z.s]=String(z.x.pm).trim()});return Object.keys(o).sort(tcmp).map(function(k){return [o[k],k]})}
+function teamOpt(){var o={};TL_PM.forEach(function(t){if(t!=='N/A')o[t]=1});Q().forEach(function(z){if(z.s!=='-')o[z.s]=1});return Object.keys(o).sort(tcmp).map(function(k){return [k,k]})}
 function find(k){return rows().find(function(x){return K(x)===k})}
 function maxI(x){return tlTgYm(x.year,35)}
 function canPut(x){return maxI(x)>=now()&&(x.year+'-01')<=ymAdd(now(),12)}
@@ -158,7 +157,7 @@ function report(){var m=rep.meet,I=rep.items,s=sumI(I),W={},mx=1,sk=I.filter(fun
   var T=I.filter(function(i){return i.changes.length||C[i.sheet+'|'+i.key]});
   return '<div class="mt-hero"><div class="mt-ht"><h2>'+E(m.title)+'</h2><p>'+dt(m.started_at)+(m.closed_at?' ถึง '+dt(m.closed_at):' · กำลังประชุม')+'</p></div><div class="mt-st"><span>ถามแล้ว<b>'+s.ok+' งาน</b></span><span>แก้แผน<b>'+s.ch+' งวด</b></span><span>หลุดแผน<b>'+s.miss+' งวด</b></span><span>ยอดที่หลุดแผน<b>฿'+money0(s.amt)+'</b></span></div><div class="mt-hb"><button class="mt-b" data-mt="bk">'+(m.closed_at?'กลับ':'กลับไปประชุม')+'</button><button class="mt-b p" data-mt="cp">คัดลอกสรุปส่ง LINE</button></div></div>'+
   (s.miss?'<div class="mt-c"><h3 style="margin-bottom:8px">หลุดแผนเพราะอะไร</h3>'+Object.keys(W).sort(function(a,b){return W[b]-W[a]}).map(function(w){return '<div class="mt-r"><span>'+E(w)+'</span><i style="width:'+W[w]/mx*100+'%"></i><b>'+W[w]+' งวด</b></div>'}).join('')+'</div>':'')+
-  '<div class="mt-c"><h3 style="margin-bottom:8px">สิ่งที่เปลี่ยนและคอมเมนต์</h3>'+(T.length?'<div class="mt-sc"><table class="mt-t" style="min-width:680px"><thead><tr><th>Team</th><th>Sale</th><th>โปรเจกต์</th><th>แผนวางบิล</th><th>คอมเมนต์</th></tr></thead><tbody>'+T.map(function(i,n){var g=kOf(i);return (n&&kOf(T[n-1])===g?'':'<tr class="mt-gr"><td colspan="5">งาน '+kn(g)+'</td></tr>')+'<tr><td>'+E(tn(tm(i)))+'</td><td>'+E(sn(i))+'</td><td><b>'+E(i.code)+'</b><br>'+E(i.name)+'</td><td>'+(i.changes.map(function(c){return '<div'+(c.miss?' class="mt-bad"':'')+'>'+E(chg(c))+'</div>'}).join('')||'-')+'</td><td style="white-space:pre-wrap">'+(C[i.sheet+'|'+i.key]||[]).map(function(c){return E(c.who+': '+c.text+(c.owner||c.due?' ['+(c.done_at?'เสร็จแล้ว · ':'')+tkTx(c)+']':''))}).join('\n')+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="mt-m">ไม่มีการแก้แผนหรือคอมเมนต์ในรอบนี้</p>')+'</div>'+
+  '<div class="mt-c"><h3 style="margin-bottom:8px">สิ่งที่เปลี่ยนและคอมเมนต์</h3>'+(T.length?'<div class="mt-sc"><table class="mt-t" style="min-width:680px"><thead><tr><th>TEAM</th><th>Sale</th><th>โปรเจกต์</th><th>แผนวางบิล</th><th>คอมเมนต์</th></tr></thead><tbody>'+T.map(function(i,n){var g=kOf(i);return (n&&kOf(T[n-1])===g?'':'<tr class="mt-gr"><td colspan="5">งาน '+kn(g)+'</td></tr>')+'<tr><td>'+E(tn(tm(i)))+'</td><td>'+E(sn(i))+'</td><td><b>'+E(i.code)+'</b><br>'+E(i.name)+'</td><td>'+(i.changes.map(function(c){return '<div'+(c.miss?' class="mt-bad"':'')+'>'+E(chg(c))+'</div>'}).join('')||'-')+'</td><td style="white-space:pre-wrap">'+(C[i.sheet+'|'+i.key]||[]).map(function(c){return E(c.who+': '+c.text+(c.owner||c.due?' ['+(c.done_at?'เสร็จแล้ว · ':'')+tkTx(c)+']':''))}).join('\n')+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="mt-m">ไม่มีการแก้แผนหรือคอมเมนต์ในรอบนี้</p>')+'</div>'+
   (sk.length?'<div class="mt-c"><h3 style="margin-bottom:6px">ข้ามไว้ ยังไม่ได้คำตอบ '+sk.length+' งาน</h3>'+sk.map(function(i){return '<p>'+E(tn(tm(i))+' · '+i.code+' '+i.name+' · Sale '+sn(i))+'</p>'}).join('')+'</div>':'')}
 function lineTxt(){var m=rep.meet,s=sumI(rep.items),L=['สรุป '+m.title,'ถามแล้ว '+s.ok+' งาน · แก้แผน '+s.ch+' งวด · หลุดแผน '+s.miss+' งวด ฿'+money0(s.amt)],p=null;rep.items.forEach(function(i){var C=rep.comments.filter(function(c){return c.sheet===i.sheet&&c.key===i.key});if(!i.changes.length&&!C.length)return;var g=kOf(i);if(g+tm(i)!==p){if(!p||p.slice(0,2)!==g)L.push('','== งาน '+kn(g)+' ==');p=g+tm(i);L.push('','Team '+tn(tm(i)))}L.push('- '+i.code+' '+i.name+' (Sale '+sn(i)+')');i.changes.forEach(function(c){L.push('   '+chg(c))});C.forEach(function(c){L.push('   '+(c.owner||c.due?tkTx(c)+': ':'คอมเมนต์: ')+c.text)})});return L.join('\n')}
 function html(){if(WHO!==ME){M=null;A={};CC={};NT={};D={};QC=null;rep=null;trd=null;TK={};PK=null;pkAt=0;pkP=0;pend=0;msg='';err='';busy=0;cur=team='';kd='pm';WHO=ME}
