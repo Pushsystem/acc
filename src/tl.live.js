@@ -97,7 +97,29 @@ function lsFit(){var w=$('tlLs');if(!w)return;var k=w.dataset.k;var ed0=LS&&LS.e
   LS.e=SUB.edit||'';LS.t=w.scrollTop;
   w.addEventListener('scroll',function(){if(w.isConnected)LS={k:k,t:w.scrollTop,l:w.scrollLeft,e:SUB.edit||''}},{passive:true});
   if(SUB.edit){var e=$('te_name');if(e){var r=e.getBoundingClientRect(),b=w.getBoundingClientRect();if(r.top<b.top+40||r.bottom>b.bottom)w.scrollTop+=r.top-b.top-b.height/3}}}
-VIEWS.tracklist.after=function(){lock();lsFit();if(ME&&(LV?Date.now()-at>3e5&&idle()&&!busy:!msg))load()};
+/* ปรับความกว้างคอลัมน์: ลากขอบขวาของหัวตาราง (รายการงาน / Target วางบิล) · ดับเบิลคลิก = คืนค่าเดิม
+   จำไว้ในเครื่องแยกตามตาราง ใส่ผ่าน <style> จึงไม่ต้องวาดตารางใหม่ (ตำแหน่งเลื่อน / ช่องที่เลือกไม่หาย) */
+var CWK='pm_tl_colw',CWT=[['ls','#tlLs table'],['tg','.tg-table']];
+function cwAll(){try{return JSON.parse(localStorage.getItem(CWK)||'{}')||{}}catch(e){return {}}}
+function cwSave(k,id,w){var a=cwAll(),m=a[k]=a[k]||{};if(id===null)delete a[k];else if(w)m[id]=w;else delete m[id];try{localStorage.setItem(CWK,JSON.stringify(a))}catch(e){}cwCss()}
+function cwId(k,th,i){return k==='tg'?(TLCOLS[i]||{}).id:th.dataset.cw}
+function cwCss(){var st=$('cwCss');if(!st){st=document.createElement('style');st.id='cwCss';document.head.appendChild(st)}var a=cwAll();
+  st.textContent=CWT.map(function(t){var el=document.querySelector(t[1]),m=a[t[0]]||{},any=0;if(!el)return '';
+    var c=[].map.call(el.tHead.rows[0].cells,function(th,i){var w=+m[cwId(t[0],th,i)];if(!w)return '';any=1;var n=i+1,p=t[1];
+      return p+' thead th:nth-child('+n+'),'+p+' tr>td:nth-child('+n+'):not([colspan]){box-sizing:border-box!important;width:'+w+'px!important;min-width:'+w+'px!important;max-width:'+w+'px!important;overflow:hidden;text-overflow:ellipsis}'}).join('\n');
+    var b=$('cwR_'+t[0]);if(b)b.style.display=any?'':'none';return c}).join('\n')}
+function cwFit(){CWT.forEach(function(t){var el=document.querySelector(t[1]);if(!el||!el.tHead)return;var k=t[0],R=el.tHead.rows[0].cells;
+    [].forEach.call(R,function(th,i){if(th.querySelector('.cw-h'))return;if(k==='ls')th.dataset.cw=th.textContent.trim()||'act';if(!cwId(k,th,i))return;var s=document.createElement('span');s.className='cw-h';s.dataset.cwk=k;s.title='ลากเพื่อปรับความกว้าง · ดับเบิลคลิก = คืนค่าเดิม';if(getComputedStyle(th).position==='static')th.style.position='relative';th.appendChild(s)});
+    if($('cwR_'+k))return;var b=document.createElement('button');b.id='cwR_'+k;b.className='btn sm';b.title='คืนความกว้างเดิมทุกคอลัมน์';b.textContent=k==='ls'?'↺':'↺ คืนความกว้างเดิม';b.onclick=function(){cwSave(k,null)};
+    if(k==='ls'){var h=R[R.length-1];h.insertBefore(b,h.firstChild)}else{var g=document.querySelector('[onclick^="TLG.legend=!"]');if(g)g.parentNode.insertBefore(b,g)}});cwCss()}
+document.addEventListener('pointerdown',function(e){var h=e.target.closest&&e.target.closest('.cw-h');if(!h||e.button)return;e.preventDefault();e.stopPropagation();
+  var th=h.parentNode,k=h.dataset.cwk,id=cwId(k,th,th.cellIndex),r=th.getBoundingClientRect(),sc=th.closest('.tbl-wrap,.tg-scroll').getBoundingClientRect(),x0=e.clientX,w=0,l=document.createElement('div');
+  l.className='cw-l';l.style.cssText='top:'+r.top+'px;height:'+Math.max(0,Math.min(sc.bottom,innerHeight)-r.top)+'px;left:'+(r.right-1)+'px';document.body.appendChild(l);document.body.classList.add('cw-on');
+  function mv(v){if(!w&&Math.abs(v.clientX-x0)<3)return;w=Math.round(Math.max(28,Math.min(1200,r.width+v.clientX-x0)));l.style.left=(r.left+w-1)+'px'}
+  function end(v){['pointermove','pointerup','pointercancel'].forEach(function(n){document.removeEventListener(n,n==='pointermove'?mv:end)});l.remove();document.body.classList.remove('cw-on');if(w&&v.type==='pointerup')cwSave(k,id,w)}
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)},true);
+document.addEventListener('dblclick',function(e){var h=e.target.closest&&e.target.closest('.cw-h');if(!h)return;e.stopPropagation();var th=h.parentNode;cwSave(h.dataset.cwk,cwId(h.dataset.cwk,th,th.cellIndex),0)},true);
+VIEWS.tracklist.after=function(){lock();lsFit();cwFit();if(ME&&(LV?Date.now()-at>3e5&&idle()&&!busy:!msg))load()};
 ['tlSplit','tlDel','tlMerge','tlSaleFix'].forEach(function(f){var g=window[f];if(typeof g!=='function')return;window[f]=function(code){if(pct(tlRow(code))){toast(PCT);return}return g.apply(this,arguments)}});
 ['tlAddSave','tlNewSave'].forEach(function(f){var g=window[f];if(typeof g!=='function')return;window[f]=function(){if(pct()&&((f==='tlAddSave'?SUB.kd:SUB.nk)||'project')!=='ma'){toast(PCT);return}return g.apply(this,arguments)}});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tl]');if(b&&ME){load();toast('กำลังโหลดข้อมูลล่าสุด…')}});

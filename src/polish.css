@@ -127,3 +127,8 @@ html.pm-dark .tl-t a,html.pm-dark .tl-fb .tab.on{color:#7DB5F5!important}html.pm
 @media (max-width:1560px){.tl-sb button{padding:5px 4px;margin:0 -3px}.tl-sb .gs{column-gap:8px}}
 @media (max-width:1400px){.tl-sb{gap:7px!important}.tl-sb .g p{gap:3px}.tl-sb .g span{font-size:10px}.tl-sb svg{width:42px;height:42px}}
 .p-org{background:#FFE0C7;color:#B34700}html.pm-dark .p-org{background:rgba(245,130,45,.22);color:#FFB37D}
+/* ลากปรับความกว้างคอลัมน์ */
+.cw-h{position:absolute;top:0;right:0;bottom:0;width:8px;cursor:col-resize;touch-action:none;user-select:none;z-index:1}.cw-h::after{content:"";position:absolute;right:0;top:22%;bottom:22%;width:1px;background:rgba(110,145,180,.45)}.cw-h:hover::after{top:0;bottom:0;width:3px;background:#1877DB}
+.cw-l{position:fixed;width:2px;background:#1877DB;z-index:1001;pointer-events:none}body.cw-on,body.cw-on *{cursor:col-resize!important;user-select:none!important}#cwR_ls{padding:0 6px}
+.tl-t td.tl-cl{max-width:170px;overflow:hidden;text-overflow:ellipsis}.tg-table td.tg-pay{max-width:130px;overflow:hidden;text-overflow:ellipsis}.tg-table td.tg-bil{max-width:105px;overflow:hidden;text-overflow:ellipsis}
+@media print{.cw-h{display:none}}
