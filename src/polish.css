@@ -134,3 +134,5 @@ html.pm-dark .tl-t a,html.pm-dark .tl-fb .tab.on{color:#7DB5F5!important}html.pm
 @media print{.cw-h{display:none}}
 .tl-t td.tl-pd{color:var(--ok);font-weight:600}html.pm-dark .tl-t td.tl-pd{color:#5CCB8E}
 @media (max-width:1500px){.page .tl-t td.tl-nm{min-width:220px}}
+.tl-tt{display:block;font:600 13px/1.3 Prompt,sans-serif;color:#1261B5;font-variant-numeric:tabular-nums}html.pm-dark .tl-tt{color:#7DB5F5}
+@media (max-width:1400px){.page .tl-t td.tl-nm{min-width:200px}}
