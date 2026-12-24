@@ -972,7 +972,7 @@ function render(){
   renderNav();$('pageTitle').textContent=title();
   var it=null;NAV.forEach(function(g){g.items.forEach(function(i){if(i[0]===VIEW)it=i})});
   if(it&&!allowed(it[3])){$('page').innerHTML='<div class="card empty">บทบาท “'+ROLES[ROLE].label+'” ไม่มีสิทธิ์เห็นหน้านี้<br><span class="small">ในระบบจริง สิทธิ์มาจากข้อมูลพนักงานในระบบ HR</span></div>';return}
-  $('page').innerHTML=(VIEW!=='peak'&&!ME&&allowed('p:peak_view')?pkStamp(VIEW):'')+VIEWS[VIEW]();
+  if(!(VIEW==='tracklist'&&SUB&&SUB.t==='target'&&tlTgPatch()))$('page').innerHTML=(VIEW!=='peak'&&!ME&&allowed('p:peak_view')?pkStamp(VIEW):'')+VIEWS[VIEW]();
   if(VIEWS[VIEW].after)VIEWS[VIEW].after();
 }
 
@@ -4340,7 +4340,7 @@ function tlAddSave(){var co=tlCo(),kd=SUB.kd||'project',y=+SUB.y||2026,g=functio
 /* ---- Target วางบิล ---- */
 /* Target วางบิล — ตารางแบบระบบเดิม (รายรับ_Webapp): ชีตรายปี · เอกสาร Y/N/- · M1–M36 · งวด1–36 */
 var TL_DOCS=['TOR','BOQ','LOI','สัญญา','SI/VO','BG','PO','มัดจำ','Sign Off'];
-var TLG={tg:'all',tm:'',ss:'',full:false,plan:'all',docs:true,remark:true,inst:[true,true,true],cf:{},sort:null,legend:false,sheet:''},TLCOLS=[],TLROWS=[],TLRK={};
+var TLG={tg:'all',tm:'',ss:'',plan:'all',docs:true,remark:true,inst:[true,true,true],cf:{},sort:null,legend:false,sheet:''},TLCOLS=[],TLROWS=[],TLRK={};
 function tlDocsSeed(D){if(D.dv)return;D.dv=1;var r=rnd(77);D.rows.forEach(function(x,i){x.remark=x.remark||'';x.docs=TL_DOCS.map(function(){return ''});
   if(x.status!=='Confirmed')return;var done=x.work==='COMPLETED';
   x.docs=[r()<.5?'Y':'-',r()<.6?'Y':'-',r()<.4?'Y':'-','Y',r()<.25?'Y':'-',r()<.35?'Y':'-','Y',x.plan.some(function(z){return z.note==='มัดจำ'})||r()<.5?'Y':'-',done?'Y':''];
@@ -4384,10 +4384,25 @@ function tlTgPass(x,cols,skip){if(TLG.tm&&tlTeam(x)!==TLG.tm||TLG.ss&&(String(x.
   if(tg==='has'&&!has||tg==='none'&&has||tg==='off'&&!/หลุดแผน \d/.test(st)||tg==='doc'&&!/รอเอกสาร/.test(st)||tg==='nn'&&!tlNoNew(x).length||tg==='od'&&!tlOverdue(x).length||tg==='sum'&&!tlSumDiff(x)||tg==='imp'&&!Object.keys(TLRK[x.code]||{}).length)return false;
   return true}
 function tlTgRowHtml(x){return '<tr data-code="'+x.code+'">'+TLCOLS.map(function(c){var cl=c.c?c.c(x):'',t=c.t?c.t(x):'';return '<td'+(cl?' class="'+cl+'"':'')+(c.ed&&tlCanCol(x,c.ed)?' data-ed="'+c.ed+'"':'')+(t?' title="'+esc(t)+'"':'')+'>'+c.h(x)+'</td>'}).join('')+'</tr>'}
-function tlTgSheet(y,ma){TLG.sheet=y+(ma?' MA':'');TLG.cf={};TLG.full=false;render()}
+function tlTgSheet(y,ma){TLG.sheet=y+(ma?' MA':'');TLG.cf={};render()}
 function tlTgPop(k){TLG.pop=k&&TLG.pop!==k?k:'';[].forEach.call(document.querySelectorAll('.tg-pw'),function(e){e.classList.toggle('on',e.dataset.p===TLG.pop)})}
 document.addEventListener('click',function(e){if(TLG.pop&&!(e.target.closest&&e.target.closest('.tg-pw')))tlTgPop('')});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&TLG.pop)tlTgPop('')});
+/* แสดงครบทุกงาน: วาด 300 แถวแรกทันที แล้วต่อที่เหลือเองเป็นช่วงๆ · จำตำแหน่งเลื่อนเมื่อวาดใหม่หลังแก้ข้อมูล */
+var TGMORE=0,TGS={k:'',t:0,l:0};
+function tlTgAfter(R,n,tk,vk){Promise.resolve().then(function(){var w=document.querySelector('.tg-scroll');if(tk!==TGMORE||!w)return;if(TGS.k===vk){w.scrollTop=TGS.t;w.scrollLeft=TGS.l}else TGS={k:vk,t:0,l:0};
+    w.addEventListener('scroll',function(){if(w.isConnected)TGS={k:vk,t:w.scrollTop,l:w.scrollLeft}},{passive:true})});
+  var more=function(){var b=document.querySelector('.tg-table tbody');if(tk!==TGMORE||!b||n>=R.length)return;var H=R.slice(n,n+240).map(tlTgRowHtml);if(TGH&&TGH.R===R)TGH.H=TGH.H.concat(H);b.insertAdjacentHTML('beforeend',H.join(''));n+=240;if(n<R.length)setTimeout(more,15);else if(TLSEL)tlSelPaint()};setTimeout(more,30)}
+/* วาดใหม่เฉพาะที่เปลี่ยน: ตารางเดิม (ปี/ตัวกรอง/คอลัมน์/ลำดับงานเดิม) → เปลี่ยนเฉพาะแถวที่ค่าเปลี่ยน + แถบบน + ยอดรวม · ไม่เข้าเงื่อนไข = false วาดใหม่ทั้งหน้า */
+var TGH=null,TGP=0;
+function tlTgPatch(){var c0=document.querySelector('#page .tg-card'),p=c0&&c0.parentNode,b=c0&&c0.querySelector('tbody'),o=TGH;if(!o||!b||p!==$('page')||b.rows.length!==o.R.length||!o.R.length)return false;
+  var d=document.createElement('div');TGP=1;try{d.innerHTML=VIEWS[VIEW]()}finally{TGP=0}var n=TGH,c1=d.querySelector('.tg-card'),same=c1&&c1.parentNode===d&&n.vk===o.vk&&n.head===o.head&&n.R.length===o.R.length&&n.R.every(function(x,i){return x.code===o.R[i].code});
+  if(!same){TGH=null;return false}
+  var f0=c0.querySelector('tfoot'),f1=c1.querySelector('tfoot');if(!!f0!==!!f1){TGH=null;return false}
+  n.H=n.R.map(function(x,i){var h=tlTgRowHtml(x);if(h!==o.H[i]){var t=document.createElement('tbody');t.innerHTML=h;b.replaceChild(t.firstChild,b.rows[i])}return h});
+  if(f0&&f0.innerHTML!==f1.innerHTML)f0.innerHTML=f1.innerHTML;
+  while(p.firstChild!==c0)p.removeChild(p.firstChild);while(c0.nextSibling)p.removeChild(c0.nextSibling);while(d.firstChild!==c1)p.insertBefore(d.firstChild,c0);while(c1.nextSibling)p.appendChild(c1.nextSibling);
+  return true}
 function tlTarget(){var co=tlCo();tlData();if(SUB.only){TLG.tg=SUB.only;TLG.tm=TLG.ss='';delete SUB.only}
   var SH=tlTgSheets(co),sh=SH.find(function(s){return s.name===TLG.sheet})||SH.find(function(s){return s.name==='2026'}),y=sh.y;TLG.sheet=sh.name;
   var all=tlRowsV(co).filter(function(x){return x.year===y&&(x.kind==='ma')===sh.ma});TLRK={};TLPM={};tlRowsV(co).forEach(function(x){var m={};tlImpRisk(x).forEach(function(z){m[z.k]=z});TLRK[x.code]=m});
@@ -4398,7 +4413,7 @@ function tlTarget(){var co=tlCo();tlData();if(SUB.only){TLG.tg=SUB.only;TLG.tm=T
   TLCOLS=tlTgCols(y);var R=all.filter(function(x){return tlTgPass(x,TLCOLS)});
   if(TLG.sort){var sc=TLCOLS.find(function(c){return c.id===TLG.sort.id});if(sc){var nv=function(v){var n=+String(v).replace(/,/g,'');return v!==''&&!isNaN(n)?n:null};R.sort(function(a,b){var A=sc.fv(a),B=sc.fv(b),na=nv(A),nb=nv(B),r=na!=null&&nb!=null?na-nb:String(A).localeCompare(String(B),'th');return r*TLG.sort.dir})}}
   else R.sort(function(a,b){return a.code<b.code?1:-1});
-  TLROWS=R;var shown=TLG.full?R:R.slice(0,600),ed=can('tl_edit'),$m=tlMoney();TLSHOWN=shown;if(TLSEL&&TLSEL.sheet!==sh.name)TLSEL=null;setTimeout(tlSelPaint,0);
+  TLROWS=R;var tk=++TGMORE,vk=JSON.stringify([sh.name,TLG.tg,TLG.tm,TLG.ss,TLG.cf,TLG.sort]),keep=TGS.k===vk&&TGS.t>0,shown=TGP?[]:keep?R:R.slice(0,300),ed=can('tl_edit'),$m=tlMoney();TLSHOWN=R;var hd=TLCOLS.map(function(c){return [c.id,c.l,c.hint,c.th]});TGH={vk:vk,head:JSON.stringify(hd),R:R,H:shown.map(tlTgRowHtml)};if(!TGP)tlTgAfter(R,shown.length,tk,vk);if(TLSEL&&TLSEL.sheet!==sh.name)TLSEL=null;setTimeout(tlSelPaint,0);
   /* ข้อแนะนำ (ระบบใหม่) */
   var nI=0,nN=0,tm=0,tmA=0,nO=0,ym0=todayStr().slice(0,7),nP=co==='Push Media'&&ed?tlPeakSug(co).length:0;tlRowsV(co).forEach(function(x){nI+=Object.keys(TLRK[x.code]||{}).length;nN+=tlNoNew(x).length;nO+=tlOverdue(x).length;x.plan.forEach(function(z){if(z.ym===ym0&&z.st!=='N'){tm++;tmA+=+z.amt}})});
   var opt=function(v,l,cur){return '<option value="'+v+'"'+(cur===v?' selected':'')+'>'+l+'</option>'};
@@ -4428,7 +4443,7 @@ function tlTarget(){var co=tlCo();tlData();if(SUB.only){TLG.tg=SUB.only;TLG.tm=T
     '<select id="tgM" class="'+(TLG.tm?'on':'')+'" onchange="TLG.tm=this.value;render()">'+opt('','ทุก TEAM',TLG.tm)+VT.map(function(v){return opt(esc(v[0]),esc(v[1]),TLG.tm)}).join('')+'</select>'+
     '<select id="tgS" class="'+(TLG.ss?'on':'')+'" onchange="TLG.ss=this.value;render()">'+opt('','ทุก Status',TLG.ss)+VS.map(function(v){return opt(esc(v[0]),esc(v[1]),TLG.ss)}).join('')+'</select>'+
     '<select id="tgT" class="'+(TLG.tg!=='all'?'on':'')+'" title="กรองตามแผนวางบิล" onchange="TLG.tg=this.value;render()">'+opt('all','แผนวางบิล: ทั้งหมด',TLG.tg)+'<optgroup label="การกรอกแผน">'+opt('has','กรอกแผน / เอกสารแล้ว · '+tc.has,TLG.tg)+opt('none','ยังไม่ได้กรอก · '+tc.none,TLG.tg)+'</optgroup><optgroup label="ต้องติดตาม">'+opt('od','ถึงเดือนวางบิลแล้ว ยังไม่อัปเดต · '+tc.od,TLG.tg)+opt('off','เคยเลื่อนวางบิล (หลุดแผน) · '+tc.off,TLG.tg)+opt('nn','หลุดแผน ยังไม่นัดเดือนใหม่ · '+tc.nn,TLG.tg)+opt('doc','รอเอกสารจากลูกค้า · '+tc.doc,TLG.tg)+opt('sum','ยอดทุกงวดรวมไม่ตรง Confirmed · '+tc.sum,TLG.tg)+opt('imp','ของนำเข้าอาจมาไม่ทัน · '+tc.imp,TLG.tg)+'</optgroup></select></div>'+
-    '<div class="card tl-sb tg-al">'+st(shown.length<R.length?'แสดง · กดดูครบ':'แสดง',N(shown.length)+(shown.length<all.length?' <small>/ '+N(all.length)+'</small>':''),'',shown.length<R.length?'TLG.full=true;render()':'',shown.length<R.length?'แสดงครบ '+N(R.length)+' งาน (เปิดช้าลงเล็กน้อย)':'')+
+    '<div class="card tl-sb tg-al">'+st('แสดง',N(R.length)+(R.length<all.length?' <small>/ '+N(all.length)+'</small>':''),'','','')+
     (nO?st('ยังไม่อัปเดต',N(nO)+' <small>งวด</small>','r',"tlTgTip(\'od\')",'ถึงเดือนนัดแล้วยังไม่อัปเดต (รวมทุกปี ทั้ง PM และ PM-MA)'):'')+(nN?st('หลุดแผน ไม่มีนัด',N(nN)+' <small>งวด</small>','r',"tlTgTip(\'nn\')",'หลุดแผน ยังไม่มีนัดใหม่ (รวมทุกปี ทั้ง PM และ PM-MA)'):'')+(nI?st('ของเข้าไม่ทัน',N(nI)+' <small>งวด</small>','r',"tlTgTip(\'imp\')",'ของนำเข้าอาจมาไม่ทันงวดวางบิล (รวมทุกปี ทั้ง PM และ PM-MA)'):'')+
     (nP?st('PEAK รอยืนยัน',N(nP)+' <small>ใบ</small>','bl',"tlGo(\'follow\',{v:\'peak\'})",'Invoice ใน PEAK ที่รอยืนยันกับแผน'):'')+(tm?st('แผนเดือนนี้',N(tm)+' <small>งวด'+($m?' · ฿'+(tmA/1e6).toFixed(1)+'M':'')+'</small>','bl',"tlTgTip(\'tm\')",'งวดที่นัดวางบิลเดือนนี้'+($m?' ฿'+money0(tmA):'')):'')+
     '<span class="sp"></span><div class="tg-pw'+(TLG.pop==='col'?' on':'')+'" data-p="col"><button class="btn sm" onclick="tlTgPop(\'col\')">คอลัมน์ ▾</button><div class="tg-pp"><label class="f">แผนวางบิล <select onchange="TLG.plan=this.value;render()">'+opt('all','ทั้ง 3 ปี ('+y+'–'+(y+2)+')',TLG.plan)+opt('y0','ปี '+y,TLG.plan)+opt('y1','ปี '+(y+1),TLG.plan)+opt('y2','ปี '+(y+2),TLG.plan)+opt('hide','ซ่อนแผน',TLG.plan)+'</select></label>'+ck(TLG.docs,'TLG.docs','เอกสาร (Y / N / -)')+ck(TLG.remark,'TLG.remark','Remark')+[0,1,2].map(function(g){return ck(TLG.inst[g],'TLG.inst['+g+']','งวด '+(g*12+1)+'–'+(g*12+12))}).join('')+'</div></div>'+
@@ -4437,7 +4452,7 @@ function tlTarget(){var co=tlCo();tlData();if(SUB.only){TLG.tg=SUB.only;TLG.tm=T
   if(TLG.legend)h+='<div class="tg-leg"><span>กดชื่อคอลัมน์ = เรียง · กด ▾ ที่หัวคอลัมน์ = กรอง · แก้ในตารางได้ บันทึกอัตโนมัติและเก็บ Log</span><span><span class="sw tgc-Y">1</span>วางบิลแล้ว (งวดที่)</span><span><span class="sw tgc-P">P1</span>ประมาณการวางบิล (งวดที่)</span><span><span class="sw tgc-N">N</span>หลุดแผน</span><span>เอกสาร: <span class="sw tgd-Y">Y</span>ได้รับแล้ว <span class="sw tgd-N">N</span>ยังไม่ได้รับ <span class="sw tgd-dash">-</span>ไม่ใช้</span><span>กรอบสีส้ม = เดือนปัจจุบัน · <span style="outline:2px dashed #d33;padding:0 4px">ขอบแดงประ</span> = ของนำเข้าอาจมาไม่ทัน</span><span><span class="sw tgc-C">CN</span>ยกเลิกด้วย C/N (ไม่นับวางบิล)</span><span><span class="sw tgc-P tg-od">P1</span>ถึงเดือนแล้วยังไม่อัปเดต</span><span>🔒 = วางบิลแล้วตรงกับ PEAK (แก้ได้เฉพาะ Admin)</span><span>ใช้แบบ Excel: คลิก / ลากเลือกหลายช่อง · Shift+ลูกศร ขยาย · Ctrl+C / Ctrl+V คัดลอก-วาง · ลากจุดมุมขวาล่างเพื่อคัดลอกต่อ · Delete ล้างช่อง · ดับเบิลคลิก / Enter / พิมพ์ = แก้ไข · ช่องเอกสารพิมพ์ Y / N / - ได้เลย · ใส่ N ในช่อง P = บันทึกหลุดแผน (ต้องใส่เดือนนัดใหม่ + เหตุผล)</span></div>';
   h+='<div class="card tg-card">';
   h+='<div class="tg-scroll"><table class="tg-table" onmousedown="tlSelDown(event)" onmouseover="tlSelOver(event)" ondblclick="tlTgDbl(event)"><thead><tr>'+TLCOLS.map(function(c){var s=TLG.sort&&TLG.sort.id===c.id?(TLG.sort.dir>0?' ▲':' ▼'):'';return '<th'+(c.th||c.id==='code'||c.id==='name'?' class="'+(c.th||(c.id==='code'?'tg-code':''))+'"':'')+'><span class="tg-sl" onclick="tlTgSort(\''+c.id+'\')">'+c.l+s+'</span><span class="tg-dd'+(TLG.cf[c.id]?' on':'')+'" onclick="tlTgFilt(\''+c.id+'\')">▾</span>'+(c.hint?'<small>'+c.hint+'</small>':'')+'</th>'}).join('')+'</tr></thead><tbody>'+
-    (shown.length?shown.map(tlTgRowHtml).join(''):'<tr><td colspan="'+TLCOLS.length+'" class="empty">ไม่มีโปรเจกต์ในชีต '+sh.name+(fk.length||TLG.tm||TLG.ss||TLG.tg!=='all'?' ตามตัวกรอง':'')+'</td></tr>')+'</tbody>'+($m&&R.length?'<tfoot>'+tlTgFoot(R)+'</tfoot>':'')+'</table></div></div>';
+    (R.length?TGH.H.join(''):'<tr><td colspan="'+TLCOLS.length+'" class="empty">ไม่มีโปรเจกต์ในชีต '+sh.name+(fk.length||TLG.tm||TLG.ss||TLG.tg!=='all'?' ตามตัวกรอง':'')+'</td></tr>')+'</tbody>'+($m&&R.length?'<tfoot>'+tlTgFoot(R)+'</tfoot>':'')+'</table></div></div>';
   return h}
 function tlTgSort(id){TLG.sort=TLG.sort&&TLG.sort.id===id?(TLG.sort.dir>0?{id:id,dir:-1}:null):{id:id,dir:1};render()}
 function tlTgFilt(id){var c=TLCOLS.find(function(c){return c.id===id}),sh=tlTgSheets(tlCo()).find(function(s){return s.name===TLG.sheet}),V={};
