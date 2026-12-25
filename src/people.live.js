@@ -1,7 +1,7 @@
 /* Push Media Center · หน้า "ข้อมูลพนักงาน" ข้อมูลจริงจาก HR + รูปภาพ (Worker /app/people*) · อ่านอย่างเดียว
  * เรื่องสิทธิ์และสายอนุมัติอยู่ที่ ตั้งค่าระบบ › สิทธิ์การใช้งาน ที่เดียว */
 (function(){
-var D=null,M={},R={},seq=0,busy=0,at=0,msg='',F={q:'',dep:'',team:'',st:'A'},PH={},want={},tm=0,old=VIEWS.people,oTabs=hrTabsOk;
+var D=null,M={},R={},seq=0,busy=0,at=0,msg='',F={q:'',dep:'',team:'',st:'A',od:''},PH={},want={},tm=0,old=VIEWS.people,oTabs=hrTabsOk;
 var TABS=[['ข้อมูลพนักงาน',[['dir','👥 รายชื่อพนักงาน'],['org','🏢 ผังองค์กร']]]],ADM=['ตรวจสอบข้อมูล HR',[['dq','✅ ข้อมูลที่ควรแก้'],['chg','📜 ความเปลี่ยนแปลง']]];
 hrTabsOk=function(){return ME?(can('perm_admin')?TABS.concat([ADM]):TABS):oTabs()};
 /* ---- รูป: โหลดเฉพาะที่เห็นบนจอ ทีละ 20 คน จำไว้ในหน้า ---- */
@@ -28,18 +28,37 @@ function bad(){var o=[];act().forEach(function(e){var m=M[e.mgr];
   if(!e.email)o.push([e,'mail','ไม่มีอีเมล','เข้าด้วย Google และรับอีเมลแจ้งเตือนไม่ได้']);else if(!/@(push\.co\.th|pushlogix\.com)$/i.test(e.email))o.push([e,'ext','อีเมลนอก @push.co.th / @pushlogix.com','เข้าด้วย Google ไม่ได้ ต้องเข้าผ่าน pct']);
   if(!e.mgr&&lv(e.pos)>1)o.push([e,'mgr','ไม่มีหัวหน้า','ระบบเสนอผู้อนุมัติขั้น 1 ให้ไม่ได้']);if(e.mgr&&(!m||m.st!=='A'))o.push([e,'mgr','หัวหน้าลาออกแล้ว','คำขอเบิกจะค้าง']);if(e.mgr===e.code)o.push([e,'mgr','เป็นหัวหน้าตัวเอง','อนุมัติตัวเองไม่ได้'])});return o}
 /* ---- หน้าจอ ---- */
-function cards(){var L=D.emps.filter(hit).sort(by);return [L.length,L.map(function(e){return '<button class="pp-c'+(e.st==='A'?'':' off')+'" data-pp="open" data-v="'+esc(e.code)+'">'+ppPic(e)+'<span class="pp-t"><b>'+esc(e.nick||e.name)+'</b><i>'+esc(e.name)+'</i><i>'+esc(e.pos||'-')+'</i><em>'+esc([e.dept,e.team].filter(function(v,i,a){return v&&a.indexOf(v)===i}).join(' · '))+'</em></span><small>'+esc(e.code)+(e.st==='A'?'':' · ลาออก')+'</small></button>'}).join('')||'<p class="empty">ไม่พบพนักงานตามที่ค้นหา</p>']}
+function dt(e){return [e.dept,e.team].filter(function(v,i,a){return v&&a.indexOf(v)===i}).join(' · ')}
+function cards(){var L=D.emps.filter(hit).sort(by);return [L.length,L.map(function(e){var m=M[e.mgr];return '<tr class="pp-r'+(e.st==='A'?'':' off')+'" data-pp="open" data-v="'+esc(e.code)+'"><td class="k">'+esc(e.code)+'</td><td><div class="pp-w">'+ppPic(e,'m')+'<span><a class="pp-l" data-v="'+esc(e.code)+'" role="button" tabindex="0">'+esc(e.nick||e.name)+'</a>'+(e.st==='A'?'':' <span class="pill p-bad">ลาออก</span>')+'<i>'+esc(e.name)+'</i><i class="mb">'+esc([e.pos,dt(e)].filter(Boolean).join(' · '))+'</i></span></div></td><td class="dk">'+esc(e.pos||'-')+'</td><td class="dk">'+esc(e.dept||'-')+'</td><td class="dk">'+esc(e.team||'-')+'</td><td class="dk">'+(m?esc(m.nick||m.name):'<span class="muted">-</span>')+'</td><td class="dk em">'+(e.email?esc(e.email):'<span class="muted">-</span>')+'</td></tr>'}).join('')||'<tr><td colspan="7" class="empty">ไม่พบพนักงานตามที่ค้นหา</td></tr>']}
 function dir(){var A=D.emps.filter(function(e){return F.st==='all'||e.st===F.st}),n={},t={};A.forEach(function(e){n[e.dept]=(n[e.dept]||0)+1;if(!F.dep||e.dept===F.dep)if(e.team)t[e.team]=(t[e.team]||0)+1});var c=cards(),o=function(v,l,s){return '<option value="'+esc(v)+'"'+(s===v?' selected':'')+'>'+esc(l)+'</option>'};
   return '<div class="card pp-bar"><input id="ppQ" type="search" value="'+esc(F.q)+'" placeholder="ค้นหาชื่อ ชื่อเล่น รหัส ตำแหน่ง" aria-label="ค้นหาพนักงาน">'+
     '<select data-ppf="dep" aria-label="แผนก">'+o('','ทุกแผนก · '+A.length,F.dep)+Object.keys(n).sort().map(function(k){return o(k,k+' · '+n[k],F.dep)}).join('')+'</select>'+
     '<select data-ppf="team" aria-label="ทีม">'+o('','ทุกทีม',F.team)+Object.keys(t).sort().map(function(k){return o(k,k+' · '+t[k],F.team)}).join('')+'</select>'+
-    (D.admin?'<select data-ppf="st" aria-label="สถานะ">'+o('A','ทำงานอยู่',F.st)+o('R','ลาออกแล้ว',F.st)+o('all','ทั้งหมด',F.st)+'</select>':'')+'<span class="small muted" id="ppN">'+c[0]+' คน</span></div><div class="pp-g" id="ppG">'+c[1]+'</div>'}
-function node(e,seen){if(seen[e.code])return '';seen[e.code]=1;var k=(R[e.code]||[]).slice().sort(function(a,b){return lv(a.pos)-lv(b.pos)||by(a,b)}),c=k.map(function(x){return node(x,seen)}).join('');
-  return '<li><button class="pp-n" data-pp="open" data-v="'+esc(e.code)+'">'+ppPic(e,'s')+'<span><b>'+esc(e.nick||e.name)+'</b><i>'+esc(e.pos||'-')+(e.team&&e.team!==e.dept?' · '+esc(e.team):'')+'</i></span>'+(k.length?'<small>'+k.length+' คน</small>':'')+'</button>'+(c?'<ul>'+c+'</ul>':'')+'</li>'}
-function org(){var G={},seen={};act().forEach(function(e){(G[e.dept]=G[e.dept]||[]).push(e)});var K=Object.keys(G).sort(function(a,b){return (b==='CEO')-(a==='CEO')||G[b].length-G[a].length});
-  /* แต่ละแผนก: เริ่มจากคนที่ไม่มีหัวหน้า หรือหัวหน้าอยู่แผนกอื่น · ที่เหลือ (ถ้าวนกัน) แสดงต่อท้าย */
-  return '<div class="pp-o">'+K.map(function(d){var L=G[d],top=L.filter(function(e){var m=M[e.mgr];return !m||m.st!=='A'||m.dept!==d}).sort(function(a,b){return (R[b.code]||[]).length-(R[a.code]||[]).length||lv(a.pos)-lv(b.pos)||by(a,b)});var h=top.filter(function(e){return !M[e.mgr]||M[e.mgr].st!=='A'}).map(function(e){return node(e,seen)}).join('')+top.map(function(e){return node(e,seen)}).join('')+L.map(function(e){return node(e,seen)}).join('');
-    return '<section class="card"><h3>'+esc(d||'ไม่ระบุแผนก')+' <span class="small muted">'+L.length+' คน</span></h3>'+(h?'<ul class="pp-tr">'+h+'</ul>':'<p class="small muted">แสดงอยู่ใต้หัวหน้าในแผนกอื่น</p>')+'</section>'}).join('')+'</div>'}
+    (D.admin?'<select data-ppf="st" aria-label="สถานะ">'+o('A','ทำงานอยู่',F.st)+o('R','ลาออกแล้ว',F.st)+o('all','ทั้งหมด',F.st)+'</select>':'')+'<span class="small muted" id="ppN">'+c[0]+' คน</span></div><div class="card" style="padding:0"><div class="tbl-wrap"><table class="pp-tb"><thead><tr><th>รหัส</th><th>พนักงาน</th><th class="dk">ตำแหน่ง</th><th class="dk">แผนก</th><th class="dk">ทีม</th><th class="dk">หัวหน้า</th><th class="dk">อีเมล</th></tr></thead><tbody id="ppG">'+c[1]+'</tbody></table></div></div>'}
+function box(e,n,big){return '<button class="oc-b'+(big?' big':'')+'" data-pp="open" data-v="'+esc(e.code)+'">'+ppPic(e,big?'':'s')+'<span><b>'+esc(e.nick||e.name)+'</b><i>'+esc(e.pos||'-')+'</i></span>'+(n?'<small>'+n+' คน</small>':'')+'</button>'}
+function ord(a,b){return lv(a.pos)-lv(b.pos)||by(a,b)}
+/* ผังของ 1 แผนก: หัวหน้าแผนกบนสุด → สายงานแตกเป็นคอลัมน์ (หัวหน้าสาย หรือชื่อทีม) → ลูกทีมเรียงลงมา · ทุกคนอยู่ในแผนกตัวเอง ปรากฏครั้งเดียว */
+function chart(L){var K={},seen={},inD={};L.forEach(function(e){inD[e.code]=e});L.forEach(function(e){if(inD[e.mgr]&&e.mgr!==e.code)(K[e.mgr]=K[e.mgr]||[]).push(e)});
+  function size(e,s){s=s||{};if(s[e.code])return 0;s[e.code]=1;return (K[e.code]||[]).reduce(function(n,x){return n+1+size(x,s)},0)}
+  function sub(e){return (K[e.code]||[]).slice().sort(ord).map(function(x){if(seen[x.code])return '';seen[x.code]=1;var c=sub(x);return '<li>'+box(x,(K[x.code]||[]).length)+(c?'<ul>'+c+'</ul>':'')+'</li>'}).join('')}
+  function col(t,h,l,c){return '<div class="oc-c'+(c||'')+'">'+(t?'<div class="oc-t">'+esc(t)+'</div>':'')+(h||'')+(l?'<ul>'+l+'</ul>':'')+'</div>'}
+  function teams(A){var G={};A.forEach(function(e){seen[e.code]=1;var k=e.team||e.dept||'ไม่ระบุทีม';(G[k]=G[k]||[]).push(e)});return Object.keys(G).sort().map(function(k){return col(k,'',G[k].sort(ord).map(function(e){return '<li>'+box(e)+'</li>'}).join(''))}).join('')}
+  var top=L.filter(function(e){return !inD[e.mgr]||e.mgr===e.code}).sort(function(a,b){return size(b)-size(a)||ord(a,b)}),heads=top.filter(function(e){return K[e.code]}),solo=top.filter(function(e){return !K[e.code]}),h='';
+  /* หัวหน้าแผนก = คนที่มีลูกทีมมากสุด · หัวหน้าสายอื่นที่ HR ไม่ได้ระบุว่าขึ้นกับใครในแผนก แสดงเป็นคอลัมน์สีเหลือง */
+  if(heads.length){var e=heads[0],k=K[e.code].slice().sort(ord),lead=k.filter(function(x){return K[x.code]}),rest=k.filter(function(x){return !K[x.code]}),tn=function(x){return x.team||x.dept||''},cnt={};
+    heads.concat(lead).forEach(function(x){seen[x.code]=1});lead.forEach(function(x){cnt[tn(x)]=(cnt[tn(x)]||0)+1});
+    /* คนที่ขึ้นตรงกับหัวหน้าแผนกและอยู่ทีมเดียวกับหัวหน้าสาย → คอลัมน์เดียวกัน ต่อท้ายโดยไม่มีเส้นโยงกับหัวหน้าสาย */
+    var c=lead.map(function(x){var more=cnt[tn(x)]===1?rest.filter(function(y){return tn(y)===tn(x)}):[];more.forEach(function(y){seen[y.code]=1});return col(tn(x),box(x,size(x)),sub(x)).replace(/<\/div>$/,(more.length?'<div class="oc-m">'+more.map(function(y){return box(y)}).join('')+'</div>':'')+'</div>')}).join('')+teams(rest.filter(function(y){return !seen[y.code]}));
+    var up=function(x){var m=M[x.mgr];return m&&m.st==='A'?'ขึ้นกับ '+(m.nick||m.name):'ยังไม่ระบุหัวหน้า'};
+    c+=heads.slice(1).map(function(x){return col(tn(x)+' · '+up(x),box(x,size(x)),sub(x),' no')}).join('');
+    var g={};solo.forEach(function(x){seen[x.code]=1;(g[up(x)]=g[up(x)]||[]).push(x)});c+=Object.keys(g).map(function(u){return col(u,'',g[u].sort(ord).map(function(x){return '<li>'+box(x)+'</li>'}).join(''),' no')}).join('');
+    h='<div class="oc"><div class="oc-h">'+box(e,size(e),1)+'</div><div class="oc-cs">'+c+'</div></div>'}
+  if(!heads.length)h='<div class="oc flat"><div class="oc-cs">'+teams(solo)+'</div></div>';
+  var left=L.filter(function(e){return !seen[e.code]});if(left.length)h+='<div class="oc flat"><div class="oc-cs">'+teams(left)+'</div></div>';
+  return h}
+function org(){var G={},A=act();A.forEach(function(e){(G[e.dept]=G[e.dept]||[]).push(e)});var K=Object.keys(G).filter(function(k){return k!=='CEO'}).sort(function(a,b){return G[b].length-G[a].length}),T=(G.CEO||[]).slice().sort(by);if(F.od&&K.indexOf(F.od)<0)F.od='';
+  return '<div class="card oc-top"><div class="oc-ceo">'+T.map(function(e){return box(e,0,1)}).join('')+'</div><div class="oc-ds">'+K.map(function(k){return '<div class="oc-d"><button class="'+(F.od===k?'on':'')+'" data-pp="dept" data-v="'+esc(k)+'" aria-pressed="'+(F.od===k)+'"><b>'+esc(k||'ไม่ระบุแผนก')+'</b><i>'+G[k].length+' คน</i></button></div>'}).join('')+'</div></div>'+
+    K.filter(function(k){return !F.od||k===F.od}).map(function(k){return '<section class="card oc-s"><h3>'+esc(k||'ไม่ระบุแผนก')+' <span class="small muted">'+G[k].length+' คน</span></h3><div class="oc-x">'+chart(G[k])+'</div></section>'}).join('')}
 function dq(){var B=bad(),g={};B.forEach(function(x){(g[x[2]]=g[x[2]]||[]).push(x)});var K=Object.keys(g);
   return '<p class="small muted" style="margin:0 0 12px">แก้ที่ระบบ HR แล้วหน้านี้เปลี่ยนตามเองภายใน 1 ชั่วโมง</p>'+(K.length?K.map(function(k){return '<section class="card"><h3>'+esc(k)+' <span class="small muted">'+g[k].length+' คน · '+esc(g[k][0][3])+'</span></h3><div class="pp-g sm">'+g[k].map(function(x){var e=x[0];return '<button class="pp-c" data-pp="open" data-v="'+esc(e.code)+'">'+ppPic(e,'s')+'<span class="pp-t"><b>'+esc(e.nick||e.name)+'</b><i>'+esc(e.name)+'</i><em>'+esc(x[1]==='ext'?e.email:[e.dept,e.pos].filter(Boolean).join(' · '))+'</em></span><small>'+esc(e.code)+'</small></button>'}).join('')+'</div></section>'}).join(''):'<div class="card empty">ข้อมูลครบทุกคน</div>')}
 var FN={name:'ชื่อ',nick:'ชื่อเล่น',email:'อีเมล',company:'บริษัท',dept_code:'รหัสแผนก',dept_name:'แผนก',team:'ทีม',position:'ตำแหน่ง',manager_code:'หัวหน้า',status:'สถานะ',end_date:'วันที่ลาออก','new':'พนักงานใหม่'};
@@ -58,9 +77,9 @@ function draw(){var b=$('ppLive');if(!b||VIEW!=='people')return;if(!D){b.innerHT
 function list(){var c=cards(),g=$('ppG');if(!g)return;g.innerHTML=c[1];$('ppN').textContent=c[0]+' คน';ppFill()}
 VIEWS.people=function(){return ME?'<div id="ppLive"></div>':old()};
 VIEWS.people.after=function(){if(!ME){if(old.after)old.after();return}draw();if(!D||Date.now()-at>3e5)load()};
-document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-pp]');if(!el||!ME)return;var a=el.dataset.pp,v=el.dataset.v;if(a==='open')open(v);else if(a==='again'){msg='';D=null;draw();load()}else if(a==='perm'){closeModal();window.PM_OPEN=v;go('perm')}});
+document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-pp]');if(!el||!ME)return;var a=el.dataset.pp,v=el.dataset.v;if(a==='open')open(v);else if(a==='dept'){F.od=F.od===v?'':v;draw()}else if(a==='again'){msg='';D=null;draw();load()}else if(a==='perm'){closeModal();window.PM_OPEN=v;go('perm')}});
 document.addEventListener('keydown',function(ev){var el=ev.target;if(ev.key==='Enter'&&el.matches&&el.matches('a.pp-l'))open(el.dataset.v)});
 document.addEventListener('input',function(ev){if(ev.target.id==='ppQ'&&D){F.q=ev.target.value.trim();list()}});
 document.addEventListener('change',function(ev){var k=ev.target.dataset&&ev.target.dataset.ppf;if(!k||!D)return;F[k]=ev.target.value;if(k!=='team')F.team='';if(k==='st')F.dep='';draw()});
-var lo=logout;logout=function(){seq++;busy=0;D=null;M={};R={};PH={};want={};F={q:'',dep:'',team:'',st:'A'};msg='';lo()};
+var lo=logout;logout=function(){seq++;busy=0;D=null;M={};R={};PH={};want={};F={q:'',dep:'',team:'',st:'A',od:''};msg='';lo()};
 })();
