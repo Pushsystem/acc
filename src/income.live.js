@@ -38,7 +38,7 @@ incLiveNote=function(y,ok){var z=D.cn.filter(function(c){return !c.amount&&+c.da
 dueSave=function(code,f,v){if(!incLive())return o.due(code,f,v);if(!can('due_edit')){toast('ไม่มีสิทธิ์แก้ Due / Note');return}
   if(!D||!D.due){toast('ยังไม่เปิดให้แก้ Due / Note ในระบบใหม่');return}
   var i=D.inv.find(function(x){return x.code===code}),who=ME;if(!i||(i[f]||'')===v)return;
-  apiCall('/app/income/due',{method:'POST',body:{code:code,field:f,value:v}}).then(function(){if(ME!==who)return;i[f]=v;toast('บันทึกแล้ว · '+code)})
+  apiCall('/app/income/due',{method:'POST',body:{code:code,field:f,value:v}}).then(function(){if(ME!==who)return;i[f]=v;var w=f==='dueCollect'?dueBadPaint(i):'';toast('บันทึกแล้ว · '+code+(w?' · '+w:''))})
     .catch(function(e){if(ME!==who)return;if(e.status===401)return out();toast('บันทึกไม่สำเร็จ: '+(e.status?e.message:'เชื่อมต่อระบบไม่ได้'))})};
 /* Project Tracklist (งบวางบิล) จาก Target วางบิล (Worker /app/tl/plans · ฐานข้อมูลเดียวกับเว็บรายรับเดิม)
  * คิดแบบเดียวกับ computeTracklistFromPlans_ ของเว็บเดิม: ช่องแผน "1"=วางบิลแล้ว (Y) งวด 1 · "P2"=ประมาณการ งวด 2 · "N"=หลุดแผน (ยอด = งวดของเดือน Y/P ถัดไป)
