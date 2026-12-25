@@ -45,13 +45,13 @@ function chart(L){var K={},seen={},inD={};L.forEach(function(e){inD[e.code]=e});
   function teams(A){var G={};A.forEach(function(e){seen[e.code]=1;var k=e.team||e.dept||'ไม่ระบุทีม';(G[k]=G[k]||[]).push(e)});return Object.keys(G).sort().map(function(k){return col(k,'',G[k].sort(ord).map(function(e){return '<li>'+box(e)+'</li>'}).join(''))}).join('')}
   var top=L.filter(function(e){return !inD[e.mgr]||e.mgr===e.code}).sort(function(a,b){return size(b)-size(a)||ord(a,b)}),heads=top.filter(function(e){return K[e.code]}),solo=top.filter(function(e){return !K[e.code]}),h='';
   /* หัวหน้าแผนก = คนที่มีลูกทีมมากสุด · หัวหน้าสายอื่นที่ HR ไม่ได้ระบุว่าขึ้นกับใครในแผนก แสดงเป็นคอลัมน์สีเหลือง */
-  if(heads.length){var e=heads[0],k=K[e.code].slice().sort(ord),lead=k.filter(function(x){return K[x.code]}),rest=k.filter(function(x){return !K[x.code]}),tn=function(x){return x.team||x.dept||''},cnt={};
+  if(heads.length){var e=heads[0],k=K[e.code].slice().sort(ord),lead=k.filter(function(x){return K[x.code]}),rest=k.filter(function(x){return !K[x.code]}).concat(solo.filter(function(x){return x.ok&&!x.mgr})),tn=function(x){return x.team||x.dept||''},cnt={};
     heads.concat(lead).forEach(function(x){seen[x.code]=1});lead.forEach(function(x){cnt[tn(x)]=(cnt[tn(x)]||0)+1});
     /* คนที่ขึ้นตรงกับหัวหน้าแผนกและอยู่ทีมเดียวกับหัวหน้าสาย → คอลัมน์เดียวกัน ต่อท้ายโดยไม่มีเส้นโยงกับหัวหน้าสาย */
     var c=lead.map(function(x){var more=cnt[tn(x)]===1?rest.filter(function(y){return tn(y)===tn(x)}):[];more.forEach(function(y){seen[y.code]=1});return col(tn(x),box(x,size(x)),sub(x)).replace(/<\/div>$/,(more.length?'<div class="oc-m">'+more.map(function(y){return box(y)}).join('')+'</div>':'')+'</div>')}).join('')+teams(rest.filter(function(y){return !seen[y.code]}));
     var up=function(x){var m=M[x.mgr];return m&&m.st==='A'?'ขึ้นกับ '+(m.nick||m.name):'ยังไม่ระบุหัวหน้า'};
-    c+=heads.slice(1).map(function(x){return col(tn(x)+' · '+up(x),box(x,size(x)),sub(x),' no')}).join('');
-    var g={};solo.forEach(function(x){seen[x.code]=1;(g[up(x)]=g[up(x)]||[]).push(x)});c+=Object.keys(g).map(function(u){return col(u,'',g[u].sort(ord).map(function(x){return '<li>'+box(x)+'</li>'}).join(''),' no')}).join('');
+    c+=heads.slice(1).map(function(x){return col(tn(x)+' · '+up(x),box(x,size(x)),sub(x),x.ok?'':' no')}).join('');
+    var g={},okc={};solo.forEach(function(x){if(seen[x.code])return;seen[x.code]=1;var u=x.ok?tn(x)+' · '+up(x):up(x);if(x.ok)okc[u]=1;(g[u]=g[u]||[]).push(x)});c+=Object.keys(g).map(function(u){return col(u,'',g[u].sort(ord).map(function(x){return '<li>'+box(x)+'</li>'}).join(''),okc[u]?'':' no')}).join('');
     h='<div class="oc"><div class="oc-h">'+box(e,size(e),1)+'</div><div class="oc-cs">'+c+'</div></div>'}
   if(!heads.length)h='<div class="oc flat"><div class="oc-cs">'+teams(solo)+'</div></div>';
   var left=L.filter(function(e){return !seen[e.code]});if(left.length)h+='<div class="oc flat"><div class="oc-cs">'+teams(left)+'</div></div>';

@@ -709,6 +709,13 @@ aside.mt-cm{display:flex;flex-direction:column;max-height:calc(100vh - var(--top
 html.pm-dark .tab{color:var(--muted)!important}html.pm-dark .tab.on{color:#7CC0FF!important;border-color:#7CC0FF!important}
 html.pm-dark .oc-top,html.pm-dark .oc-s{--ol:#4A637C}html.pm-dark .oc-t{background:#1E3A57;color:#BBDCFF}html.pm-dark .oc-c.no .oc-t{background:#4A3712;color:#FFDf9E}
 html.pm-dark .pp-av{background:hsl(var(--h) 30% 28%);color:hsl(var(--h) 60% 84%)}
+/* ศูนย์แจ้งเตือน */
+.nf{max-width:860px;margin:0 auto;display:grid;gap:12px}.nf .card{margin:0}.nf h3{margin:0}
+.nf-s{display:flex;gap:14px;align-items:center}.nf-s>i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--ok)}.nf-s>i.w{background:var(--warn)}.nf-s>i.r{background:var(--bad)}.nf-s b{display:block;font:600 17px Prompt,sans-serif}.nf-s span{color:var(--muted);font-size:13px}.nf-t{margin:10px 0 0 26px;font-size:13px;color:var(--muted)}
+.nf-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.nf h4{margin:16px 0 2px;font-size:13px;color:var(--muted)}
+.nf-l{list-style:none;margin:0;padding:0}.nf-l li{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.nf-l li:last-child{border:0}.nf-l time{color:var(--muted);font-size:13px;width:42px;flex:none;line-height:1.6}.nf-l div{flex:1;min-width:0}.nf-l b{display:block;font-weight:600}.nf-l i{display:block;font-style:normal;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.nf-l .er{color:var(--bad)}.nf-l .pill{flex:none}.nf-m{display:block;margin:10px auto 0}
+.nf-r{display:grid;grid-template-columns:1fr auto;gap:8px 20px;margin:10px 0 14px}.nf-r dt,.nf-r dd{margin:0}.nf-r dd{color:var(--muted);text-align:right}.nf summary{cursor:pointer;color:var(--muted);font-size:13px}.nf details p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+html.pm-dark .nf-l a,html.pm-dark .pp-d a{color:#7CC0FF}
 </style>
 </head>
 <body>
@@ -5074,13 +5081,13 @@ function chart(L){var K={},seen={},inD={};L.forEach(function(e){inD[e.code]=e});
   function teams(A){var G={};A.forEach(function(e){seen[e.code]=1;var k=e.team||e.dept||'ไม่ระบุทีม';(G[k]=G[k]||[]).push(e)});return Object.keys(G).sort().map(function(k){return col(k,'',G[k].sort(ord).map(function(e){return '<li>'+box(e)+'</li>'}).join(''))}).join('')}
   var top=L.filter(function(e){return !inD[e.mgr]||e.mgr===e.code}).sort(function(a,b){return size(b)-size(a)||ord(a,b)}),heads=top.filter(function(e){return K[e.code]}),solo=top.filter(function(e){return !K[e.code]}),h='';
   /* หัวหน้าแผนก = คนที่มีลูกทีมมากสุด · หัวหน้าสายอื่นที่ HR ไม่ได้ระบุว่าขึ้นกับใครในแผนก แสดงเป็นคอลัมน์สีเหลือง */
-  if(heads.length){var e=heads[0],k=K[e.code].slice().sort(ord),lead=k.filter(function(x){return K[x.code]}),rest=k.filter(function(x){return !K[x.code]}),tn=function(x){return x.team||x.dept||''},cnt={};
+  if(heads.length){var e=heads[0],k=K[e.code].slice().sort(ord),lead=k.filter(function(x){return K[x.code]}),rest=k.filter(function(x){return !K[x.code]}).concat(solo.filter(function(x){return x.ok&&!x.mgr})),tn=function(x){return x.team||x.dept||''},cnt={};
     heads.concat(lead).forEach(function(x){seen[x.code]=1});lead.forEach(function(x){cnt[tn(x)]=(cnt[tn(x)]||0)+1});
     /* คนที่ขึ้นตรงกับหัวหน้าแผนกและอยู่ทีมเดียวกับหัวหน้าสาย → คอลัมน์เดียวกัน ต่อท้ายโดยไม่มีเส้นโยงกับหัวหน้าสาย */
     var c=lead.map(function(x){var more=cnt[tn(x)]===1?rest.filter(function(y){return tn(y)===tn(x)}):[];more.forEach(function(y){seen[y.code]=1});return col(tn(x),box(x,size(x)),sub(x)).replace(/<\/div>$/,(more.length?'<div class="oc-m">'+more.map(function(y){return box(y)}).join('')+'</div>':'')+'</div>')}).join('')+teams(rest.filter(function(y){return !seen[y.code]}));
     var up=function(x){var m=M[x.mgr];return m&&m.st==='A'?'ขึ้นกับ '+(m.nick||m.name):'ยังไม่ระบุหัวหน้า'};
-    c+=heads.slice(1).map(function(x){return col(tn(x)+' · '+up(x),box(x,size(x)),sub(x),' no')}).join('');
-    var g={};solo.forEach(function(x){seen[x.code]=1;(g[up(x)]=g[up(x)]||[]).push(x)});c+=Object.keys(g).map(function(u){return col(u,'',g[u].sort(ord).map(function(x){return '<li>'+box(x)+'</li>'}).join(''),' no')}).join('');
+    c+=heads.slice(1).map(function(x){return col(tn(x)+' · '+up(x),box(x,size(x)),sub(x),x.ok?'':' no')}).join('');
+    var g={},okc={};solo.forEach(function(x){if(seen[x.code])return;seen[x.code]=1;var u=x.ok?tn(x)+' · '+up(x):up(x);if(x.ok)okc[u]=1;(g[u]=g[u]||[]).push(x)});c+=Object.keys(g).map(function(u){return col(u,'',g[u].sort(ord).map(function(x){return '<li>'+box(x)+'</li>'}).join(''),okc[u]?'':' no')}).join('');
     h='<div class="oc"><div class="oc-h">'+box(e,size(e),1)+'</div><div class="oc-cs">'+c+'</div></div>'}
   if(!heads.length)h='<div class="oc flat"><div class="oc-cs">'+teams(solo)+'</div></div>';
   var left=L.filter(function(e){return !seen[e.code]});if(left.length)h+='<div class="oc flat"><div class="oc-cs">'+teams(left)+'</div></div>';
@@ -5111,6 +5118,33 @@ document.addEventListener('keydown',function(ev){var el=ev.target;if(ev.key==='E
 document.addEventListener('input',function(ev){if(ev.target.id==='ppQ'&&D){F.q=ev.target.value.trim();list()}});
 document.addEventListener('change',function(ev){var k=ev.target.dataset&&ev.target.dataset.ppf;if(!k||!D)return;F[k]=ev.target.value;if(k!=='team')F.team='';if(k==='st')F.dep='';draw()});
 var lo=logout;logout=function(){seq++;busy=0;D=null;M={};R={};PH={};want={};F={q:'',dep:'',team:'',st:'A',od:''};msg='';lo()};
+})();
+
+/* Push Media Center · ศูนย์แจ้งเตือน ข้อมูลจริง (Worker /app/notifs) · อ่านอย่างเดียว */
+(function(){
+var D=null,F='',N=10,seq=0,busy=0,at=0,msg='',old=VIEWS.notif;
+/* เรื่องที่ระบบส่งจริงตอนนี้ (ตรงกับ queueNotif ใน Worker) */
+var ON=[['มีคำขอรออนุมัติ','ผู้อนุมัติขั้นถัดไป'],['อนุมัติครบ ไม่อนุมัติ หรือส่งกลับให้แก้','ผู้ขอ'],['ต้องโอนเงินคืน หรือแนบสลิปใหม่','ผู้ขอ และการเงิน']];
+var OFF=['Due รับชำระ','Retention','คอมมิชชั่น','Project Tracklist','Project Tracking','ข้อมูล PEAK','จองห้องประชุม','รายงานการเงินประจำเดือน'];
+function load(){if(busy)return;busy=1;var n=++seq,u=ME;apiCall('/app/notifs').then(function(j){if(n!==seq||ME!==u)return;busy=0;D=j;at=Date.now();msg='';draw()})
+  .catch(function(e){if(n!==seq||ME!==u)return;busy=0;if(e.status===401){logout();return}msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง';draw()})}
+function day(d){return d.toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'})}
+function dayName(k){var t=new Date();return k===day(t)?'วันนี้':k===day(new Date(t-864e5))?'เมื่อวาน':new Date(k+'T12:00:00+07:00').toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'2-digit',timeZone:'Asia/Bangkok'})}
+function st(x){return x.to.some(function(t){return t.st==='bad'})?'bad':x.to.some(function(t){return t.st==='wait'})?'wait':'ok'}
+var PL={ok:['p-ok','ส่งแล้ว'],wait:['p-wait','กำลังส่ง'],bad:['p-bad','ส่งไม่ถึง']};
+function one(x){var s=st(x),p=PL[s],m=x.ref?x.msg.replace('คำขอ '+x.ref+' ',''):x.msg,bad=x.to.filter(function(t){return t.st==='bad'});
+  return '<li><time>'+new Date(x.at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'})+'</time><div><b>'+esc(m)+'</b><i>'+(x.ref?'<a href="#req/'+encodeURIComponent(x.ref)+'">'+esc(x.ref)+'</a> · ':'')+'ถึง '+x.to.map(function(t){return esc(t.nick||t.name)+(t.via?' (ส่งให้ '+esc(t.via)+' แทน)':'')}).join(', ')+'</i>'+bad.map(function(t){return '<i class="er">'+esc(t.nick||t.name)+': '+esc(t.err||'ส่งไม่สำเร็จ')+'</i>'}).join('')+'</div><span class="pill '+p[0]+'">'+p[1]+'</span></li>'}
+function draw(){var b=$('nfLive');if(!b||VIEW!=='notif')return;if(!D){b.innerHTML='<div class="card empty">'+(msg?esc(msg)+'<br><button class="btn" data-nf="again" style="margin-top:10px">ลองใหม่</button>':'กำลังโหลดข้อมูล…')+'</div>';return}
+  var w=D.week,nb=D.items.filter(function(x){return st(x)==='bad'}).length,L=D.items.filter(function(x){return !F||st(x)==='bad'}),g='',h='';
+  L.slice(0,N).forEach(function(x){var k=day(new Date(x.at));if(k!==g){h+=(g?'</ul>':'')+'<h4>'+dayName(k)+'</h4><ul class="nf-l">';g=k}h+=one(x)});if(g)h+='</ul>';
+  b.innerHTML='<div class="nf">'+(msg?'<p class="small" style="color:var(--bad)">'+esc(msg)+'</p>':'')+
+    '<section class="card"><div class="nf-s"><i class="'+(D.on?(w.bad?'w':'g'):'r')+'"></i><div><b>'+(D.on?(w.bad?'มีอีเมลส่งไม่ถึง '+w.bad+' ฉบับ':w.ok||w.wait?'ระบบแจ้งเตือนทำงานปกติ':'เปิดแจ้งเตือนอยู่'):'ปิดการแจ้งเตือนอยู่')+'</b><span>7 วันที่ผ่านมา '+(w.ok?'ส่งแล้ว '+w.ok+' ฉบับ':'ยังไม่มีเรื่องให้แจ้ง')+(w.wait?' · กำลังส่ง '+w.wait:'')+'</span></div></div>'+(D.test?'<p class="nf-t">ช่วงทดสอบ: อีเมลของผู้บริหารส่งให้ผู้ดูแลระบบแทน</p>':'')+'</section>'+
+    '<section class="card"><div class="nf-h"><h3>ส่งล่าสุด</h3><div><button class="btn sm'+(F?'':' pri')+'" data-nf="all">ทั้งหมด</button> <button class="btn sm'+(F?' pri':'')+'" data-nf="bad">ส่งไม่ถึง'+(nb?' · '+nb:'')+'</button></div></div>'+(h||'<p class="empty">'+(F?'ไม่มีอีเมลที่ส่งไม่ถึง':'ยังไม่มีการแจ้งเตือน')+'</p>')+(L.length>N?'<button class="btn nf-m" data-nf="more">ดูเพิ่ม</button>':'')+'</section>'+
+    '<section class="card"><h3>แจ้งเรื่องอะไรบ้าง</h3><p class="small muted">คำขอเบิกเงิน · ส่งทางอีเมลทันที</p><dl class="nf-r">'+ON.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>'}).join('')+'</dl><details><summary>ระบบที่ยังไม่เปิดแจ้งเตือน ('+OFF.length+')</summary><p>'+OFF.join(' · ')+'</p></details></section></div>'}
+VIEWS.notif=function(){return ME?'<div id="nfLive"></div>':old()};
+VIEWS.notif.after=function(){if(!ME){if(old.after)old.after();return}draw();if(!D||Date.now()-at>3e4)load()};
+document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-nf]');if(!el||!ME)return;var a=el.dataset.nf;if(a==='again'){msg='';D=null;draw();load();return}if(a==='more')N+=20;else{F=a==='bad'?'bad':'';N=10}draw()});
+var lo=logout;logout=function(){seq++;busy=0;D=null;F='';N=10;msg='';lo()};
 })();
 
 /* Push Media Center · เมนู "รายรับ-รายจ่าย" ข้อมูลจริง (Worker /app/income/*) · ใช้เมื่อล็อกอินจริง (ME) · โหมดทดลองยังใช้ข้อมูลตัวอย่าง
@@ -6838,7 +6872,7 @@ if(typeof statusPill==='function'){var sp=statusPill;statusPill=function(r){var 
 var DESC={home:'ภาพรวมงานและตัวเลขสำคัญวันนี้',inbox:'คำขอที่รอคุณพิจารณา',pc:'เบิกค่าใช้จ่ายย่อย · Push Media',pl:'เบิกค่าใช้จ่ายย่อย · Push Logix',adv:'ยืมเงินล่วงหน้าไปหน้างาน · Push Media',pladv:'ยืมเงินล่วงหน้าไปหน้างาน · Push Logix',
  clr:'เคลียร์เงินยืมพร้อมแนบใบเสร็จ · Push Media',plclr:'เคลียร์เงินยืมพร้อมแนบใบเสร็จ · Push Logix',room:'จองห้องประชุมและดูตารางห้อง',finrep:'สรุปคำขอเบิกทุกประเภท',income:'รายรับ รายจ่าย และการเก็บเงิน จาก PEAK',
  comm:'ค่าคอมมิชชั่นฝ่ายขาย',track:'สถานะสินค้านำเข้า งวดโอน และ Forward',tracklist:'แผนวางบิลรายงวดของแต่ละโปรเจกต์',peak:'เอกสารและข้อมูลหลักจาก PEAK',webhook:'การแจ้งเตือนทันทีจาก PEAK เมื่อเอกสารเปลี่ยน',odoo:'คู่ใช้งานจริง: ส่งผู้ติดต่อ สินค้า และ PO จาก Odoo ไป PEAK',p2o:'คู่ทดสอบ: Odoo dev ⇄ PEAK UAT ทั้ง 2 ทาง',
- people:'รายชื่อพนักงานจากระบบ HR',notif:'กฎและประวัติการแจ้งเตือน',audit:'ประวัติการแก้ไขข้อมูลทุกระบบ',perm:'สิทธิ์ของทุกระบบและสายอนุมัติ',backup:'สำรองฐานข้อมูลไป Google Drive ทุกคืน'};
+ people:'รายชื่อพนักงานจากระบบ HR',notif:'อีเมลที่ระบบส่งให้พนักงาน',audit:'ประวัติการแก้ไขข้อมูลทุกระบบ',perm:'สิทธิ์ของทุกระบบและสายอนุมัติ',backup:'สำรองฐานข้อมูลไป Google Drive ทุกคืน'};
 var top=document.querySelector('.top'),h1=$('pageTitle'),tw=document.createElement('div'),sub=document.createElement('div'),act=document.createElement('div');
 tw.className='pg-tw';sub.className='pg-sub';act.className='pg-act';h1.parentNode.insertBefore(tw,h1);tw.appendChild(h1);tw.appendChild(sub);
 var who=top.querySelector('.who');who.insertBefore(act,who.firstChild);
@@ -6857,7 +6891,7 @@ if(!/[?&]demo=1/.test(location.search)){var dt=document.querySelector('#login de
 var dn=document.querySelector('#login .demo-note');if(dn){dn.className='demo-note lg-welcome';dn.innerHTML='ยินดีต้อนรับ · เข้าด้วยบัญชี Google ของบริษัท (@push.co.th หรือ @pushlogix.com) หรือเข้าผ่าน pct ด้วย LINE · ระบบตรวจสิทธิ์จากรายชื่อพนักงานใน HR'}
 iconize(document.getElementById('login'));
 /* แถบบนสุดเมื่อล็อกอินจริง: ไม่มีคำว่า "โหมดทดลอง" · เขียว = ข้อมูลจริง · เหลือง = หน้านี้ยังเป็นข้อมูลตัวอย่าง */
-var SMP={room:1,track:1,notif:1,audit:1};
+var SMP={room:1,track:1,audit:1};
 function stamp(){var b=chip;if(!b)return;b.style.background=b.style.color='';if(!ME){b.classList.remove('real');b.textContent='โหมดทดลอง';b.title='ข้อมูลตัวอย่าง · กดเพื่อล้างข้อมูลทดลอง';return}
   if(/โหมดทดลอง/.test(b.textContent))b.textContent=SMP[VIEW]||VIEW==='income'&&S.incCo==='pl'?'⚠️ หน้านี้ยังเป็นข้อมูลตัวอย่าง ยังไม่ใช่ข้อมูลจริง':'✅ ข้อมูลจริง';
   if(ME.nosave&&{tracklist:1,income:1,comm:1}[VIEW]){b.classList.remove('real');b.style.background='#fef3c7';b.style.color='#92400e';b.textContent='🧪 ทดสอบ · แก้แล้วไม่บันทึก';b.title='ข้อมูลจริง แต่การแก้ไขในหน้านี้จะไม่ถูกบันทึก · โหลดหน้าใหม่แล้วกลับเป็นค่าเดิม';return}

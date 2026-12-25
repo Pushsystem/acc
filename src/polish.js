@@ -54,7 +54,7 @@ if(typeof statusPill==='function'){var sp=statusPill;statusPill=function(r){var 
 var DESC={home:'ภาพรวมงานและตัวเลขสำคัญวันนี้',inbox:'คำขอที่รอคุณพิจารณา',pc:'เบิกค่าใช้จ่ายย่อย · Push Media',pl:'เบิกค่าใช้จ่ายย่อย · Push Logix',adv:'ยืมเงินล่วงหน้าไปหน้างาน · Push Media',pladv:'ยืมเงินล่วงหน้าไปหน้างาน · Push Logix',
  clr:'เคลียร์เงินยืมพร้อมแนบใบเสร็จ · Push Media',plclr:'เคลียร์เงินยืมพร้อมแนบใบเสร็จ · Push Logix',room:'จองห้องประชุมและดูตารางห้อง',finrep:'สรุปคำขอเบิกทุกประเภท',income:'รายรับ รายจ่าย และการเก็บเงิน จาก PEAK',
  comm:'ค่าคอมมิชชั่นฝ่ายขาย',track:'สถานะสินค้านำเข้า งวดโอน และ Forward',tracklist:'แผนวางบิลรายงวดของแต่ละโปรเจกต์',peak:'เอกสารและข้อมูลหลักจาก PEAK',webhook:'การแจ้งเตือนทันทีจาก PEAK เมื่อเอกสารเปลี่ยน',odoo:'คู่ใช้งานจริง: ส่งผู้ติดต่อ สินค้า และ PO จาก Odoo ไป PEAK',p2o:'คู่ทดสอบ: Odoo dev ⇄ PEAK UAT ทั้ง 2 ทาง',
- people:'รายชื่อพนักงานจากระบบ HR',notif:'กฎและประวัติการแจ้งเตือน',audit:'ประวัติการแก้ไขข้อมูลทุกระบบ',perm:'สิทธิ์ของทุกระบบและสายอนุมัติ',backup:'สำรองฐานข้อมูลไป Google Drive ทุกคืน'};
+ people:'รายชื่อพนักงานจากระบบ HR',notif:'อีเมลที่ระบบส่งให้พนักงาน',audit:'ประวัติการแก้ไขข้อมูลทุกระบบ',perm:'สิทธิ์ของทุกระบบและสายอนุมัติ',backup:'สำรองฐานข้อมูลไป Google Drive ทุกคืน'};
 var top=document.querySelector('.top'),h1=$('pageTitle'),tw=document.createElement('div'),sub=document.createElement('div'),act=document.createElement('div');
 tw.className='pg-tw';sub.className='pg-sub';act.className='pg-act';h1.parentNode.insertBefore(tw,h1);tw.appendChild(h1);tw.appendChild(sub);
 var who=top.querySelector('.who');who.insertBefore(act,who.firstChild);
@@ -73,7 +73,7 @@ if(!/[?&]demo=1/.test(location.search)){var dt=document.querySelector('#login de
 var dn=document.querySelector('#login .demo-note');if(dn){dn.className='demo-note lg-welcome';dn.innerHTML='ยินดีต้อนรับ · เข้าด้วยบัญชี Google ของบริษัท (@push.co.th หรือ @pushlogix.com) หรือเข้าผ่าน pct ด้วย LINE · ระบบตรวจสิทธิ์จากรายชื่อพนักงานใน HR'}
 iconize(document.getElementById('login'));
 /* แถบบนสุดเมื่อล็อกอินจริง: ไม่มีคำว่า "โหมดทดลอง" · เขียว = ข้อมูลจริง · เหลือง = หน้านี้ยังเป็นข้อมูลตัวอย่าง */
-var SMP={room:1,track:1,notif:1,audit:1};
+var SMP={room:1,track:1,audit:1};
 function stamp(){var b=chip;if(!b)return;b.style.background=b.style.color='';if(!ME){b.classList.remove('real');b.textContent='โหมดทดลอง';b.title='ข้อมูลตัวอย่าง · กดเพื่อล้างข้อมูลทดลอง';return}
   if(/โหมดทดลอง/.test(b.textContent))b.textContent=SMP[VIEW]||VIEW==='income'&&S.incCo==='pl'?'⚠️ หน้านี้ยังเป็นข้อมูลตัวอย่าง ยังไม่ใช่ข้อมูลจริง':'✅ ข้อมูลจริง';
   if(ME.nosave&&{tracklist:1,income:1,comm:1}[VIEW]){b.classList.remove('real');b.style.background='#fef3c7';b.style.color='#92400e';b.textContent='🧪 ทดสอบ · แก้แล้วไม่บันทึก';b.title='ข้อมูลจริง แต่การแก้ไขในหน้านี้จะไม่ถูกบันทึก · โหลดหน้าใหม่แล้วกลับเป็นค่าเดิม';return}
