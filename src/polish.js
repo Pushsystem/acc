@@ -61,7 +61,7 @@ var who=top.querySelector('.who');who.insertBefore(act,who.firstChild);
 // ป้ายข้อมูลจริง / ตัวอย่าง: ย้ายจากแถบบนสุดมาเป็นป้ายเล็กข้างปุ่มโหมดมืด · กดเพื่อดูรายละเอียด
 var chip=document.querySelector('.banner');if(chip){chip.classList.add('chip');chip.setAttribute('role','button');chip.tabIndex=0;who.insertBefore(chip,act);
   chip.onclick=function(e){e.preventDefault();if(!ME)resetDemo();else toast(chip.title)};chip.onkeydown=function(e){if(e.key==='Enter'||e.key===' ')chip.onclick(e)}}
-function head(){sub.textContent=DESC[VIEW]||'';var a='<button class="pg-theme" title="สลับโหมดมืด / สว่าง" onclick="pmTheme()">'+svg(dark()?'sun':'moon')+'</button>';if(act.innerHTML!==a)act.innerHTML=a}
+function head(){sub.textContent=DESC[VIEW]||'';var a=(window.pmLangBtn?pmLangBtn():'')+'<button class="pg-theme" title="สลับโหมดมืด / สว่าง" onclick="pmTheme()">'+svg(dark()?'sun':'moon')+'</button>';if(act._h!==a){act.innerHTML=a;act._h=a}}
 // 6 ตารางยาว: กรอบสูงพอดีจอ หัวตารางติดบน (ไม่เบลอ เพื่อให้เลื่อนลื่น)
 function tables(){document.querySelectorAll('.page .tbl-wrap').forEach(function(w){var n=w.querySelectorAll('tbody tr').length;w.classList.toggle('tall',n>15&&w.id!=='tlWrap'&&!w.dataset.stk)})}
 // 7 โหมดมืด

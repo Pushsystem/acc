@@ -151,3 +151,6 @@ html.pm-dark .tg-table .tgv-num{color:#5C4A00}html.pm-dark .tg-table td.tg-sel{b
 html.pm-dark .tg-table td.tg-state.bad{color:#FF9A91}html.pm-dark .tg-table thead th{border-bottom-color:#3A5068}
 /* Due รับเงินน่าจะพิมพ์ผิด */
 .due-w{color:var(--warn);font-size:11px;line-height:1.35;margin-top:2px;white-space:normal;max-width:240px}.due-w:empty{display:none}input.dc.due-x{border:2px solid var(--bad)!important}
+.pg-act{display:flex;align-items:center;gap:8px}.pg-lang{display:inline-flex;height:34px;box-sizing:border-box;padding:3px;gap:2px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.pg-lang button{border:0;background:none;color:var(--muted);font:600 12px Prompt,sans-serif;padding:0 8px;border-radius:7px;cursor:pointer}html:not([lang=en]) .pg-lang [lang=th],html[lang=en] .pg-lang [lang=en]{background:var(--blue);color:#fff}
+.login-box{position:relative}.lg-lang{position:absolute;top:14px;right:14px}.sb-lang{display:none}
+@media (max-width:560px){.pg-act .pg-lang{display:none}.sb-lang{display:block;margin-top:10px}.sb-lang .pg-lang{display:flex}.sb-lang .pg-lang button{flex:1}.login-box .brand{margin-top:26px}}
