@@ -1,4 +1,7 @@
 {
+"ผู้ติดต่อใหม่ใน PEAK ตั้งแต่ # ม.ค. # → สร้างใน Odoo":"New contacts in PEAK from # Jan # → created in Odoo",
+"รายที่มีใน Odoo แล้วไม่ถูกแก้ (ขึ้นเป็น “ข้าม”)":"Contacts already in Odoo are not edited (shown as “Skipped”)",
+"เปลี่ยนเป็นเขียนจริงลง Odoo จริง? (รายการต่อไปจะสร้างผู้ติดต่อใหม่ใน Odoo จริง)":"Switch to real writing to Odoo live? (later items will create new contacts in Odoo live)",
 "ผู้ติดต่อที่มีใน PEAK แล้วไม่ถูกแก้ทับ":"Contacts already in PEAK are not overwritten",
 "Odoo จริง → PEAK จริง (ผู้ติดต่อ":"Odoo live → PEAK live (contacts",
 "PEAK จริง → Odoo จริง (ผู้ติดต่อ)":"PEAK live → Odoo live (contacts)",
