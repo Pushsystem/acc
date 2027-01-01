@@ -25,7 +25,7 @@ body{background:#EEF4FB!important}
 .page .card .card,.page .card .tbl-wrap,.page .tbl-wrap .card{background:rgba(255,255,255,.45)!important;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)!important}
 /* ตาราง */
 .page th{background:rgba(249,252,255,.88)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.page tbody tr:hover{background:rgba(24,119,219,.06)}
+.page tbody tr:hover{background:rgba(var(--br,24,119,219),.06)}
 .page td{border-color:rgba(110,145,180,.12)!important}
 /* แท็บ / ปุ่มเลือก / ช่องกรอก */
 .rq-ty,.rq-co{background:rgba(255,255,255,.6)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 18px rgba(52,121,190,.08)}
@@ -35,7 +35,7 @@ body{background:#EEF4FB!important}
 .modal .box{background:rgba(255,255,255,.94)!important;backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 30px 70px rgba(20,70,120,.28)!important}
 .toast{background:rgba(43,50,58,.82)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 /* แถบซ้าย: ฟ้าโปร่งเล็กน้อยให้เห็นแสงด้านหลัง */
-.side{background:linear-gradient(180deg,rgba(38,138,236,.96) 0%,rgba(18,104,198,.97) 100%)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.side{background:linear-gradient(180deg,rgba(38,138,236,.96) 0%,rgba(var(--br,18,104,198),.97) 100%)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 /* เครื่องที่ไม่รองรับการเบลอ: ใช้พื้นทึบขึ้นแทน */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.page .card:not([style*="background"]),.page .tbl-wrap:not([style*="background"]){background:rgba(255,255,255,.92)!important}.top{background:rgba(255,255,255,.95)!important}}
 @media (prefers-reduced-motion:reduce){#app::before{animation:none}}

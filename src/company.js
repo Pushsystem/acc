@@ -17,10 +17,12 @@ commPendingCount=function(){return coCur()==='pl'?0:_cp()};
 function inboxOf(c){return _mi().filter(function(r){return isCo(r,c)}).length}
 function navFor(c){return NAV0.map(function(g){return Object.assign({},g,{items:g.items.filter(function(i){
   if(g.k==='req')return RQC[c].indexOf(i[0])>=0;return !(c==='pl'&&PMO[i[0]])})})}).filter(function(g){return g.items.length})}
+// สีทั้งเว็บตามบริษัท (theme-pl.css) · หน้า login ใช้สีเดิมเสมอ
+function theme(c){document.documentElement.classList.toggle('co-pl',c==='pl');var m=document.querySelector('meta[name=theme-color]');if(m)m.content=c==='pl'?'#132B4F':'#1877DB'}
 function sync(){
   var c=coCur();
   if(!lock()){var w=RQC.pl.indexOf(VIEW)>=0?'pl':(RQC.pm.indexOf(VIEW)>=0||PMO[VIEW])?'pm':'';if(w&&w!==c){store('pmc_co',w);c=w}}
-  NAV=navFor(c);S.incCo=c;
+  NAV=navFor(c);S.incCo=c;theme(c);
   if(SUB&&(VIEW==='finrep'||VIEW==='tracklist'))SUB.co=CN[c];
 }
 // ซ่อนตัวกรอง / ปุ่มสลับบริษัทเดิมในหน้าต่างๆ
@@ -48,5 +50,5 @@ window.coSet=function(k){
   toast('🏢 '+CN[k]);
 };
 var _r=render;render=function(){if(ROLE)sync();_r();clean();draw()};
-var _lo=logout;logout=function(){OPEN=false;var b=$('sbCo');if(b)b.remove();_lo()};
+var _lo=logout;logout=function(){OPEN=false;theme('pm');var b=$('sbCo');if(b)b.remove();_lo()};
 })();

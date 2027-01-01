@@ -14,7 +14,7 @@
 .pm-m td.c,.pm-m th.c{text-align:center}.pm-m th.c{white-space:normal;min-width:84px;max-width:130px;vertical-align:bottom}.pm-y{color:var(--ok);font-weight:700}.pm-al{border-left:4px solid var(--warn)!important;padding:10px 14px}
 @media (max-width:560px){.pp-h{align-items:flex-start}.pp-av.l{width:84px;height:84px;font-size:30px}}
 .pp-av.m{width:44px;height:44px;font-size:16px}
-.pp-tb{width:100%}.pp-tb td{vertical-align:middle}.pp-tb .k{color:var(--muted);white-space:nowrap;width:1%}.pp-tb .em{overflow-wrap:anywhere}.pp-r{cursor:pointer}.pp-r:hover td{background:rgba(18,104,198,.06)}.pp-r.off{opacity:.65}
+.pp-tb{width:100%}.pp-tb td{vertical-align:middle}.pp-tb .k{color:var(--muted);white-space:nowrap;width:1%}.pp-tb .em{overflow-wrap:anywhere}.pp-r{cursor:pointer}.pp-r:hover td{background:rgba(var(--br,18,104,198),.06)}.pp-r.off{opacity:.65}
 .pp-w{display:flex;gap:12px;align-items:center}.pp-w>span:last-child{min-width:0}.pp-w .pp-l{font-weight:600;color:var(--ink)}.pp-w i{display:block;font-style:normal;font-size:12.5px;color:var(--muted);line-height:1.4}.pp-w .mb{display:none}.pp-w i,.pp-tb td{white-space:normal}
 /* ผังองค์กร: เส้นเชื่อมสีเดียว --ol */
 .oc-top,.oc-s{--ol:#9DB4CB}.oc-s{margin-top:12px}.oc-x{overflow-x:auto;padding-bottom:6px}
