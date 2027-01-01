@@ -1,6 +1,6 @@
 /* Push Media Center · มือถือ (2027-01-01) · ทุกกฎอยู่ใน @media ไม่เกิน 860px เท่านั้น จอคอมไม่เปลี่ยน
  * หัว + แถบเมนูล่าง · แท็บเมนูย่อยแถวเดียวเลื่อนได้ · การ์ดตัวเลข 2 คอลัมน์ · ตารางกว้างตรึงคอลัมน์แรก · ใบเบิกเป็นการ์ด · หน้าต่างขึ้นจากล่าง */
-.mb-bar,.mb-x,.sb-th{display:none}
+.mb-bar,.mb-x,.sb-th,.mb-sub{display:none}
 @media screen and (max-width:860px){
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{-webkit-tap-highlight-color:rgba(24,119,219,.12)}
@@ -28,14 +28,25 @@ body.side-open .side{box-shadow:0 0 0 200vmax rgba(8,20,36,.5)!important}
 .mb-bar i{position:absolute;top:3px;left:calc(50% + 5px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#E5484D;color:#fff;font:700 10.5px/17px Prompt,sans-serif;text-align:center}
 .page{padding:8px 12px calc(84px + env(safe-area-inset-bottom))!important}
 .toast{bottom:calc(72px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px)}
-/* แท็บ: แถวเดียว เลื่อนซ้ายขวา */
-.page .trk-nav{flex-wrap:nowrap!important;overflow-x:auto;gap:4px!important;margin:0 -12px 10px!important;padding:2px 12px 8px!important;scrollbar-width:none;overscroll-behavior-x:contain}
-.page .trk-nav::-webkit-scrollbar,.page .tabs::-webkit-scrollbar{display:none}
-.page .trk-nav>*{flex:none!important;white-space:nowrap}.page .trk-nav .sp{display:none}.page .trk-nav .trk-g{flex-wrap:nowrap!important}
-.page .trk-nav .trk-g>span{padding-left:6px}.page .trk-nav .trk-g+.trk-g{border-left:1px solid var(--line)}
-.page .trk-nav .trk-tab{min-height:38px;padding:6px 11px;font-size:14px;white-space:nowrap}
+/* เมนูย่อย: ปุ่มใหญ่ติดใต้หัว กดแล้วเห็นทั้งหมด (mobile.js) · เมนูน้อยพอดีแถว = ปุ่มครบทุกอัน */
+.mb-sub{position:sticky;top:60px;z-index:9;display:flex;align-items:center;gap:10px;width:100%;min-height:54px;margin:0 0 10px;padding:7px 8px 7px 14px;border:1.5px solid #1877DB;border-radius:14px;background:var(--card,#fff);color:var(--ink);box-shadow:0 6px 18px rgba(24,119,219,.16);text-align:left}
+.mb-sub:active{transform:scale(.985)}
+.mb-sub .t{flex:1;min-width:0}.mb-sub small{display:block;font-size:11.5px;line-height:1.3;color:var(--muted)}
+.mb-sub b{display:block;font:600 15.5px/1.4 Prompt,Sarabun,sans-serif;color:#1268C6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.pm-dark .mb-sub b{color:#7CC0FF}
+.mb-sub .a{flex:none;display:flex;align-items:center;gap:5px;padding:8px 9px 8px 12px;border-radius:10px;background:#1877DB;color:#fff;font:600 13px Prompt,Sarabun,sans-serif}
+.mb-sub .a i{font-style:normal;min-width:19px;padding:0 5px;border-radius:9px;background:rgba(255,255,255,.25);font-size:11.5px;line-height:18px;text-align:center}.mb-sub .a svg{width:16px;height:16px}
+.page .trk-nav{flex-wrap:wrap!important;gap:8px!important;margin:0 0 10px!important;padding:0!important;border:0!important}
+.page .mb-pk .trk-g,.page .mb-pk .trk-crumb,.page .mb-pk .tab,.page .mb-pk>.sp,.page .mb-no{display:none!important}
+.page .mb-pk.tabs{flex-wrap:wrap;gap:8px;border:0;overflow:visible;margin-bottom:12px}
 .page .trk-nav .tl-smb{margin-left:0!important}
-.page .tabs{scrollbar-width:none;overscroll-behavior-x:contain;max-width:100%}.page .tabs .tab{flex:none;min-height:42px}
+.page .tabs:not(.mb-pk){gap:6px;border:0;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.page .tabs:not(.mb-pk) .tab{flex:1 0 auto;min-height:42px;padding:8px 12px;border:1px solid var(--line)!important;border-radius:11px;background:var(--card);color:var(--ink)!important}
+.page .tabs:not(.mb-pk) .tab.on{background:#1877DB;border-color:#1877DB!important;color:#fff!important}
+.page .tabs.mb-g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible}.page .tabs.mb-g4 .tab{min-width:0;min-height:48px;white-space:normal;line-height:1.3;font-size:14px}.page .tabs .tab.on .pill{background:#fff!important}
+.mb-sl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;clear:both}
+.mb-sl .g{grid-column:1/-1;margin-top:8px;font:600 13px Prompt,Sarabun,sans-serif;color:var(--muted)}.mb-sl .g:first-child{margin-top:0}
+.mb-sl button{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:52px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 14px/1.35 Prompt,Sarabun,sans-serif;text-align:left}
+.mb-sl button.on{background:#1877DB;border-color:#1877DB;color:#fff}.mb-sl svg,.mb-sub b svg{width:18px;height:18px;flex:none;vertical-align:-3px}
 /* การ์ดตัวเลข 2 คอลัมน์ */
 .page .cards,.page .dv-k{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
 .page .cards>:last-child:nth-child(odd),.page .dv-k>:last-child:nth-child(odd){grid-column:1/-1}
@@ -93,7 +104,7 @@ table.mb-stk>*>tr>.mb-c1:not(.mb-own){background:linear-gradient(var(--mb-r,tran
 #pdBox .pd-opt{min-height:44px}
 /* สลับระบบ */
 .app-pop{position:fixed!important;right:12px!important;left:auto!important;top:60px!important;max-width:calc(100vw - 24px)}
-.page .mt-bar{margin-left:-12px!important;margin-right:-12px!important}#mtCard{scroll-margin-top:62px}
+.page .mt-bar{margin-left:-12px!important;margin-right:-12px!important}#mtCard{scroll-margin-top:124px}
 /* การ์ดกราฟหน้าแรก / รายงาน */
 .page .hl,.page .hc{padding:14px!important}.hl-h,.hc-h{flex-wrap:wrap}
 .page .trk-nav+.row,.page .tabs+.row{gap:8px}
