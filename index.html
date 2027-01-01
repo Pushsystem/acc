@@ -6,6 +6,12 @@
 <title>Finance &amp; Accounting</title>
 <meta name="theme-color" content="#1877DB">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=20261226">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/app-180.png?v=20270101">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Push F&amp;A">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>/* ก่อนวาดหน้า: มีบัตรจาก pct หรือยังล็อกอินอยู่ → แสดงหน้ารอแทนหน้าล็อกอิน · ใช้โหมดมืดตั้งแต่เฟรมแรก */
 (function(){var d=document.documentElement;try{if(JSON.parse(localStorage.getItem('pmc_theme')||'null')==='dark')d.classList.add('pm-dark');
 var a=JSON.parse(localStorage.getItem('pmc_auth')||'null');if(/[?&]pct_ticket=/.test(location.search)||(a&&a.token&&a.exp>new Date().toISOString()))d.classList.add('pm-boot')}catch(e){}})();</script>
@@ -724,6 +730,108 @@ html.pm-dark .nf-l a,html.pm-dark .pp-d a{color:#7CC0FF}
 .nf-cs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.nf-c{display:inline-flex;align-items:center;gap:2px;padding:3px 4px 3px 12px;border-radius:99px;background:var(--blue-soft);color:var(--blue);font-size:13px}.nf-c button{border:0;background:none;color:inherit;font-size:17px;line-height:1;padding:3px 7px;cursor:pointer;border-radius:50%}
 .nf-pv{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;max-height:230px;overflow:auto}.nf-pv b{display:block;margin:8px 0 2px}.nf-pv b:first-child{margin-top:0}.nf-pv span{display:block;padding:2px 0;overflow-wrap:anywhere}
 @media (max-width:560px){.nf-t2 li{flex-wrap:wrap}.nf-t2 div{flex:1 1 100%}.nf-nb{display:none}}
+
+/* Push Media Center · มือถือ (2027-01-01) · ทุกกฎอยู่ใน @media ไม่เกิน 860px เท่านั้น จอคอมไม่เปลี่ยน
+ * หัว + แถบเมนูล่าง · แท็บเมนูย่อยแถวเดียวเลื่อนได้ · การ์ดตัวเลข 2 คอลัมน์ · ตารางกว้างตรึงคอลัมน์แรก · ใบเบิกเป็นการ์ด · หน้าต่างขึ้นจากล่าง */
+.mb-bar,.mb-x,.sb-th{display:none}
+@media screen and (max-width:860px){
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:rgba(24,119,219,.12)}
+button,a,select,label,.btn,.tab,.nav{touch-action:manipulation}
+body.side-open,body:has(#modal.show){overflow:hidden}
+/* หัว */
+.top{padding:8px 12px!important;gap:8px!important}
+.top .who{gap:8px!important;flex:none}.top .pg-tw{flex:1 1 0;min-width:0}
+#pageTitle{font-size:16.5px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-btn{width:38px;height:38px;padding:0!important;flex:none}
+.pg-act .pg-theme,.pg-act .pg-lang{display:none}.pg-act{margin:0!important}.pg-act:not(:has(>:not(.pg-theme):not(.pg-lang))){display:none}
+.sb-lang{display:block!important;margin-top:10px}.sb-lang .pg-lang{display:flex}.sb-lang .pg-lang button{flex:1}
+.banner.chip{padding:4px 8px!important;font-size:11px;max-width:112px;overflow:hidden;text-overflow:ellipsis}
+/* เมนูซ้าย */
+.side{width:min(82vw,300px)!important;z-index:45!important;padding:18px 14px calc(14px + env(safe-area-inset-bottom))!important;height:100dvh}
+body.side-open .side{box-shadow:0 0 0 200vmax rgba(8,20,36,.5)!important}
+.side .brand{padding-bottom:14px!important}.side .nav{min-height:44px}.side .nav.nav-s{min-height:40px}
+.sb-th{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:9px;border:0;border-radius:10px;background:rgba(255,255,255,.15);color:#fff;font:600 13.5px Prompt,sans-serif}
+.sb-th svg{width:17px;height:17px}
+/* แถบเมนูล่าง */
+.mb-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--card,#fff);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(20,55,90,.08)}
+.mb-bar button{position:relative;flex:1 1 0;min-width:0;height:50px;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11px/1.2 Prompt,Sarabun,sans-serif;border-radius:10px;padding:0 2px}
+.mb-bar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb-bar svg{width:21px;height:21px}.mb-bar .on{color:#1268C6;background:var(--blue-soft)}html.pm-dark .mb-bar .on{color:#7CC0FF}
+.mb-bar i{position:absolute;top:3px;left:calc(50% + 5px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#E5484D;color:#fff;font:700 10.5px/17px Prompt,sans-serif;text-align:center}
+.page{padding:8px 12px calc(84px + env(safe-area-inset-bottom))!important}
+.toast{bottom:calc(72px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px)}
+/* แท็บ: แถวเดียว เลื่อนซ้ายขวา */
+.page .trk-nav{flex-wrap:nowrap!important;overflow-x:auto;gap:4px!important;margin:0 -12px 10px!important;padding:2px 12px 8px!important;scrollbar-width:none;overscroll-behavior-x:contain}
+.page .trk-nav::-webkit-scrollbar,.page .tabs::-webkit-scrollbar{display:none}
+.page .trk-nav>*{flex:none!important;white-space:nowrap}.page .trk-nav .sp{display:none}.page .trk-nav .trk-g{flex-wrap:nowrap!important}
+.page .trk-nav .trk-g>span{padding-left:6px}.page .trk-nav .trk-g+.trk-g{border-left:1px solid var(--line)}
+.page .trk-nav .trk-tab{min-height:38px;padding:6px 11px;font-size:14px;white-space:nowrap}
+.page .trk-nav .tl-smb{margin-left:0!important}
+.page .tabs{scrollbar-width:none;overscroll-behavior-x:contain;max-width:100%}.page .tabs .tab{flex:none;min-height:42px}
+/* การ์ดตัวเลข 2 คอลัมน์ */
+.page .cards,.page .dv-k{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.page .cards>:last-child:nth-child(odd),.page .dv-k>:last-child:nth-child(odd){grid-column:1/-1}
+.page .cards>.card,.page .dv-k>.card{padding:12px!important;min-width:0}
+.page .kpi .v,.page .dv-kc .v{font-size:clamp(15px,4.5vw,19px)!important;overflow-wrap:anywhere;line-height:1.3}
+.page .kpi .l{line-height:1.35}
+.page .kx{gap:9px!important}.page .kx .kx-ic{width:32px!important;height:32px!important}
+.page .dv-spark{width:64px;height:auto}
+.page .card{min-width:0}
+.page .cm-kp,.page .pk-kp{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.page .cm-kp>:last-child:nth-child(odd),.page .pk-kp>:last-child:nth-child(odd){grid-column:1/-1}
+.page .cm-kp>.card,.page .pk-kp>.card{margin:0!important;padding:12px!important}.page .cm-kp b,.page .pk-kp>.card>b{font-size:clamp(14px,4.2vw,18px)!important;overflow-wrap:anywhere}
+/* ฟอร์มและข้อมูลหลายคอลัมน์ → 2 คอลัมน์ */
+:is(.page,.modal) [style*="repeat(3,"]:not(table *),:is(.page,.modal) [style*="repeat(4,"]:not(table *),:is(.page,.modal) [style*="repeat(5,"]:not(table *),:is(.page,.modal) [style*="repeat(6,"]:not(table *){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+:is(.page,.modal) :is([style*="repeat(3,"],[style*="repeat(4,"],[style*="repeat(5,"],[style*="repeat(6,"])>[style*="span "]{grid-column:1/-1!important}
+.page [style*="minmax(380px"],.page [style*="minmax(340px"]{grid-template-columns:minmax(0,1fr)!important}
+.page [style*="align-items:flex-end;gap:6px;height:"]>div{min-width:0}
+.page .inc-t[style="min-width:0"]{table-layout:auto!important}.page .inc-t[style="min-width:0"] td.num{white-space:nowrap}
+.modal table:not(:has(>thead)){min-width:0!important}.modal table:not(:has(>thead)) td{white-space:normal!important;overflow-wrap:anywhere}
+.modal .box>table,.modal .box>.mb-sc>table{min-width:0!important}.modal .box>.mb-sc{overflow-x:auto}
+/* กราฟหน้าแรก */
+.hgrid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}.hgrid>.card{grid-column:auto!important}.hgrid svg{max-width:100%;height:auto;display:block;margin:0 auto}
+/* กล่องที่มีตารางอยู่ตรงๆ: เลื่อนในกล่อง หน้าไม่ล้น */
+.page .card:has(>table),.page .card>div:has(>table):not(.tg-scroll):not(.tbl-wrap){overflow-x:auto}
+.page .tbl-wrap,.page .card,.modal .tbl-wrap{-webkit-overflow-scrolling:touch}
+.page .tbl-wrap.tall{max-height:calc(100dvh - 190px)}
+/* ตารางกว้าง: ตรึงคอลัมน์แรก (คลาสใส่จาก mobile.js) */
+table.mb-stk>thead>tr:first-child>th:first-child,table.mb-stk>tbody>tr>td.mb-c1,table.mb-stk>tbody>tr>th.mb-c1,table.mb-stk>tfoot>tr>td.mb-c1{position:sticky!important;left:0;z-index:2;box-shadow:5px 0 7px -6px rgba(20,55,90,.45)}
+table.mb-stk>thead>tr:first-child>th:first-child{z-index:4!important;background-color:var(--card)!important}
+table.mb-stk>*>tr>.mb-c1:not(.mb-own){background:linear-gradient(var(--mb-r,transparent),var(--mb-r,transparent)),var(--card)!important}
+/* ช่องกรอก / ปุ่ม: นิ้วกดได้ */
+.page .btn,.modal .btn{min-height:40px}.page .btn.sm,.modal .btn.sm{min-height:36px}
+.page td .btn.sm{min-height:34px}
+.page .row>input:not([type=checkbox]):not([type=radio]),.page .row>select,.page .field input:not([type=checkbox]):not([type=radio]),.page .field select,.modal .field input:not([type=checkbox]):not([type=radio]),.modal .field select{min-height:42px}
+.page .row>input[type=search],.page .row>input[type=text],.page .row>input:not([type]){flex:1 1 200px;min-width:0;max-width:100%}
+.page select,.page input{max-width:100%}
+.page input[type=checkbox],.modal input[type=checkbox],.page input[type=radio],.modal input[type=radio]{width:19px;height:19px;flex:none;vertical-align:-4px}
+/* ใบเบิก: ตาราง → การ์ด */
+.mb-req{min-width:0!important}.mb-req,.mb-req>tbody{display:block}.mb-req>thead{display:none}
+.mb-req>tbody>tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:start}
+.mb-req>tbody>tr:last-child{border-bottom:0}
+.mb-req>tbody>tr>td{display:block;padding:0!important;border:0!important;min-width:0}
+.mb-req .q-c{grid-column:1;grid-row:1}.mb-req .q-c:empty{display:none!important}
+.mb-req .q-id{grid-column:2;grid-row:1}.mb-req tr:not(:has(.q-c input)) .q-id{grid-column:1/3}
+.mb-req .q-am{grid-column:3;grid-row:1;font:600 16px Prompt,sans-serif}
+.mb-req .q-pj,.mb-req .q-by,.mb-req .q-k{grid-column:1/-1}
+.mb-req .q-pj>div,.mb-req .q-by>div,.mb-req .q-id>div{display:inline;margin-left:6px}
+.mb-req .q-k{font-size:13px;color:var(--muted)}
+.mb-req .q-sp{grid-column:1/3;align-self:center}.mb-req .q-st{grid-column:3;text-align:right}
+.mb-req .q-ac{grid-column:1/-1;display:flex!important;gap:8px;margin-top:6px}.mb-req .q-ac .btn{flex:1;min-height:42px}
+/* หน้าต่าง: แผ่นขึ้นจากล่าง */
+.modal{padding:0!important;align-items:flex-end!important;overflow:hidden!important}
+.modal .box{max-width:none!important;width:100%;max-height:94dvh;overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0!important;padding:14px 14px calc(18px + env(safe-area-inset-bottom))!important}
+.modal .box:has(>.mb-x)>h2{padding-right:6px}
+.mb-x{display:grid;place-items:center;position:sticky;top:0;float:right;z-index:12;width:38px;height:38px;margin:-4px -4px 4px 8px;border:0;border-radius:50%;background:var(--head);color:var(--ink);box-shadow:0 2px 8px rgba(20,55,90,.16);font:600 17px/1 Prompt,sans-serif}
+#pdBox .pd-opt{min-height:44px}
+/* สลับระบบ */
+.app-pop{position:fixed!important;right:12px!important;left:auto!important;top:60px!important;max-width:calc(100vw - 24px)}
+.page .mt-bar{margin-left:-12px!important;margin-right:-12px!important}#mtCard{scroll-margin-top:62px}
+/* การ์ดกราฟหน้าแรก / รายงาน */
+.page .hl,.page .hc{padding:14px!important}.hl-h,.hc-h{flex-wrap:wrap}
+.page .trk-nav+.row,.page .tabs+.row{gap:8px}
+}
+@media print{.mb-bar,.mb-x{display:none!important}}
 </style>
 </head>
 <body>
@@ -1085,14 +1193,14 @@ function reqTable(list,showKind,bulk){
   if(!list.length)return '<div class="card empty">ยังไม่มีรายการ</div>';
   var canBulk=bulk&&list.some(canApprove),h='';
   if(canBulk)h+='<div class="row section"><label class="small"><input type="checkbox" onchange="var c=this.checked;document.querySelectorAll(\'.bk\').forEach(function(x){x.checked=c});bulkCount()"> เลือกทั้งหมด</label><span class="sp"></span><button class="btn ok" id="bulkBtn" onclick="bulkApprove()" disabled>อนุมัติที่เลือก (0)</button></div>';
-  h+='<div class="tbl-wrap"><table><thead><tr>'+(canBulk?'<th style="width:32px"></th>':'')+'<th>เลขที่</th>'+(showKind?'<th>ระบบ</th>':'')+'<th>ผู้ขอ</th><th>โปรเจกต์</th><th class="num">ยอดรวม</th><th>ขั้นตอน</th><th>สถานะ</th><th></th></tr></thead><tbody>';
+  h+='<div class="tbl-wrap"><table class="mb-req"><thead><tr>'+(canBulk?'<th style="width:32px"></th>':'')+'<th>เลขที่</th>'+(showKind?'<th>ระบบ</th>':'')+'<th>ผู้ขอ</th><th>โปรเจกต์</th><th class="num">ยอดรวม</th><th>ขั้นตอน</th><th>สถานะ</th><th></th></tr></thead><tbody>';
   list.forEach(function(r){
     var eo=canEditOwner(r);
-    h+='<tr>'+(canBulk?'<td>'+(canApprove(r)&&!needsRefund(r)?'<input type="checkbox" class="bk" value="'+r.id+'" onchange="bulkCount()">':'')+'</td>':'')+'<td><b>'+esc(r.id)+'</b><div class="muted small">'+esc(r.created.slice(0,10))+'</div></td>'+
-      (showKind?'<td>'+KINDS[r.kind].icon+' '+esc(KINDS[r.kind].short)+'</td>':'')+
-      '<td>'+esc(r.by)+'<div class="muted small">'+esc(r.dept)+'</div></td><td>'+esc(r.pno)+'<div class="muted small">'+esc(r.pname)+'</div></td>'+
-      '<td class="num">'+money(total(r))+'</td><td>'+stepBar(r)+'</td><td>'+statusPill(r)+(advClrState(r)?'<div style="margin-top:4px"><span class="pill '+advClrState(r)[0]+'" style="font-size:11px">'+esc(advClrState(r)[1])+'</span></div>':'')+'</td>'+
-      '<td style="white-space:nowrap"><button class="btn sm'+(canApprove(r)?' pri':'')+'" onclick="showReq(\''+r.id+'\')">'+(canApprove(r)?'พิจารณา':'ดู')+'</button>'+(eo?' <button class="btn sm" onclick="startEdit(\''+r.id+'\')">✏️ แก้ไข</button>':'')+(refundWait(r)&&r.by===me()?' <button class="btn sm pri" onclick="showReq(\''+r.id+'\')">💳 แนบสลิป</button>':'')+'</td></tr>';
+    h+='<tr>'+(canBulk?'<td class="q-c">'+(canApprove(r)&&!needsRefund(r)?'<input type="checkbox" class="bk" value="'+r.id+'" onchange="bulkCount()">':'')+'</td>':'')+'<td class="q-id"><b>'+esc(r.id)+'</b><div class="muted small">'+esc(r.created.slice(0,10))+'</div></td>'+
+      (showKind?'<td class="q-k">'+KINDS[r.kind].icon+' '+esc(KINDS[r.kind].short)+'</td>':'')+
+      '<td class="q-by">'+esc(r.by)+'<div class="muted small">'+esc(r.dept)+'</div></td><td class="q-pj">'+esc(r.pno)+'<div class="muted small">'+esc(r.pname)+'</div></td>'+
+      '<td class="num q-am">'+money(total(r))+'</td><td class="q-sp">'+stepBar(r)+'</td><td class="q-st">'+statusPill(r)+(advClrState(r)?'<div style="margin-top:4px"><span class="pill '+advClrState(r)[0]+'" style="font-size:11px">'+esc(advClrState(r)[1])+'</span></div>':'')+'</td>'+
+      '<td class="q-ac" style="white-space:nowrap"><button class="btn sm'+(canApprove(r)?' pri':'')+'" onclick="showReq(\''+r.id+'\')">'+(canApprove(r)?'พิจารณา':'ดู')+'</button>'+(eo?' <button class="btn sm" onclick="startEdit(\''+r.id+'\')">✏️ แก้ไข</button>':'')+(refundWait(r)&&r.by===me()?' <button class="btn sm pri" onclick="showReq(\''+r.id+'\')">💳 แนบสลิป</button>':'')+'</td></tr>';
   });
   return h+'</tbody></table></div>';
 }
@@ -2019,7 +2127,7 @@ function incCalc(year){
 }
 var INC_POP={};
 function incCell(v,key,cls,fmt){var id='ip'+Object.keys(INC_POP).length;INC_POP[id]=key;return '<td class="num'+(cls?' '+cls:'')+'"'+(key&&v?' style="cursor:pointer" onclick="incPop(\''+id+'\')" title="คลิกเพื่อดูรายการ"':'')+'>'+(fmt?fmt(v):money(v))+'</td>'}
-function incW(){var n=innerWidth<1600;return {n:n,lw:n?186:250,tw:n?110:128,min:n?1150:1480,fs:n?'11px':'12.5px',pd:n?'5px 4px':'6px 7px',cl:n?186:190,cm:n?78:76,ct:n?100:96,ca:n?120:124}}
+function incW(){var n=innerWidth<1600;return {n:n,lw:n?186:250,tw:n?110:128,min:isMobile()?1500:n?1150:1480,fs:n?'11px':'12.5px',pd:n?'5px 4px':'6px 7px',cl:n?186:190,cm:n?78:76,ct:n?100:96,ca:n?120:124}}
 function incCols(G){var W=incW(),h='<colgroup><col style="width:'+W.lw+'px">';for(var g=0;g<G;g++)h+='<col span="12"><col style="width:'+W.tw+'px">';return h+'</colgroup>'}
 function incTable(title,months,rows,opt){
   opt=opt||{};if(opt.groups)return incTableG(title,rows,opt);var h='<div class="card section inc-card"><h3 style="margin:0 0 10px">'+title+'</h3><div class="tbl-wrap"><table class="inc-t">'+(months.length===12?incCols(1):'')+'<thead>';
@@ -2143,7 +2251,7 @@ function colBar(cols,CH,O,ml,isF){
   h+='<span class="sep"></span><span class="small muted">แถว:</span>'+[['pct','% ต่อเดือน'],['fc','คาดการณ์'],['heat','ไล่สีตามยอด']].map(function(x){return '<button class="cb'+(O[x[0]]?' on':' off')+'" onclick="colOptTog(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
   return h+(CH.length?'<span class="small muted" style="margin-left:6px">ซ่อนอยู่ '+CH.length+' คอลัมน์ · ยอด “รวมรับแล้ว” ยังนับทุกเดือน</span>':'')+'</div>';
 }
-function colFit(n){var av=Math.max(900,innerWidth-(document.body.classList.contains('pin')?260:110)-90),l=av>1500?200:170,t=av>1500?112:100,per=(av-l-2*t)/Math.max(1,n),fs=Math.max(9,Math.min(12.5,(per-6)/7.4));return {l:l,t:t,fs:+fs.toFixed(1),pd:per<80?'4px 2px':'4px 4px'}}
+function colFit(n){var av=Math.max(isMobile()?1150:900,innerWidth-(document.body.classList.contains('pin')?260:110)-90),l=av>1500?200:170,t=av>1500?112:100,per=(av-l-2*t)/Math.max(1,n),fs=Math.max(9,Math.min(12.5,(per-6)/7.4));return {l:l,t:t,fs:+fs.toFixed(1),pd:per<80?'4px 2px':'4px 4px'}}
 var COLA=null;function colBtn(cols,CH,O,ml,isF){COLA=[cols,ml,isF];return '<div class="row" style="gap:8px;margin:2px 0 8px;align-items:center"><button class="btn sm" onclick="colCfg()" title="เลือกคอลัมน์ / แถวที่จะแสดง">⚙ ตั้งค่าตาราง</button>'+(CH.length?'<span class="small muted">ซ่อนอยู่ '+CH.length+' คอลัมน์ · <a href="#" onclick="colPreset(\'all\');return false">แสดงทั้งหมด</a></span>':'<span class="small muted">ชี้หัวคอลัมน์แล้วกด ✕ เพื่อซ่อนได้</span>')+'</div>'}
 function colCfg(){if(!COLA)return;var CH=S.colHide||[],O=S.colOpt||{pct:true,fc:true,heat:true};openModal('<h2>ตั้งค่าตารางรับชำระเงิน</h2>'+colBar(COLA[0],CH,O,COLA[1],COLA[2]).replace(/onclick="(col(?:Tog|Preset|OptTog)\([^)]*\))"/g,'onclick="$1;colCfg()"')+'<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal()">ปิด</button></div>');var b=$('modalBox');if(b)b.style.maxWidth='900px'}
 function colTog(c){var a=S.colHide||[],k=a.indexOf(c);if(k<0)a.push(c);else a.splice(k,1);S.colHide=a;save();render()}
@@ -4767,7 +4875,7 @@ window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(
  * โค้ดส่วนอื่นอ่าน textContent ได้ข้อความไทยเดิมเสมอ เงื่อนไขที่เทียบข้อความไทยจึงไม่พัง
  * เพิ่มข้อความไทยใหม่ในเว็บ → เพิ่มคำแปลใน assets/en.json ด้วย (ไม่มี = แสดงไทย) */
 (function(){
-var URL_EN='assets/en.json?v=7c78c8c3',H=document.documentElement,D=null,lang='th',ob=null,cache=new Map(),rec=new WeakMap(),
+var URL_EN='assets/en.json?v=0e2e973d',H=document.documentElement,D=null,lang='th',ob=null,cache=new Map(),rec=new WeakMap(),
   TH=/[\u0e00-\u0e3e\u0e40-\u0e7f]/,NUM=/\d[\d,.]*\d|\d/g,SKIP='script,style,textarea,.rq-doc,.no-i18n,[contenteditable="true"]',ATTR=['title','placeholder','aria-label','label'],
   
   /* ช่องที่เป็นชื่อคน: ไม่แปล (ชื่อเล่นบางคนตรงกับคำในระบบ) */
@@ -5497,7 +5605,7 @@ function chartOth(d,year){var T=OTH.map(function(o){return sum(d.oth[o[0]])}),al
   var mx=Math.max.apply(null,T.concat([1])),rows=OTH.map(function(o,k){var w=T[k]/mx*100;
     return '<div style="margin:10px 0"'+tip(o[1]+'|ยอด|฿'+money0(T[k])+'|สัดส่วน|'+(all?(T[k]/all*100).toFixed(1):'0')+'%')+'><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+o[3]+';margin-right:6px"></span><b>'+o[1]+'</b> <span class="small muted">'+o[2]+'</span></span><span><b>฿'+money0(T[k])+'</b> <span class="small muted">'+(all?(T[k]/all*100).toFixed(0):'0')+'%</span></span></div>'+
       '<div style="height:10px;border-radius:99px;background:color-mix(in srgb,'+o[3]+' 12%,transparent);margin-top:5px;overflow:hidden"><i class="dv-ob" style="display:block;height:100%;width:'+w.toFixed(1)+'%;border-radius:99px;background:'+o[3]+'"></i></div></div>'}).join('');
-  var W=640,H=230,pl=46,pr=10,pt=14,pb=26,iw=W-pl-pr,ih=H-pt-pb,n=d.n,cw=iw/12,tot=[],i;for(i=0;i<n;i++)tot.push(OTH.reduce(function(a,o){return a+d.oth[o[0]][i]},0));
+  var W=isMobile()?400:640,H=230,pl=46,pr=10,pt=14,pb=26,iw=W-pl-pr,ih=H-pt-pb,n=d.n,cw=iw/12,tot=[],i;for(i=0;i<n;i++)tot.push(OTH.reduce(function(a,o){return a+d.oth[o[0]][i]},0));
   var top=nice(Math.max.apply(null,tot.concat([1]))),sc=ih/top,bw=Math.min(14,cw*.3),s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="เงินจ่ายอื่น ๆ รายเดือน แยกประเภท">';
   for(var g=0;g<=4;g++){var v=top*g/4,yy=pt+ih-v*sc;s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)" stroke-width="1" opacity=".7"/><text x="'+(pl-6)+'" y="'+(yy+3.5)+'" text-anchor="end" class="dv-ax">'+mshort(v)+'</text>'}
   for(i=0;i<12;i++){var cx=pl+cw*i+cw/2,x=cx-bw/2;s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" class="dv-ax">'+MTH[i]+'</text>';if(i>=n)continue;
@@ -5548,7 +5656,7 @@ function bar3h(x,y,w,h,col,id){if(w<=0.5)return '';var d=Math.min(6,h*.32),e=d*.
     (w>6?'<rect x="'+(x+2)+'" y="'+(y+h*.16)+'" width="'+(w-4)+'" height="'+Math.max(2,h*.2)+'" rx="'+Math.max(1,h*.1)+'" fill="url(#dvhh)"/>':'')}
 function chartInOut(d,year){
   /* แบบ E3: เงินเข้าขึ้นบน เงินออกลงล่าง แท่งแคปซูล + ราง, เส้นสุทธิ */
-  var W=640,H=320,pl=50,pr=12,pt=14,pb=28,iw=W-pl-pr,ih=H-pt-pb,n=d.n,cw=iw/12,st=nice(Math.max.apply(null,d.cin.concat(d.cout,[1]))/2),top=2*st,mid=pt+ih/2,sc=(ih/2)/top,bw=Math.min(12,cw*.26);
+  var W=isMobile()?400:640,H=320,pl=50,pr=12,pt=14,pb=28,iw=W-pl-pr,ih=H-pt-pb,n=d.n,cw=iw/12,st=nice(Math.max.apply(null,d.cin.concat(d.cout,[1]))/2),top=2*st,mid=pt+ih/2,sc=(ih/2)/top,bw=Math.min(12,cw*.26);
   var y=function(v){return mid-v*sc},s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="เงินเข้า (บน) และเงินออก (ล่าง) รายเดือน พร้อมเส้นสุทธิ ปี '+year+'">';
   [-2,-1,0,1,2].forEach(function(k){var v=k*st;s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(k?'var(--dv-grid)':'var(--dv-axis)')+'" stroke-width="1"/><text x="'+(pl-8)+'" y="'+(y(v)+4)+'" text-anchor="end" class="dv-ax">'+mshort(Math.abs(v))+'</text>'});
   s+='<text x="'+(pl+4)+'" y="'+(pt+10)+'" class="dv-ax" style="font-size:10.5px">▲ เงินเข้า</text><text x="'+(pl+4)+'" y="'+(pt+ih-4)+'" class="dv-ax" style="font-size:10.5px">▼ เงินออก</text>';
@@ -5566,7 +5674,7 @@ function chartInOut(d,year){
 }
 function chartCum(d,year){
   var c=[],t=0;d.cin.forEach(function(v,i){t+=v-d.cout[i];c.push(t)});
-  var W=640,H=320,pl=50,pr=12,pt=18,pb=28,iw=W-pl-pr,ih=H-pt-pb,lo=Math.min(0,Math.min.apply(null,c.concat([0]))),hi=Math.max(0,Math.max.apply(null,c.concat([1])));
+  var W=isMobile()?400:640,H=320,pl=50,pr=12,pt=18,pb=28,iw=W-pl-pr,ih=H-pt-pb,lo=Math.min(0,Math.min.apply(null,c.concat([0]))),hi=Math.max(0,Math.max.apply(null,c.concat([1])));
   var st=nice(Math.max(hi-lo,1)/4),mn=Math.floor(lo/st)*st,mxx=Math.ceil(hi/st)*st||st,y=function(v){return pt+ih-ih*(v-mn)/(mxx-mn)},cw=iw/12,x=function(i){return pl+cw*i+cw/2};
   var s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="เงินสดสุทธิสะสม ปี '+year+'"><defs>'+grad('dvg3','var(--dv-3)',.30,0,1)+'<radialGradient id="dvbead" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" style="stop-color:var(--dv-3);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--dv-3);stop-opacity:.95"/></radialGradient></defs>';
   for(var v=mn;v<=mxx+1e-6;v+=st)s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(Math.abs(v)<1e-6?'var(--dv-axis)':'var(--dv-grid)')+'"/><text x="'+(pl-8)+'" y="'+(y(v)+4)+'" text-anchor="end" class="dv-ax">'+mshort(v)+'</text>';
@@ -5586,7 +5694,7 @@ function chartCum(d,year){
 }
 function chartTop(list,col,gid,lab){
   if(!list.length)return '<div class="muted" style="padding:20px 0">ไม่มีข้อมูล</div>';
-  var W=600,rh=32,H=list.length*rh+6,lw=190,vw=105,iw=W-lw-vw,mx=Math.max.apply(null,list.map(function(x){return x[1]}).concat([1]));
+  var W=isMobile()?400:600,rh=32,H=list.length*rh+6,lw=W<600?150:190,vw=105,iw=W-lw-vw,mx=Math.max.apply(null,list.map(function(x){return x[1]}).concat([1]));
   var s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(lab)+'">';
   list.forEach(function(x,i){var yy=i*rh+4,w=iw*x[1]/mx;s+='<g class="dv-row" data-m="'+i+'"><text x="'+(lw-10)+'" y="'+(yy+17)+'" text-anchor="end" class="dv-lb2">'+esc(cut(x[0],26))+'</text><rect x="'+lw+'" y="'+(yy+10)+'" width="'+iw+'" height="10" rx="5" fill="'+col+'" fill-opacity=".1"/>'+(w>.5?'<rect class="dv-h" style="--d:'+(i*60)+'ms" x="'+lw+'" y="'+(yy+10)+'" width="'+w+'" height="10" rx="'+Math.min(5,w/2)+'" fill="'+col+'"/>':'')+'<text x="'+(lw+w+10)+'" y="'+(yy+17)+'" class="dv-lb dv-fade" style="--d:'+(500+i*60)+'ms">฿'+money0(x[1])+'</text></g>'+
     '<rect x="0" y="'+yy+'" width="'+W+'" height="'+rh+'" fill="transparent" class="dv-hit" data-m="'+i+'"'+tip((i+1)+'. '+x[0]+'|'+lab+'|฿'+money0(x[1]))+'/>'});
@@ -6796,7 +6904,7 @@ function card(t,s,body,leg,cls){return '<div class="card hl '+(cls||'')+'"><div 
 function leg(it){return '<div class="hl-l">'+it.map(function(x){return '<span><i style="background:'+x[0]+'"></i>'+esc(x[1])+'</span>'}).join('')+'</div>'}
 function empty(t){return '<div class="hl-e">'+esc(t||'ยังไม่มีข้อมูล')+'</div>'}
 function axis(W,pl,pt,ih,mx,fmt){var c=C(),s='';for(var k=0;k<=4;k++){var y=pt+ih-ih*k/4;s+='<rect x="'+pl+'" y="'+y+'" width="'+(W-pl-8)+'" height="1" fill="'+c.grid+'"/><text x="'+(pl-8)+'" y="'+(y+4)+'" text-anchor="end" '+T+' font-size="11" fill="'+c.ax+'">'+fmt(mx*k/4)+'</text>'}return s}
-function stacked(cats,ser){var c=C(),W=700,H=240,pl=48,pb=26,pt=26,ih=H-pb-pt,iw=W-pl-8,tot=cats.map(function(_,i){return ser.reduce(function(a,x){return a+x.v[i]},0)}),mx=nice(Math.max.apply(null,tot));
+function stacked(cats,ser){var c=C(),W=isMobile()?380:700,H=240,pl=48,pb=26,pt=26,ih=H-pb-pt,iw=W-pl-8,tot=cats.map(function(_,i){return ser.reduce(function(a,x){return a+x.v[i]},0)}),mx=nice(Math.max.apply(null,tot));
   var s='<svg viewBox="0 0 '+W+' '+H+'" class="hl-svg">'+axis(W,pl,pt,ih,mx,short),bw=Math.min(14,iw/cats.length*.22),uid='hs'+Math.random().toString(36).slice(2,7);
   cats.forEach(function(m,i){var cx=pl+iw*(i+.5)/cats.length,y=pt+ih,x0=cx-bw/2,th=ih*tot[i]/mx;
     s+='<rect x="'+x0+'" y="'+pt+'" width="'+bw+'" height="'+ih+'" rx="'+bw/2+'" fill="'+c.track+'"/>';
@@ -6812,7 +6920,7 @@ function donut(parts,mid,sub){var c=C(),tot=parts.reduce(function(a,x){return a+
     s+='<path class="dn" d="M'+p(a0,R)+'A'+R+' '+R+' 0 '+L+' 1 '+p(a1,R)+'L'+p(a1,r)+'A'+r+' '+r+' 0 '+L+' 0 '+p(a0,r)+'Z" fill="'+x.c+'"><title>'+esc(x.l)+': '+x.v+'</title></path>';a0=a1});
   s+='<text x="80" y="82" text-anchor="middle" font-family="Prompt" font-size="24" font-weight="600" fill="'+c.ink+'">'+mid+'</text><text x="80" y="101" text-anchor="middle" '+T+' font-size="11" fill="'+c.mut+'">'+sub+'</text></svg>';
   return '<div class="hl-dw">'+s+'<div class="hl-dl">'+parts.map(function(x){return '<div><i style="background:'+x.c+'"></i><span>'+esc(x.l)+'</span><b>'+x.v+'</b></div>'}).join('')+'</div></div>'}
-function lines(cats,ser,upto){var c=C(),W=700,H=240,pl=48,pb=26,pt=22,ih=H-pb-pt,iw=W-pl-30,all=[];ser.forEach(function(x){all=all.concat(x.v.slice(0,upto))});var mx=nice(Math.max.apply(null,all.concat([1])));
+function lines(cats,ser,upto){var c=C(),W=isMobile()?380:700,H=240,pl=48,pb=26,pt=22,ih=H-pb-pt,iw=W-pl-(W<500?42:30),all=[];ser.forEach(function(x){all=all.concat(x.v.slice(0,upto))});var mx=nice(Math.max.apply(null,all.concat([1])));
   var s='<svg viewBox="0 0 '+W+' '+H+'" class="hl-svg">'+axis(W,pl,pt,ih,mx,short),X=function(i){return pl+iw*i/(cats.length-1)},Y=function(v){return pt+ih-ih*Math.max(0,v)/mx};
   ser.forEach(function(x){var pts=x.v.slice(0,upto).map(function(v,i){return X(i).toFixed(1)+','+Y(v).toFixed(1)});s+='<polyline class="ln" pathLength="1" points="'+pts.join(' ')+'" fill="none" stroke="'+x.c+'" stroke-width="2.5" stroke-linejoin="round"/>';
     x.v.slice(0,upto).forEach(function(v,i){s+='<circle class="fi" style="animation-delay:'+(200+i*60)+'ms" cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(i===upto-1?4.5:3)+'" fill="'+(i===upto-1?x.c:'#fff')+'" stroke="'+x.c+'" stroke-width="2"><title>'+esc(x.l)+' '+cats[i]+': ฿'+n0(v)+'</title></circle>'});
@@ -7115,6 +7223,47 @@ $('modalBox').addEventListener('click',function(e){var t=e.target.closest&&e.tar
   if(k==='save'){var u=$('apU').value.trim(),n=$('apN').value.trim(),on=$('apO').checked;if(u&&!/^[a-z][a-z0-9+.-]*:/i.test(u))u='https://'+u;
     if(!n){$('apE').textContent='ใส่ชื่อระบบ';return}if(on&&!u){$('apE').textContent='ใส่ลิงก์ก่อน หรือเอาเครื่องหมาย "แสดงในปุ่มสลับระบบ" ออก';return}
     var o={id:ED.i>=0?L[ED.i].id:'',name:n,url:u,color:$('apC').value,icon:ED.icon,on:on,tab:$('apT').checked};if(ED.i>=0)L[ED.i]=o;else L.push(o);push(L,'บันทึกแล้ว')}});
+})();
+
+/* Push Media Center · มือถือ (2027-01-01) · คู่กับ mobile.css · จอคอมไม่ทำอะไร
+ * แถบเมนูล่าง · เลื่อนแท็บที่เลือกให้เห็น · ตรึงคอลัมน์แรกของตารางกว้าง · ปุ่มปิดหน้าต่าง */
+(function(){
+var app=$('app'),bar=document.createElement('nav');bar.className='mb-bar';app.appendChild(bar);
+// iPhone: ช่องกรอกตัวเล็กทำให้จอซูมเอง → ปิดเฉพาะการซูมเอง (ยังใช้สองนิ้วซูมได้)
+if(/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)document.querySelector('meta[name=viewport]').content+=', maximum-scale=1';
+// เปิดแบบแอปจากหน้าจอโฮม: เผื่อแถบล่างของ iPhone
+if(isMobile())document.querySelector('meta[name=viewport]').content+=', viewport-fit=cover';
+var I={menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'};
+var PICK=[['tracklist','folder','โปรเจกต์'],['income','trend','การเงิน'],['room','cal','ห้องประชุม'],['pc','wallet','ขอเบิก'],['pl','wallet','ขอเบิก']];
+function has(v){return NAV.some(function(g){return g.items.some(function(i){return i[0]===v&&allowed(i[3])})})}
+function drawBar(){
+  var n=myInbox().length+commPendingCount(),L=[['home','home','หน้าแรก'],['inbox','inbox','รออนุมัติ']].concat(PICK.filter(function(p){return has(p[0])}).slice(0,2)),hit=false;
+  var h=L.map(function(x){var on=VIEW===x[0];if(on)hit=true;return '<button type="button" class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+' onclick="go(\''+x[0]+'\')">'+pmIcon(x[1])+'<span>'+x[2]+'</span>'+(x[0]==='inbox'&&n?'<i>'+(n>99?'99+':n)+'</i>':'')+'</button>'}).join('')+
+    '<button type="button" class="'+(hit?'':'on')+'" onclick="toggleSide()">'+I.menu+'<span>เมนู</span></button>';
+  if(bar._h!==h){bar.innerHTML=h;bar._h=h}}
+// แท็บที่เลือกต้องอยู่ในจอ (เลื่อนเฉพาะแถบ ไม่เลื่อนหน้า)
+function tabsIn(){document.querySelectorAll('#page .trk-nav,#page .tabs').forEach(function(n){var o=n.querySelector('.on');if(!o||n.scrollWidth<=n.clientWidth)return;
+  var a=n.getBoundingClientRect(),b=o.getBoundingClientRect();n.scrollLeft+=b.left-a.left-(a.width-b.width)/2})}
+function opaque(c){return c&&!/^rgba\(.*, ?0(\.\d+)?\)$|transparent/.test(c)}
+function stick(root){
+  var T=[].filter.call(root.querySelectorAll('table'),function(t){if(t.dataset.mb||t.matches('.mb-req,.tg-table,.rq-it')||!t.rows.length)return false;var w=t.parentElement,h=t.rows[0].cells[0];
+    return h&&!h.querySelector('input')&&w.clientWidth&&t.scrollWidth>w.clientWidth+12&&t.rows.length<1200&&h.colSpan===1&&h.rowSpan===1&&h.offsetWidth>30&&h.offsetWidth<w.clientWidth*.55});
+  T.forEach(function(t){var J=[];[].forEach.call(t.rows,function(r){var c=r.cells[0];if(!c||c.colSpan>1||c.rowSpan>1||r.parentNode===t.tHead)return;J.push([r,c,getComputedStyle(r).backgroundColor,getComputedStyle(c)])});
+    if(J.some(function(x){return x[3].position==='sticky'})){t.dataset.mb='0';return}
+    J=J.map(function(x){return [x[0],x[1],x[2],opaque(x[3].backgroundColor)]});
+    J.forEach(function(x){x[1].classList.add('mb-c1');if(x[3])x[1].classList.add('mb-own');else if(x[2]!=='rgba(0, 0, 0, 0)')x[0].style.setProperty('--mb-r',x[2])});
+    t.dataset.mb='1';t.classList.add('mb-stk')})}
+var _r=render;render=function(){_r.apply(this,arguments);if(!ROLE)return;try{drawBar();if(isMobile()){tabsIn();stick($('page'))}}catch(e){console.error(e)}};
+// ปุ่มปิดบนหน้าต่าง + ตารางในหน้าต่าง
+var box=$('modalBox'),md=$('modal'),tm=0;
+new MutationObserver(function(){if(!isMobile()||!box.childNodes.length)return;
+  if(!box.querySelector(':scope>.mb-x')){var b=document.createElement('button');b.type='button';b.className='mb-x';b.textContent='✕';b.setAttribute('aria-label','ปิด');b.onclick=function(){closeModal()};box.insertBefore(b,box.firstChild)}
+  clearTimeout(tm);tm=setTimeout(function(){if(!md.classList.contains('show'))return;[].forEach.call(box.querySelectorAll(':scope>table'),function(t){if(t.scrollWidth<=box.clientWidth-20)return;var w=document.createElement('div');w.className='mb-sc';t.replaceWith(w);w.appendChild(t)});stick(box)},60)}).observe(box,{childList:true});
+var _o=openModal;openModal=function(){var was=md.classList.contains('show');_o.apply(this,arguments);if(!was)box.scrollTop=0};
+// ปุ่มโหมดมืดในเมนูซ้าย (บนหัวไม่พอที่)
+var out=document.querySelector('.side .sb-out'),th=document.createElement('button');th.type='button';th.className='sb-th';th.onclick=function(){pmTheme()};
+if(out)out.parentNode.insertBefore(th,out);
+var _n=renderNav;renderNav=function(){_n.apply(this,arguments);var d=document.documentElement.classList.contains('pm-dark'),h=pmIcon(d?'sun':'moon')+'<span>'+(d?'โหมดสว่าง':'โหมดมืด')+'</span>';if(th._h!==h){th.innerHTML=h;th._h=h}};
 })();
 
 if(ROLE&&$('app').style.display==='block')render();

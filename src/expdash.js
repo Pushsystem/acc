@@ -102,7 +102,7 @@ function chartOth(d,year){var T=OTH.map(function(o){return sum(d.oth[o[0]])}),al
   var mx=Math.max.apply(null,T.concat([1])),rows=OTH.map(function(o,k){var w=T[k]/mx*100;
     return '<div style="margin:10px 0"'+tip(o[1]+'|ยอด|฿'+money0(T[k])+'|สัดส่วน|'+(all?(T[k]/all*100).toFixed(1):'0')+'%')+'><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+o[3]+';margin-right:6px"></span><b>'+o[1]+'</b> <span class="small muted">'+o[2]+'</span></span><span><b>฿'+money0(T[k])+'</b> <span class="small muted">'+(all?(T[k]/all*100).toFixed(0):'0')+'%</span></span></div>'+
       '<div style="height:10px;border-radius:99px;background:color-mix(in srgb,'+o[3]+' 12%,transparent);margin-top:5px;overflow:hidden"><i class="dv-ob" style="display:block;height:100%;width:'+w.toFixed(1)+'%;border-radius:99px;background:'+o[3]+'"></i></div></div>'}).join('');
-  var W=640,H=230,pl=46,pr=10,pt=14,pb=26,iw=W-pl-pr,ih=H-pt-pb,n=d.n,cw=iw/12,tot=[],i;for(i=0;i<n;i++)tot.push(OTH.reduce(function(a,o){return a+d.oth[o[0]][i]},0));
+  var W=isMobile()?400:640,H=230,pl=46,pr=10,pt=14,pb=26,iw=W-pl-pr,ih=H-pt-pb,n=d.n,cw=iw/12,tot=[],i;for(i=0;i<n;i++)tot.push(OTH.reduce(function(a,o){return a+d.oth[o[0]][i]},0));
   var top=nice(Math.max.apply(null,tot.concat([1]))),sc=ih/top,bw=Math.min(14,cw*.3),s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="เงินจ่ายอื่น ๆ รายเดือน แยกประเภท">';
   for(var g=0;g<=4;g++){var v=top*g/4,yy=pt+ih-v*sc;s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)" stroke-width="1" opacity=".7"/><text x="'+(pl-6)+'" y="'+(yy+3.5)+'" text-anchor="end" class="dv-ax">'+mshort(v)+'</text>'}
   for(i=0;i<12;i++){var cx=pl+cw*i+cw/2,x=cx-bw/2;s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" class="dv-ax">'+MTH[i]+'</text>';if(i>=n)continue;
@@ -153,7 +153,7 @@ function bar3h(x,y,w,h,col,id){if(w<=0.5)return '';var d=Math.min(6,h*.32),e=d*.
     (w>6?'<rect x="'+(x+2)+'" y="'+(y+h*.16)+'" width="'+(w-4)+'" height="'+Math.max(2,h*.2)+'" rx="'+Math.max(1,h*.1)+'" fill="url(#dvhh)"/>':'')}
 function chartInOut(d,year){
   /* แบบ E3: เงินเข้าขึ้นบน เงินออกลงล่าง แท่งแคปซูล + ราง, เส้นสุทธิ */
-  var W=640,H=320,pl=50,pr=12,pt=14,pb=28,iw=W-pl-pr,ih=H-pt-pb,n=d.n,cw=iw/12,st=nice(Math.max.apply(null,d.cin.concat(d.cout,[1]))/2),top=2*st,mid=pt+ih/2,sc=(ih/2)/top,bw=Math.min(12,cw*.26);
+  var W=isMobile()?400:640,H=320,pl=50,pr=12,pt=14,pb=28,iw=W-pl-pr,ih=H-pt-pb,n=d.n,cw=iw/12,st=nice(Math.max.apply(null,d.cin.concat(d.cout,[1]))/2),top=2*st,mid=pt+ih/2,sc=(ih/2)/top,bw=Math.min(12,cw*.26);
   var y=function(v){return mid-v*sc},s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="เงินเข้า (บน) และเงินออก (ล่าง) รายเดือน พร้อมเส้นสุทธิ ปี '+year+'">';
   [-2,-1,0,1,2].forEach(function(k){var v=k*st;s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(k?'var(--dv-grid)':'var(--dv-axis)')+'" stroke-width="1"/><text x="'+(pl-8)+'" y="'+(y(v)+4)+'" text-anchor="end" class="dv-ax">'+mshort(Math.abs(v))+'</text>'});
   s+='<text x="'+(pl+4)+'" y="'+(pt+10)+'" class="dv-ax" style="font-size:10.5px">▲ เงินเข้า</text><text x="'+(pl+4)+'" y="'+(pt+ih-4)+'" class="dv-ax" style="font-size:10.5px">▼ เงินออก</text>';
@@ -171,7 +171,7 @@ function chartInOut(d,year){
 }
 function chartCum(d,year){
   var c=[],t=0;d.cin.forEach(function(v,i){t+=v-d.cout[i];c.push(t)});
-  var W=640,H=320,pl=50,pr=12,pt=18,pb=28,iw=W-pl-pr,ih=H-pt-pb,lo=Math.min(0,Math.min.apply(null,c.concat([0]))),hi=Math.max(0,Math.max.apply(null,c.concat([1])));
+  var W=isMobile()?400:640,H=320,pl=50,pr=12,pt=18,pb=28,iw=W-pl-pr,ih=H-pt-pb,lo=Math.min(0,Math.min.apply(null,c.concat([0]))),hi=Math.max(0,Math.max.apply(null,c.concat([1])));
   var st=nice(Math.max(hi-lo,1)/4),mn=Math.floor(lo/st)*st,mxx=Math.ceil(hi/st)*st||st,y=function(v){return pt+ih-ih*(v-mn)/(mxx-mn)},cw=iw/12,x=function(i){return pl+cw*i+cw/2};
   var s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="เงินสดสุทธิสะสม ปี '+year+'"><defs>'+grad('dvg3','var(--dv-3)',.30,0,1)+'<radialGradient id="dvbead" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" style="stop-color:var(--dv-3);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--dv-3);stop-opacity:.95"/></radialGradient></defs>';
   for(var v=mn;v<=mxx+1e-6;v+=st)s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(Math.abs(v)<1e-6?'var(--dv-axis)':'var(--dv-grid)')+'"/><text x="'+(pl-8)+'" y="'+(y(v)+4)+'" text-anchor="end" class="dv-ax">'+mshort(v)+'</text>';
@@ -191,7 +191,7 @@ function chartCum(d,year){
 }
 function chartTop(list,col,gid,lab){
   if(!list.length)return '<div class="muted" style="padding:20px 0">ไม่มีข้อมูล</div>';
-  var W=600,rh=32,H=list.length*rh+6,lw=190,vw=105,iw=W-lw-vw,mx=Math.max.apply(null,list.map(function(x){return x[1]}).concat([1]));
+  var W=isMobile()?400:600,rh=32,H=list.length*rh+6,lw=W<600?150:190,vw=105,iw=W-lw-vw,mx=Math.max.apply(null,list.map(function(x){return x[1]}).concat([1]));
   var s='<svg class="dv-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(lab)+'">';
   list.forEach(function(x,i){var yy=i*rh+4,w=iw*x[1]/mx;s+='<g class="dv-row" data-m="'+i+'"><text x="'+(lw-10)+'" y="'+(yy+17)+'" text-anchor="end" class="dv-lb2">'+esc(cut(x[0],26))+'</text><rect x="'+lw+'" y="'+(yy+10)+'" width="'+iw+'" height="10" rx="5" fill="'+col+'" fill-opacity=".1"/>'+(w>.5?'<rect class="dv-h" style="--d:'+(i*60)+'ms" x="'+lw+'" y="'+(yy+10)+'" width="'+w+'" height="10" rx="'+Math.min(5,w/2)+'" fill="'+col+'"/>':'')+'<text x="'+(lw+w+10)+'" y="'+(yy+17)+'" class="dv-lb dv-fade" style="--d:'+(500+i*60)+'ms">฿'+money0(x[1])+'</text></g>'+
     '<rect x="0" y="'+yy+'" width="'+W+'" height="'+rh+'" fill="transparent" class="dv-hit" data-m="'+i+'"'+tip((i+1)+'. '+x[0]+'|'+lab+'|฿'+money0(x[1]))+'/>'});

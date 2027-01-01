@@ -21,7 +21,7 @@ function card(t,s,body,leg,cls){return '<div class="card hl '+(cls||'')+'"><div 
 function leg(it){return '<div class="hl-l">'+it.map(function(x){return '<span><i style="background:'+x[0]+'"></i>'+esc(x[1])+'</span>'}).join('')+'</div>'}
 function empty(t){return '<div class="hl-e">'+esc(t||'ยังไม่มีข้อมูล')+'</div>'}
 function axis(W,pl,pt,ih,mx,fmt){var c=C(),s='';for(var k=0;k<=4;k++){var y=pt+ih-ih*k/4;s+='<rect x="'+pl+'" y="'+y+'" width="'+(W-pl-8)+'" height="1" fill="'+c.grid+'"/><text x="'+(pl-8)+'" y="'+(y+4)+'" text-anchor="end" '+T+' font-size="11" fill="'+c.ax+'">'+fmt(mx*k/4)+'</text>'}return s}
-function stacked(cats,ser){var c=C(),W=700,H=240,pl=48,pb=26,pt=26,ih=H-pb-pt,iw=W-pl-8,tot=cats.map(function(_,i){return ser.reduce(function(a,x){return a+x.v[i]},0)}),mx=nice(Math.max.apply(null,tot));
+function stacked(cats,ser){var c=C(),W=isMobile()?380:700,H=240,pl=48,pb=26,pt=26,ih=H-pb-pt,iw=W-pl-8,tot=cats.map(function(_,i){return ser.reduce(function(a,x){return a+x.v[i]},0)}),mx=nice(Math.max.apply(null,tot));
   var s='<svg viewBox="0 0 '+W+' '+H+'" class="hl-svg">'+axis(W,pl,pt,ih,mx,short),bw=Math.min(14,iw/cats.length*.22),uid='hs'+Math.random().toString(36).slice(2,7);
   cats.forEach(function(m,i){var cx=pl+iw*(i+.5)/cats.length,y=pt+ih,x0=cx-bw/2,th=ih*tot[i]/mx;
     s+='<rect x="'+x0+'" y="'+pt+'" width="'+bw+'" height="'+ih+'" rx="'+bw/2+'" fill="'+c.track+'"/>';
@@ -37,7 +37,7 @@ function donut(parts,mid,sub){var c=C(),tot=parts.reduce(function(a,x){return a+
     s+='<path class="dn" d="M'+p(a0,R)+'A'+R+' '+R+' 0 '+L+' 1 '+p(a1,R)+'L'+p(a1,r)+'A'+r+' '+r+' 0 '+L+' 0 '+p(a0,r)+'Z" fill="'+x.c+'"><title>'+esc(x.l)+': '+x.v+'</title></path>';a0=a1});
   s+='<text x="80" y="82" text-anchor="middle" font-family="Prompt" font-size="24" font-weight="600" fill="'+c.ink+'">'+mid+'</text><text x="80" y="101" text-anchor="middle" '+T+' font-size="11" fill="'+c.mut+'">'+sub+'</text></svg>';
   return '<div class="hl-dw">'+s+'<div class="hl-dl">'+parts.map(function(x){return '<div><i style="background:'+x.c+'"></i><span>'+esc(x.l)+'</span><b>'+x.v+'</b></div>'}).join('')+'</div></div>'}
-function lines(cats,ser,upto){var c=C(),W=700,H=240,pl=48,pb=26,pt=22,ih=H-pb-pt,iw=W-pl-30,all=[];ser.forEach(function(x){all=all.concat(x.v.slice(0,upto))});var mx=nice(Math.max.apply(null,all.concat([1])));
+function lines(cats,ser,upto){var c=C(),W=isMobile()?380:700,H=240,pl=48,pb=26,pt=22,ih=H-pb-pt,iw=W-pl-(W<500?42:30),all=[];ser.forEach(function(x){all=all.concat(x.v.slice(0,upto))});var mx=nice(Math.max.apply(null,all.concat([1])));
   var s='<svg viewBox="0 0 '+W+' '+H+'" class="hl-svg">'+axis(W,pl,pt,ih,mx,short),X=function(i){return pl+iw*i/(cats.length-1)},Y=function(v){return pt+ih-ih*Math.max(0,v)/mx};
   ser.forEach(function(x){var pts=x.v.slice(0,upto).map(function(v,i){return X(i).toFixed(1)+','+Y(v).toFixed(1)});s+='<polyline class="ln" pathLength="1" points="'+pts.join(' ')+'" fill="none" stroke="'+x.c+'" stroke-width="2.5" stroke-linejoin="round"/>';
     x.v.slice(0,upto).forEach(function(v,i){s+='<circle class="fi" style="animation-delay:'+(200+i*60)+'ms" cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(i===upto-1?4.5:3)+'" fill="'+(i===upto-1?x.c:'#fff')+'" stroke="'+x.c+'" stroke-width="2"><title>'+esc(x.l)+' '+cats[i]+': ฿'+n0(v)+'</title></circle>'});
