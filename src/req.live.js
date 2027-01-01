@@ -70,14 +70,14 @@ reqVis=function(r){return on()?true:o.vis(r)};
 statusPill=function(r){return r.status==='cancelled'?'<span class="pill">ยกเลิกแล้ว</span>':o.pill(r)};
 clrOf=function(a,ex){return on()?S.reqs.find(function(x){return KINDS[x.kind].t==='clr'&&x.ref===a&&x.status!=='rejected'&&x.status!=='cancelled'&&x.id!==ex}):o.clr(a,ex)};
 /* ---- หน้า ---- */
-function bar(){return (B&&!B.live?'<div class="card section" style="background:var(--warn-soft);border:0;padding:10px 14px">🧪 <b>ช่วงทดสอบ</b> · ใบที่ยื่นที่นี่ยังไม่มีผลเบิกเงินจริง · เบิกเงินจริงใช้เว็บเดิมตามปกติ</div>':'')+(B&&!B.files&&KINDS[VIEW]?'<div class="small muted" style="margin-bottom:8px">📎 ไฟล์แนบยังไม่เปิดใช้</div>':'')+(B&&B.files&&B.sign!=null?B.sign?'<div style="text-align:right;margin-bottom:6px"><button class="btn sm" onclick="signBox()">✍️ ลายเซ็นของฉัน</button></div>':'<div class="card section row" style="background:var(--blue-soft);border:0;padding:10px 14px"><span>✍️ <b>ยังไม่ได้ตั้งลายเซ็น</b> · เอกสารจะแสดงเป็นชื่อแทน</span><span class="sp"></span><button class="btn sm pri" onclick="signBox()">ตั้งลายเซ็นของฉัน</button></div>':'')}
+function bar(){return (B&&!B.files&&KINDS[VIEW]?'<div class="small muted" style="margin-bottom:8px">📎 ไฟล์แนบยังไม่เปิดใช้</div>':'')+(B&&B.files&&B.sign!=null?B.sign?'<div style="text-align:right;margin-bottom:6px"><button class="btn sm" onclick="signBox()">✍️ ลายเซ็นของฉัน</button></div>':'<div class="card section row" style="background:var(--blue-soft);border:0;padding:10px 14px"><span>✍️ <b>ยังไม่ได้ตั้งลายเซ็น</b> · เอกสารจะแสดงเป็นชื่อแทน</span><span class="sp"></span><button class="btn sm pri" onclick="signBox()">ตั้งลายเซ็นของฉัน</button></div>':'')}
 function wait(){return '<div class="card empty" style="padding:30px">'+(msg?'⚠️ '+esc(msg)+'<br><button class="btn sm" style="margin-top:10px" onclick="reqReload()">ลองใหม่</button>':'กำลังโหลดข้อมูล…')+'</div>'}
 KIND_IDS.concat(['inbox','finrep']).forEach(function(k){var f=k==='inbox'?o.inbox:VIEWS[k],a=f.after||VIEWS[k].after;
   VIEWS[k]=function(){if(!on())return f();if(!B)return wait();return bar()+f()};
   VIEWS[k].after=function(){if(on()&&!B)return;if(a)a()}});
 /* แถบบนสุด + กราฟหน้าแรกที่เป็นตัวเลขสมมติ (ไม่แสดงปนกับข้อมูลจริง) */
 var fb=window.fbHome;window.fbHome=function(x){if(on())return;return fb(x)};
-var r1=render;render=function(){r1();if(on()&&(KINDS[VIEW]||VIEW==='inbox'||VIEW==='finrep')){var b=document.querySelector('.banner');b.textContent='✅ ข้อมูลจริง'+(B&&!B.live?' · ช่วงทดสอบ (เลขใบขึ้นต้น TEST-)':'');b.style.background='var(--ok-soft)';b.style.color='var(--ok)'}};
+var r1=render;render=function(){r1();if(on()&&(KINDS[VIEW]||VIEW==='inbox'||VIEW==='finrep')){var b=document.querySelector('.banner');b.textContent='✅ ข้อมูลจริง'+(B&&!B.live?' · ช่วงทดสอบ · ใบที่ยื่นที่นี่ยังไม่มีผลเบิกเงินจริง · เบิกเงินจริงใช้เว็บเดิมตามปกติ':'');b.style.background='var(--ok-soft)';b.style.color='var(--ok)'}};
 /* ---- ดูใบ ---- */
 /* ใบจากเว็บเดิม: แถบบอกที่มา + ลิงก์เอกสาร/ไฟล์เดิม (ลิงก์ Google Drive เท่านั้น) */
 function gurl(u){return /^https:\/\/(drive|docs)\.google\.com\//.test(u||'')?u:''}
