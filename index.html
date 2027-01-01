@@ -731,6 +731,8 @@ html.pm-dark .nf-l a,html.pm-dark .pp-d a{color:#7CC0FF}
 .nf-pv{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;max-height:230px;overflow:auto}.nf-pv b{display:block;margin:8px 0 2px}.nf-pv b:first-child{margin-top:0}.nf-pv span{display:block;padding:2px 0;overflow-wrap:anywhere}
 @media (max-width:560px){.nf-t2 li{flex-wrap:wrap}.nf-t2 div{flex:1 1 100%}.nf-nb{display:none}}
 
+.top .avatar{overflow:hidden;flex:none}.top .avatar img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}.top .avatar:has(img){box-shadow:0 0 0 2px #fff,0 1px 4px rgba(20,55,90,.3)}
+
 /* Push Media Center · มือถือ (2027-01-01) · ทุกกฎอยู่ใน @media ไม่เกิน 860px เท่านั้น จอคอมไม่เปลี่ยน
  * หัว + แถบเมนูล่าง · แท็บเมนูย่อยแถวเดียวเลื่อนได้ · การ์ดตัวเลข 2 คอลัมน์ · ตารางกว้างตรึงคอลัมน์แรก · ใบเบิกเป็นการ์ด · หน้าต่างขึ้นจากล่าง */
 .mb-bar,.mb-x,.sb-th,.mb-sub{display:none}
@@ -5250,6 +5252,12 @@ function pull(){tm=0;var L=Object.keys(want).filter(function(c){return want[c]==
     .catch(function(){L.forEach(function(c){delete want[c]})});
   if(Object.keys(want).some(function(c){return want[c]===1}))tm=setTimeout(pull,60)}
 window.ppFill=function(){[].forEach.call(document.querySelectorAll('.pp-av[data-ph]'),function(s){if(IO)IO.observe(s);else ask(s.dataset.ph)})};
+/* ---- รูปของคนที่ล็อกอิน มุมขวาบน · ไม่มีรูปใน HR / โหลดไม่ได้ = ตัวอักษรย่อเหมือนเดิม ---- */
+function myPic(){var who=ME,b=$('whoAv');if(!who||!b||!who.code)return;
+  function put(){if(ME!==who||!PH[who.code])return;var i=new Image();i.alt='';i.onload=function(){if(ME===who)b.replaceChildren(i)};i.src=PH[who.code]}
+  if(PH[who.code]!==undefined){put();return}
+  apiCall('/app/people/photos?codes='+encodeURIComponent(who.code)).then(function(j){if(ME!==who)return;var u=j.photos&&j.photos[who.code];PH[who.code]=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u||'')?u:'';put()}).catch(function(){})}
+var st0=start;start=function(){st0();myPic()}; // ครอบ start ไม่ใช่ applyMe: ตอนเปิดเว็บด้วยล็อกอินเดิม applyMe ถูกจับไว้ก่อนไฟล์นี้โหลด
 /* ---- ข้อมูล ---- */
 function load(){if(busy)return;busy=1;var n=++seq,who=ME;apiCall('/app/people').then(function(j){if(n!==seq||ME!==who)return;busy=0;D=j;at=Date.now();msg='';M={};R={};j.emps.forEach(function(e){M[e.code]=e});j.emps.forEach(function(e){if(e.st==='A'&&e.mgr&&M[e.mgr])(R[e.mgr]=R[e.mgr]||[]).push(e)});draw()})
   .catch(function(e){if(n!==seq||ME!==who)return;busy=0;if(e.status===401){logout();return}msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง';draw()})}

@@ -15,6 +15,12 @@ function pull(){tm=0;var L=Object.keys(want).filter(function(c){return want[c]==
     .catch(function(){L.forEach(function(c){delete want[c]})});
   if(Object.keys(want).some(function(c){return want[c]===1}))tm=setTimeout(pull,60)}
 window.ppFill=function(){[].forEach.call(document.querySelectorAll('.pp-av[data-ph]'),function(s){if(IO)IO.observe(s);else ask(s.dataset.ph)})};
+/* ---- รูปของคนที่ล็อกอิน มุมขวาบน · ไม่มีรูปใน HR / โหลดไม่ได้ = ตัวอักษรย่อเหมือนเดิม ---- */
+function myPic(){var who=ME,b=$('whoAv');if(!who||!b||!who.code)return;
+  function put(){if(ME!==who||!PH[who.code])return;var i=new Image();i.alt='';i.onload=function(){if(ME===who)b.replaceChildren(i)};i.src=PH[who.code]}
+  if(PH[who.code]!==undefined){put();return}
+  apiCall('/app/people/photos?codes='+encodeURIComponent(who.code)).then(function(j){if(ME!==who)return;var u=j.photos&&j.photos[who.code];PH[who.code]=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u||'')?u:'';put()}).catch(function(){})}
+var st0=start;start=function(){st0();myPic()}; // ครอบ start ไม่ใช่ applyMe: ตอนเปิดเว็บด้วยล็อกอินเดิม applyMe ถูกจับไว้ก่อนไฟล์นี้โหลด
 /* ---- ข้อมูล ---- */
 function load(){if(busy)return;busy=1;var n=++seq,who=ME;apiCall('/app/people').then(function(j){if(n!==seq||ME!==who)return;busy=0;D=j;at=Date.now();msg='';M={};R={};j.emps.forEach(function(e){M[e.code]=e});j.emps.forEach(function(e){if(e.st==='A'&&e.mgr&&M[e.mgr])(R[e.mgr]=R[e.mgr]||[]).push(e)});draw()})
   .catch(function(e){if(n!==seq||ME!==who)return;busy=0;if(e.status===401){logout();return}msg=e.status?e.message:'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง';draw()})}
